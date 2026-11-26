@@ -1,0 +1,14 @@
+{
+  "model": "linear_svc+threshold",
+  "feature_mode": "combined",
+  "parameters": {
+    "inner_cv": 3,
+    "random_state": 42
+  },
+  "base_parameters": {
+    "C": 0.3
+  },
+  "selection_metric": "validation_macro_f1",
+  "selection_value": 0.6616135248296192,
+  "locked_before_test": true
+}

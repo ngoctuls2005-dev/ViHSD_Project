@@ -1,0 +1,9 @@
+﻿category,category_name,rows,percent,CLEAN->HATE,CLEAN->OFFENSIVE,HATE->CLEAN,HATE->OFFENSIVE,OFFENSIVE->CLEAN,OFFENSIVE->HATE
+T,Từ tục/nhạy cảm không nhằm xúc phạm,196,21.2,113,83,0,0,0,0
+B,Ranh giới OFFENSIVE–HATE,180,19.5,0,0,0,86,0,94
+N,"Nhãn gốc đáng ngờ, không nhất quán",131,14.2,45,28,9,3,42,4
+K,"Khác (quá ngắn, rác, lỗi mô hình khác)",102,11.1,45,46,3,0,8,0
+V,Biến thể né kiểm duyệt / không dấu chưa chuẩn hóa,90,9.8,1,2,42,0,45,0
+M,"Mỉa mai, châm biếm, chơi chữ",88,9.5,40,4,26,0,12,6
+C,Thiếu ngữ cảnh / mơ hồ,71,7.7,41,6,10,0,14,0
+A,"Độc hại ngầm, không có từ khóa",65,7.0,0,0,53,0,12,0

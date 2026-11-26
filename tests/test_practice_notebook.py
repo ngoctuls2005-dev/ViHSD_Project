@@ -62,3 +62,28 @@ class PracticeNotebookTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ModelNotebookTests(unittest.TestCase):
+    def test_model_notebook_runs_on_fixture_without_test_split(self):
+        project_root = Path(__file__).resolve().parents[1]
+        notebook = json.loads((project_root / "notebooks" / "thuc_hanh_mo_hinh.ipynb").read_text(encoding="utf-8"))
+        code_cells = ["".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code"]
+        self.assertNotIn("'test'", "\n".join(code_cells))
+        for cell in notebook["cells"]:
+            if cell["cell_type"] == "code":
+                self.assertEqual(cell["outputs"], [])
+        previous = os.environ.get("VIHSD_NOTEBOOK_USE_FIXTURE")
+        os.environ["VIHSD_NOTEBOOK_USE_FIXTURE"] = "1"
+        try:
+            namespace = {"__name__": "__main__"}
+            with contextlib.redirect_stdout(io.StringIO()):
+                for index, source in enumerate(code_cells):
+                    exec(compile(source, f"model_notebook_{index}", "exec"), namespace)
+            self.assertEqual(sum(f.groups_crossing for f in namespace["folds"]), 0)
+            self.assertNotIn("frames", namespace)
+        finally:
+            if previous is None:
+                os.environ.pop("VIHSD_NOTEBOOK_USE_FIXTURE", None)
+            else:
+                os.environ["VIHSD_NOTEBOOK_USE_FIXTURE"] = previous

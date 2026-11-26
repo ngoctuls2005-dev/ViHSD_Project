@@ -13,6 +13,7 @@ from vihsd.preprocessing import (
     normalize_series,
     normalize_text,
     preprocessing_summary,
+    rule_hit_counts,
 )
 from vihsd.quality import (
     class_balance_summary,
@@ -93,16 +94,29 @@ class QualityAndPreprocessingTests(unittest.TestCase):
 
     def test_unicode_whitespace_and_controlled_abbreviations(self):
         raw = "  Ko   muo\u0302\u0301n!!! 😀  "
-        normalized = normalize_text(raw)
-        self.assertEqual(normalized, "không muốn!!! 😀")
+        self.assertEqual(normalize_text(raw), "không muốn!!! 😀")
 
     def test_negation_punctuation_emoji_and_unlisted_words_are_preserved(self):
         self.assertEqual(normalize_text("không phải không!!! 😀"), "không phải không!!! 😀")
         self.assertEqual(normalize_text("book ko!"), "book không!")
-        self.assertEqual(
-            normalize_text("nhe nhe", {"nhe": "nhé"}),
-            "nhé nhé",
-        )
+        self.assertEqual(normalize_text("nhe nhe", {"nhe": "nhé"}), "nhé nhé")
+
+    def test_obfuscation_elongation_laughter_and_urls(self):
+        self.assertEqual(normalize_text("Đ.M nguuuuu kkkk"), "đm ngu haha")
+        self.assertEqual(normalize_text("ng*u v-l"), "ngu vl")
+        self.assertEqual(normalize_text("xem www.abc.com hahaha"), "xem url haha")
+        # So thap phan va so co don vi khong bi noi/doi
+        self.assertEqual(normalize_text("3k 1.000 đồng"), "3k 1.000 đồng")
+
+    def test_profanity_variants_share_one_canonical_token(self):
+        variants = {normalize_text(v) for v in ("dm", "đmm", "dcm", "đ.m")}
+        self.assertEqual(variants, {"đm"})
+
+    def test_rule_hit_counts_report_counts_without_text(self):
+        counts = rule_hit_counts(["kkkk", "ko", None, "bình thường"])
+        self.assertEqual(counts["laugh"], 1)
+        self.assertEqual(counts["teencode"], 1)
+        self.assertTrue(all(isinstance(v, int) for v in counts.values()))
 
     def test_series_processing_does_not_mutate_original_and_summarizes_changes(self):
         original = pd.Series(["ko vui", "không sao", None])

@@ -10,15 +10,15 @@
   },
   "train_duplicate_groups": {
     "rows": 24048,
-    "unique_text_groups": 22456,
-    "duplicate_excess_rows": 1592,
-    "conflicting_label_groups": 133
+    "unique_text_groups": 22454,
+    "duplicate_excess_rows": 1594,
+    "conflicting_label_groups": 134
   },
   "chosen_feature_mode": "combined",
   "feature_choice_rule": "grouped CV Macro F1 cao nhat tren Train (khong dung Validation)",
   "tuned_parameters": {
     "multinomial_nb_numpy": {
-      "alpha": 0.03
+      "alpha": 0.01
     },
     "complement_nb": {
       "alpha": 0.1
@@ -33,7 +33,7 @@
       "C": 0.3
     },
     "multinomial_nb_sklearn": {
-      "alpha": 0.03
+      "alpha": 0.01
     }
   },
   "selection": {
@@ -47,7 +47,7 @@
       "C": 0.3
     },
     "selection_metric": "validation_macro_f1",
-    "selection_value": 0.6616135248296192,
+    "selection_value": 0.667579066191783,
     "locked_before_test": true
   },
   "test_evaluated": true,

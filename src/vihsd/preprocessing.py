@@ -40,6 +40,22 @@ TEENCODE = {
     "vl": "vl", "vkl": "vl", "vloz": "vl", "vlz": "vl", "vler": "vl",
     "vcl": "vcl", "vcc": "vcl", "vkc": "vcl",
     "đếu": "đéo", "đéu": "đéo", "éo": "đéo", "đếch": "đéo",
+    # viet tat va bien the ne kiem duyet bo sung theo phan tich loi (Tai)
+    # viet tat
+    "clg": "cl", "cl": "cl",
+    "vđ": "vcl", "vcđ": "vcl",
+    "dell": "đéo", "del": "đéo", "đíu": "đéo",
+    "md": "mất dạy", "ml": "mặt lồn",
+    # bien the tu tuc
+    # "mọe" la bien the cua "mẹ" ("chết mọe"), khong phai "đm"
+    "mọe": "mẹ",
+    "loz": "lồn", "lìn": "lồn",
+    "đuỹ": "đĩ", "đỉ": "đĩ",
+    "trym": "chim",
+    "đuma": "đm", "duma": "đm",
+    "chetme": "chết mẹ",
+    # Khong gop: "bùi" (ho nguoi, 41/52 dong Train la CLEAN), "đb" (nhap nhang:
+    # "đéo biết"/"đặc biệt"), "concard"/"mie" (khong xuat hien trong Train).
 }
 # Giu ten cu de ma va bai thuc hanh cu van chay.
 DEFAULT_ABBREVIATIONS = TEENCODE
@@ -61,6 +77,8 @@ _SPACED_LETTERS_PATTERN = re.compile(
     rf"(?<!\w){_LETTER}(?:[.\-_~]+{_LETTER})+(?!\w)"
 )
 _SEPARATORS = re.compile(r"[.\-_~]+")
+# Ma chi nhom nguoi viet ne kiem duyet: "3/", "3///" -> "3 que"
+_THREE_STRIPES_PATTERN = re.compile(r"(?<!\w)3[/\\|]+(?!\w)")
 
 
 def normalize_text(
@@ -85,6 +103,7 @@ def normalize_text(
         value = value.lower()
     value = _URL_PATTERN.sub(" url ", value)
     value = _LAUGH_PATTERN.sub("haha", value)
+    value = _THREE_STRIPES_PATTERN.sub(" 3 que ", value)
     value = _STAR_INSIDE_PATTERN.sub("", value)
     value = _SPACED_LETTERS_PATTERN.sub(
         lambda match: _SEPARATORS.sub("", match.group(0)), value

@@ -9,6 +9,6 @@
     "C": 0.3
   },
   "selection_metric": "validation_macro_f1",
-  "selection_value": 0.6616135248296192,
+  "selection_value": 0.667579066191783,
   "locked_before_test": true
 }

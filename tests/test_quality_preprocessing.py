@@ -112,6 +112,22 @@ class QualityAndPreprocessingTests(unittest.TestCase):
         variants = {normalize_text(v) for v in ("dm", "đmm", "dcm", "đ.m")}
         self.assertEqual(variants, {"đm"})
 
+    def test_censorship_evasion_variants_normalization(self):
+        # Kiem thu cac bien the ne kiem duyet moi duoc bo sung boi Tai
+        self.assertEqual(normalize_text("nói clg thế"), "nói cl thế")
+        self.assertEqual(normalize_text("gắt vđ luôn"), "gắt vcl luôn")
+        self.assertEqual(normalize_text("dell hiểu gì"), "đéo hiểu gì")
+        self.assertEqual(normalize_text("đồ ml md"), "đồ mặt lồn mất dạy")
+        self.assertEqual(normalize_text("bắn chetme luôn"), "bắn chết mẹ luôn")
+        self.assertEqual(normalize_text("đuỹ mọe mày"), "đĩ mẹ mày")
+        # Ho "Bùi" va tu nhap nhang "đb" khong bi doi thanh tu tuc
+        self.assertEqual(normalize_text("Bùi Thắng đb"), "bùi thắng đb")
+        self.assertEqual(normalize_text("hack bằng loz"), "hack bằng lồn")
+        self.assertEqual(normalize_text("mấy ông già 3///"), "mấy ông già 3 que")
+        # Tu nhap nhang nhu lol hoac ba ga duoc giu nguyen de tranh false positive
+        self.assertEqual(normalize_text("chơi lol"), "chơi lol")
+        self.assertEqual(normalize_text("ba gà"), "ba gà")
+
     def test_rule_hit_counts_report_counts_without_text(self):
         counts = rule_hit_counts(["kkkk", "ko", None, "bình thường"])
         self.assertEqual(counts["laugh"], 1)

@@ -1,0 +1,248 @@
+% =====================================================================
+%  CHƯƠNG 1
+% =====================================================================
+\chapter{Tổng quan về học máy và bài toán \tenbaitoan}
+\label{chap:tongquan}
+
+\section{Giới thiệu bài toán}
+
+Phát hiện ngôn từ thù ghét (hate speech detection) là bài toán xác định một
+đoạn văn bản có chứa lời lẽ xúc phạm hoặc công kích hay không. Với bộ dữ
+liệu ViHSD~\cite{luu2021}, mỗi bình luận được gán một trong ba nhãn:
+\nhan{CLEAN} (bình thường), \nhan{OFFENSIVE} (có từ ngữ thô tục, xúc phạm
+nhưng không nhắm vào đối tượng cụ thể) và \nhan{HATE} (công kích, miệt thị
+một cá nhân hoặc nhóm người).
+
+Người sử dụng kết quả là người kiểm duyệt nội dung của trang mạng xã hội,
+diễn đàn hoặc kênh video. Mô hình không thay thế người kiểm duyệt mà đóng
+vai trò bộ lọc ưu tiên: bình luận bị nghi là độc hại được đưa lên đầu hàng
+đợi, giúp giảm thời gian đọc các bình luận sạch vốn chiếm hơn 80\% dữ liệu.
+
+Quy trình thực hiện dự án của nhóm được mô tả tổng quát trong
+Hình~\ref{fig:quytrinh}. Vòng lặp giữa đánh giá và tối ưu được thực hiện
+hoàn toàn trên tập huấn luyện và tập kiểm định; tập kiểm tra chỉ dùng một
+lần sau khi đã khóa cấu hình.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      node distance=0.45cm,
+      buoc/.style={draw,rounded corners=3pt,fill=black!5,minimum height=1.1cm,
+                   text width=1.9cm,align=center,font=\small},
+      mui/.style={-{Stealth[length=2.5mm]},thick}]
+    \node[buoc] (b1) {Phát biểu\\bài toán};
+    \node[buoc,right=of b1] (b2) {Tải ViHSD\\(Hugging Face)};
+    \node[buoc,right=of b2] (b3) {Khảo sát \&\\chuẩn hóa};
+    \node[buoc,right=of b3] (b4) {Huấn luyện\\(TF-IDF + mô hình)};
+    \node[buoc,right=of b4] (b5) {Đánh giá\\(grouped CV)};
+    \node[buoc,below=0.9cm of b4] (b6) {Tối ưu \&\\cải tiến};
+    \node[buoc,below=0.9cm of b2] (b7) {Chấm Test\\một lần, demo};
+    \draw[mui] (b1) -- (b2);
+    \draw[mui] (b2) -- (b3);
+    \draw[mui] (b3) -- (b4);
+    \draw[mui] (b4) -- (b5);
+    \draw[mui] (b5) |- (b6);
+    \draw[mui] (b6) -- (b4);
+    \draw[mui] (b6) -- (b7);
+  \end{tikzpicture}
+  \caption{Quy trình thực hiện dự án phát hiện ngôn từ thù ghét}
+  \label{fig:quytrinh}
+\end{figure}
+
+\nhanxet Quy trình có một vòng lặp duy nhất giữa huấn luyện, đánh giá và
+tối ưu, và vòng lặp này không chạm vào tập kiểm tra. Mọi quyết định chọn đặc
+trưng, mô hình và siêu tham số đều dựa trên grouped CV và tập kiểm định, nên
+điểm trên tập kiểm tra là ước lượng khách quan cho dữ liệu mới.
+
+\section{Các công trình nghiên cứu liên quan}
+
+\textbf{Bộ dữ liệu ViHSD.} Luu và cộng sự~\cite{luu2021} xây dựng ViHSD gồm
+33.400 bình luận Facebook và YouTube tiếng Việt, gán ba nhãn
+\nhan{CLEAN}/\nhan{OFFENSIVE}/\nhan{HATE}, chia sẵn thành ba tập huấn luyện,
+kiểm định và kiểm tra. Trên tập kiểm tra, các mô hình học sâu được báo cáo
+đạt Macro F1 $62{,}69\%$ (BERT đa ngôn ngữ), $61{,}11\%$ (Text-CNN) và
+$60{,}47\%$ (GRU). Đây là mốc tham khảo cho kết quả của nhóm.
+
+\textbf{Naive Bayes cho phân loại văn bản.} Manning và cộng
+sự~\cite{manning2008} trình bày Naive Bayes như mô hình nền tảng cho phân
+loại văn bản, với hai cách mô hình hóa văn bản: đa thức (multinomial) và
+Bernoulli. McCallum và Nigam~\cite{mccallum1998} so sánh hai mô hình sự kiện
+này và cho thấy mô hình đa thức thường tốt hơn khi từ vựng lớn, còn mô hình
+Bernoulli có thể cạnh tranh khi từ vựng nhỏ. Rennie và cộng
+sự~\cite{rennie2003} chỉ ra các giả định yếu của Naive Bayes, đặc biệt là
+thiên lệch khi dữ liệu huấn luyện lệch lớp, và đề xuất Complement Naive
+Bayes ước lượng tham số từ phần bù của mỗi lớp.
+
+\textbf{Mô hình tuyến tính với n-gram.} Wang và Manning~\cite{wang2012} cho
+thấy các mô hình đơn giản như Naive Bayes và SVM tuyến tính trên đặc trưng
+unigram và bigram là mốc so sánh rất mạnh cho phân loại cảm xúc và chủ đề,
+và việc thêm bigram cải thiện kết quả một cách ổn định. LIBLINEAR~\cite{fan2008}
+là thư viện tối ưu hồi quy logistic và SVM tuyến tính trên dữ liệu thưa nhiều
+chiều; \texttt{LinearSVC} của Scikit-learn~\cite{pedregosa2011} dựa trên thư
+viện này.
+
+\textbf{Ngưỡng quyết định tối ưu F1.} Lipton và cộng sự~\cite{lipton2014}
+phân tích lý thuyết ngưỡng tối đa hóa F1 và chỉ ra rằng ngưỡng này nhìn
+chung khác ngưỡng mặc định, đặc biệt với lớp hiếm. Đây là cơ sở cho bước
+điều chỉnh ngưỡng của nhóm.
+
+\textbf{Mô hình ngôn ngữ tiền huấn luyện.} PhoBERT~\cite{nguyen2020} là mô
+hình ngôn ngữ tiền huấn luyện cho tiếng Việt, đạt kết quả tốt trên nhiều
+bài toán xử lý ngôn ngữ tiếng Việt. Do giới hạn về tài nguyên tính toán và
+phạm vi học phần, nhóm chỉ nêu hướng này trong phần phát triển.
+
+\textbf{Điểm khác biệt của nhóm.} So với bài báo gốc dùng mô hình học sâu,
+nhóm tập trung vào các mô hình học máy cổ điển và làm rõ quy trình đánh giá:
+(1) chuẩn hóa teencode và biến thể né kiểm duyệt bằng quy tắc; (2) kiểm
+định chéo theo nhóm văn bản trùng để tránh đánh giá lạc quan; (3) điều chỉnh
+ngưỡng học từ dự đoán ngoài fold; (4) đo đóng góp từng thay đổi bằng
+ablation; (5) đọc thủ công toàn bộ lỗi trên tập kiểm tra và kiểm tra độ tin
+cậy của cách phân loại lỗi.
+
+\section{Cơ sở lý thuyết các thuật toán sử dụng}
+\label{sec:lythuyet}
+
+\subsection{Biểu diễn văn bản bằng TF-IDF}
+
+Văn bản sau chuẩn hóa được tách thành các đơn vị (token): n-gram từ sau khi
+tách từ bằng PyVi~\cite{tran_pyvi}, hoặc n-gram ký tự trong ranh giới từ.
+Mỗi bình luận $d$ được biểu diễn bằng vectơ có một chiều cho mỗi n-gram $t$
+trong từ vựng học được từ tập huấn luyện:
+\begin{equation}
+  x_{d,t} = \bigl(1+\ln \mathrm{tf}(t,d)\bigr)\cdot
+  \Bigl(\ln\frac{1+n}{1+\mathrm{df}(t)}+1\Bigr),
+  \label{eq:tfidf}
+\end{equation}
+trong đó $\mathrm{tf}(t,d)$ là số lần $t$ xuất hiện trong $d$ (dạng
+\textit{sublinear}, lấy logarit để giảm ảnh hưởng của từ lặp), $n$ là số
+văn bản huấn luyện, $\mathrm{df}(t)$ là số văn bản chứa $t$. Vectơ sau đó
+được chuẩn hóa theo chuẩn $L_2$, nên độ dài bình luận không lấn át. Từ vựng
+và $\mathrm{df}$ chỉ được học trên dữ liệu huấn luyện.
+
+\subsection{Naive Bayes}
+
+Theo định lý Bayes, xác suất hậu nghiệm của lớp $c$ khi biết văn bản
+$\mathbf{x}$ là $P(c\mid\mathbf{x}) = P(c)\,P(\mathbf{x}\mid c)/P(\mathbf{x})$.
+Giả định ``ngây thơ'' cho rằng các đặc trưng độc lập có điều kiện khi đã
+biết lớp, nên lớp dự đoán là
+\begin{equation}
+  \hat{c} = \arg\max_{c}\Bigl[\log P(c) + \sum_{j} x_j \log P(w_j\mid c)\Bigr].
+  \label{eq:nb}
+\end{equation}
+Mọi phép tính làm trong không gian logarit để tránh tràn số. Với biến thể đa
+thức (Multinomial), xác suất có điều kiện được ước lượng có làm trơn:
+\begin{equation}
+  P(w_j\mid c) = \frac{N_{cj}+\alpha}{N_c+\alpha\,|V|},
+  \label{eq:nb-smooth}
+\end{equation}
+trong đó $N_{cj}$ là tổng trọng số TF-IDF của đặc trưng $j$ trong các văn
+bản lớp $c$, $N_c=\sum_j N_{cj}$, $|V|$ là kích thước từ vựng. Siêu tham số
+$\alpha$ là hệ số làm trơn: $\alpha=1$ là làm trơn Laplace, $\alpha<1$ là
+làm trơn Lidstone. $\alpha$ lớn kéo mọi $P(w\mid c)$ về phân bố đều (chưa
+khớp); $\alpha$ nhỏ tin hoàn toàn vào tần suất quan sát (dễ quá khớp).
+
+Biến thể Bernoulli coi mỗi đặc trưng là biến nhị phân (có hoặc không xuất
+hiện) và phạt cả những từ vắng mặt~\cite{mccallum1998}. Biến thể Complement
+ước lượng tham số từ tất cả các lớp \emph{khác} $c$ và chọn lớp có độ khớp
+với phần bù thấp nhất, giúp ổn định hơn khi dữ liệu lệch lớp~\cite{rennie2003}.
+
+\subsection{Hồi quy Logistic}
+
+Hồi quy Logistic đa lớp mô hình hóa xác suất bằng hàm softmax và tối thiểu
+hóa log-loss có điều chuẩn $L_2$:
+\begin{equation}
+  P(c\mid\mathbf{x}) = \frac{\exp(\mathbf{w}_c^{\top}\mathbf{x}+b_c)}
+       {\sum_{k}\exp(\mathbf{w}_k^{\top}\mathbf{x}+b_k)},\qquad
+  \min_{W,\mathbf{b}}\ \frac{1}{2C}\lVert W\rVert^2
+       - \sum_{i=1}^{n} s_i \log P(y_i\mid\mathbf{x}_i),
+  \label{eq:lr}
+\end{equation}
+trong đó $s_i$ là trọng số mẫu (xem mục~\ref{sec:classweight}) và $C$ là
+nghịch đảo độ mạnh điều chuẩn: $C$ lớn thì điều chuẩn yếu, mô hình dễ quá
+khớp.
+
+\subsection{Máy vectơ hỗ trợ tuyến tính}
+
+Với mỗi lớp $c$ (chiến lược một-chống-phần-còn-lại), \texttt{LinearSVC} tìm
+siêu phẳng có lề lớn nhất bằng cách tối thiểu hóa hàm mất mát hinge bình
+phương~\cite{fan2008}:
+\begin{equation}
+  \min_{\mathbf{w}_c}\ \frac{1}{2}\lVert\mathbf{w}_c\rVert^2
+  + C\sum_{i=1}^{n} s_i\,\max\bigl(0,\ 1-y_{ic}\,\mathbf{w}_c^{\top}\mathbf{x}_i\bigr)^2,
+  \label{eq:svm}
+\end{equation}
+với $y_{ic}=+1$ nếu mẫu $i$ thuộc lớp $c$ và $-1$ nếu ngược lại. $C$ cân
+bằng giữa lề rộng và lỗi trên tập huấn luyện. Lớp được dự đoán là lớp có
+điểm quyết định $s_c(\mathbf{x})=\mathbf{w}_c^{\top}\mathbf{x}$ lớn nhất.
+
+\subsection{Trọng số lớp}
+\label{sec:classweight}
+
+Với \texttt{class\_weight="balanced"}, mỗi mẫu thuộc lớp $k$ có trọng số
+\begin{equation}
+  s_i = \frac{n}{K\cdot n_k},
+  \label{eq:classweight}
+\end{equation}
+trong đó $n$ là số mẫu, $K=3$ là số lớp và $n_k$ là số mẫu của lớp $k$. Trên
+tập huấn luyện ViHSD, trọng số của \nhan{OFFENSIVE} xấp xỉ $5{,}0$ còn của
+\nhan{CLEAN} xấp xỉ $0{,}40$, nên một lỗi trên \nhan{OFFENSIVE} bị phạt nặng
+hơn khoảng 12 lần so với một lỗi trên \nhan{CLEAN}.
+
+\subsection{Điều chỉnh ngưỡng quyết định}
+
+Theo~\cite{lipton2014}, ngưỡng tối ưu F1 thường khác ngưỡng mặc định. Nhóm
+cộng một vectơ độ lệch $\mathbf{b}=(0,\,b_{\mathrm{OFF}},\,b_{\mathrm{HATE}})$
+vào điểm quyết định của mô hình gốc:
+\begin{equation}
+  \hat{y}(\mathbf{x}) = \arg\max_{c}\bigl(s_c(\mathbf{x}) + b_c\bigr).
+  \label{eq:threshold}
+\end{equation}
+Độ lệch được chọn để Macro F1 lớn nhất trên điểm \emph{ngoài fold} (OOF) của
+kiểm định chéo 3 fold bên trong dữ liệu huấn luyện, bằng tìm kiếm tọa độ
+trên lưới; $b_c>0$ tương đương với hạ ngưỡng để dự đoán lớp $c$. Ngưỡng
+không bao giờ được học từ tập kiểm định hay tập kiểm tra.
+
+\subsection{Phương pháp tổ hợp bỏ phiếu}
+
+\texttt{VotingClassifier} với \texttt{voting="hard"} lấy nhãn được nhiều mô
+hình thành viên dự đoán nhất. Tổ hợp giảm phương sai khi các thành viên mắc
+lỗi khác nhau; nếu các thành viên tương quan mạnh thì lợi ích nhỏ.
+
+\section{Các chỉ số đánh giá mô hình}
+
+Với mỗi lớp $c$, các chỉ số được tính từ ma trận nhầm lẫn theo cách một lớp
+chống phần còn lại:
+\begin{equation}
+  \text{P}_c = \frac{TP_c}{TP_c+FP_c},\qquad
+  \text{R}_c = \frac{TP_c}{TP_c+FN_c},\qquad
+  F_{1,c} = \frac{2\,\text{P}_c\,\text{R}_c}{\text{P}_c+\text{R}_c}.
+  \label{eq:f1}
+\end{equation}
+Chỉ số chính của báo cáo là Macro F1, trung bình đều F1 của $K$ lớp:
+\begin{equation}
+  \text{Macro } F_1 = \frac{1}{K}\sum_{c=1}^{K} F_{1,c}.
+  \label{eq:macrof1}
+\end{equation}
+Vì mỗi lớp có trọng số ngang nhau, Macro F1 không bị lớp đa số \nhan{CLEAN}
+chi phối như Accuracy.
+
+Để đo độ tin cậy của việc gán loại nguyên nhân lỗi giữa hai lần hoặc hai
+người gán, nhóm dùng hệ số Cohen's kappa:
+\begin{equation}
+  \kappa = \frac{p_o - p_e}{1 - p_e},
+  \label{eq:kappa}
+\end{equation}
+trong đó $p_o$ là tỷ lệ khớp quan sát được và $p_e$ là tỷ lệ khớp kỳ vọng do
+ngẫu nhiên. Mức đồng thuận được diễn giải theo thang của Landis và
+Koch~\cite{landis1977}: $0{,}61$--$0{,}80$ là ``đáng kể'', trên $0{,}80$ là
+``gần như hoàn toàn''.
+
+\section{Kết luận chương 1}
+
+Chương 1 đã giới thiệu bài toán phát hiện ngôn từ thù ghét trên bộ dữ liệu
+ViHSD, các công trình liên quan về Naive Bayes, mô hình tuyến tính trên
+n-gram, ngưỡng tối ưu F1 và mô hình ngôn ngữ tiền huấn luyện. Phần cơ sở lý
+thuyết trình bày biểu diễn TF-IDF, ba biến thể Naive Bayes, hồi quy
+Logistic, SVM tuyến tính, trọng số lớp, điều chỉnh ngưỡng và bỏ phiếu, cùng
+các chỉ số Macro F1 và Cohen's kappa. Chương 2 sẽ phát biểu cụ thể bài toán
+và mô tả quy trình huấn luyện, đánh giá mà nhóm sử dụng.

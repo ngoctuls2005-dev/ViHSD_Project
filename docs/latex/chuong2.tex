@@ -1,0 +1,331 @@
+% =====================================================================
+%  CHƯƠNG 2
+% =====================================================================
+\chapter{Mô hình hóa bài toán và phương pháp \tenbaitoan}
+\label{chap:phuongphap}
+
+\section{Phát biểu bài toán học máy}
+\label{sec:phatbieu}
+
+Bảng~\ref{tab:baitoan} mô tả các thành phần của bài toán học máy trên dữ
+liệu ViHSD.
+
+\begin{table}[H]
+  \centering
+  \caption{Các thành phần của bài toán học máy}
+  \label{tab:baitoan}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}X@{}}
+    \toprule
+    \textbf{Thành phần} & \textbf{Mô tả cụ thể với dữ liệu ViHSD} \\
+    \midrule
+    Loại bài toán & Phân loại văn bản có giám sát, đa lớp (3 lớp, mỗi mẫu đúng
+                    một nhãn) \\
+    Đơn vị mẫu & Một bình luận Facebook/YouTube tiếng Việt \\
+    Đầu vào & Chuỗi \texttt{free\_text}: văn bản thô có teencode, viết tắt,
+              từ cố ý viết sai, emoji \\
+    Đặc trưng & TF-IDF của n-gram từ (sau tách từ PyVi) và n-gram ký tự, học
+                từ tập huấn luyện \\
+    Đầu ra & \texttt{label\_id}: 0 = \nhan{CLEAN}, 1 = \nhan{OFFENSIVE},
+             2 = \nhan{HATE} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Định nghĩa nhãn theo nhóm tác giả ViHSD~\cite{luu2021}:
+\begin{itemize}
+  \item \nhan{OFFENSIVE}: bình luận có từ ngữ thô tục hoặc xúc phạm nhưng
+        không nhắm vào một đối tượng cụ thể.
+  \item \nhan{HATE}: bình luận công kích, miệt thị một cá nhân hoặc nhóm
+        người (theo giới, vùng miền, tôn giáo\dots).
+\end{itemize}
+
+Về mặt hình thức, cho tập huấn luyện
+$\mathcal{D}=\{(d_i,y_i)\}_{i=1}^{n}$ với $d_i$ là bình luận và
+$y_i\in\{0,1,2\}$, cần học hàm $f$ ánh xạ văn bản đã biểu diễn thành vectơ
+$\mathbf{x}=\phi(d)$ sang nhãn $\hat{y}=f(\mathbf{x})$ sao cho Macro F1 trên
+dữ liệu chưa thấy là lớn nhất.
+
+\section{Mục tiêu và chỉ số đánh giá}
+\label{sec:muctieu}
+
+\begin{table}[H]
+  \centering
+  \caption{Mục tiêu thực tế, mục tiêu học máy và chỉ số}
+  \label{tab:muctieu}
+  \small
+  \begin{tabularx}{\linewidth}{@{}XXp{2.6cm}X@{}}
+    \toprule
+    \textbf{Mục tiêu thực tế} & \textbf{Mục tiêu học máy} &
+    \textbf{Chỉ số chính} & \textbf{Mức tham chiếu} \\
+    \midrule
+    Hỗ trợ người kiểm duyệt sàng lọc bình luận độc hại &
+    Gán đúng nhãn cho bình luận mới, đặc biệt không bỏ sót hai lớp độc hại &
+    \textbf{Macro F1} trên tập kiểm tra chính thức &
+    Dummy (luôn đoán \nhan{CLEAN}): $0{,}30$. Mục tiêu: vượt rõ mức này và
+    đạt ít nhất $0{,}60$ \\
+    \addlinespace
+    Hiểu mô hình sai ở đâu &
+    Precision/Recall từng lớp, ma trận nhầm lẫn &
+    F1 \nhan{OFFENSIVE}, F1 \nhan{HATE} & --- \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Lý do chọn Macro F1 (công thức~\eqref{eq:macrof1}):
+\begin{itemize}
+  \item Dữ liệu lệch mạnh: \nhan{CLEAN} chiếm 83\%. Một mô hình luôn đoán
+        \nhan{CLEAN} có Accuracy 82--83\% nhưng không phát hiện được câu độc
+        hại nào.
+  \item Macro F1 lấy trung bình đều F1 của ba lớp, nên lớp \nhan{OFFENSIVE}
+        ($6{,}7\%$) được tính ngang với \nhan{CLEAN}.
+  \item F1 cân bằng giữa precision (không chặn nhầm bình luận sạch) và recall
+        (không bỏ sót bình luận độc hại).
+\end{itemize}
+ROC-AUC không được chọn vì nó đo khả năng xếp hạng chứ không đo chất lượng
+của quyết định cuối cùng tại ngưỡng được dùng.
+
+\section{Lựa chọn thuật toán}
+\label{sec:luachon}
+
+\subsection{Lý do lựa chọn}
+
+Bảng~\ref{tab:luachon} liên hệ đặc điểm dữ liệu với hệ quả và thuật toán
+phù hợp. Cơ sở lý thuyết của từng thuật toán đã trình bày ở
+mục~\ref{sec:lythuyet}.
+
+\begin{table}[H]
+  \centering
+  \caption{Lựa chọn thuật toán theo đặc điểm dữ liệu}
+  \label{tab:luachon}
+  \small
+  \begin{tabularx}{\linewidth}{@{}XXX@{}}
+    \toprule
+    \textbf{Đặc điểm dữ liệu} & \textbf{Hệ quả} & \textbf{Thuật toán phù hợp} \\
+    \midrule
+    Văn bản, đặc trưng TF-IDF rất thưa, khoảng 450 nghìn chiều &
+    Cần mô hình tuyến tính, nhanh, chịu được số chiều lớn &
+    Naive Bayes, Logistic Regression, Linear SVM \\
+    24 nghìn mẫu, thời gian huấn luyện hạn chế &
+    Không cần mô hình sâu để có baseline mạnh & Như trên \\
+    Mất cân bằng 12:1 & Cần trọng số lớp hoặc ngưỡng &
+    \texttt{class\_weight}, Complement NB, điều chỉnh ngưỡng \\
+    Đề tài yêu cầu Naive Bayes và đối chiếu LR/SVM & --- &
+    Multinomial, Bernoulli, Complement NB; LR; Linear SVM \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Ba biến thể Naive Bayes được so sánh như Bảng~\ref{tab:nb}. Multinomial NB
+được nhóm tự cài đặt bằng NumPy để kiểm chứng công
+thức~\eqref{eq:nb-smooth}.
+
+\begin{table}[H]
+  \centering
+  \caption{Ba biến thể Naive Bayes được sử dụng}
+  \label{tab:nb}
+  \small
+  \begin{tabularx}{\linewidth}{@{}p{2.3cm}XX@{}}
+    \toprule
+    \textbf{Biến thể} & \textbf{Mô hình hóa $P(\mathbf{x}\mid c)$} &
+    \textbf{Ghi chú} \\
+    \midrule
+    Multinomial & Công thức~\eqref{eq:nb-smooth}, $N_{cj}$ là tổng trọng số
+    TF-IDF của đặc trưng $j$ trong lớp $c$ &
+    Tự cài đặt bằng NumPy (\texttt{NumpyMultinomialNB}, hỗ trợ ma trận
+    thưa). Kiểm thử cho thấy khớp \texttt{sklearn} tới sai số $10^{-12}$ \\
+    Bernoulli & Mỗi đặc trưng là biến 0/1 (có hoặc không xuất hiện); phạt cả
+    từ vắng mặt~\cite{mccallum1998} & Hợp với văn bản ngắn \\
+    Complement & Ước lượng từ phần bù (các lớp khác) và chọn lớp có độ khớp
+    với phần bù thấp nhất~\cite{rennie2003} & Ổn định hơn khi lệch lớp \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Logistic Regression và Linear SVM dùng \texttt{class\_weight="balanced"}
+(công thức~\eqref{eq:classweight}). Biến thể điều chỉnh ngưỡng
+(công thức~\eqref{eq:threshold}) được áp dụng cho cả bốn họ MNB, CNB, LR và
+SVC. Tổ hợp \texttt{VotingClassifier} bỏ phiếu đa số giữa ba mô hình đã tinh
+chỉnh: Logistic Regression, Linear SVC và Multinomial NB.
+
+\subsection{Mô hình cơ sở}
+
+Mô hình cơ sở là \texttt{DummyClassifier(strategy="most\_frequent")}, luôn
+dự đoán lớp đa số \nhan{CLEAN}. Mô hình này có Accuracy cao nhưng Macro F1
+chỉ khoảng $0{,}30$ (F1 của \nhan{CLEAN} chia cho 3), là mốc dưới mà mọi mô
+hình phải vượt rõ.
+
+\section{Quy trình huấn luyện}
+\label{sec:quytrinh}
+
+Quy trình huấn luyện và chọn mô hình được mô tả trong
+Hình~\ref{fig:pipeline}. Ba tập chia chính thức của ViHSD được giữ nguyên;
+mọi quyết định về đặc trưng và siêu tham số được ra trên tập huấn luyện
+bằng kiểm định chéo có nhóm, tập kiểm định chỉ dùng để chọn mô hình cuối, và
+tập kiểm tra chỉ được chấm một lần sau khi đã khóa cấu hình.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      node distance=0.5cm and 0.6cm,
+      hop/.style={draw,rounded corners=3pt,fill=black!5,minimum height=1cm,
+                  text width=3.3cm,align=center,font=\small},
+      du/.style={draw,fill=white,minimum height=0.8cm,text width=2.4cm,
+                 align=center,font=\small},
+      mui/.style={-{Stealth[length=2.5mm]},thick}]
+    \node[du] (tr) {Train\\24.048 dòng};
+    \node[du,below=of tr] (va) {Validation\\2.672 dòng};
+    \node[du,below=of va] (te) {Test\\6.680 dòng};
+    \node[hop,right=1cm of tr] (cv) {Grouped CV 3 fold:\\chọn đặc trưng,
+      siêu tham số};
+    \node[hop,right=1cm of va] (sel) {Chọn mô hình cuối\\theo Macro F1
+      Validation};
+    \node[hop,right=of sel] (lock) {Khóa cấu hình\\(\texttt{selection.json})};
+    \node[hop,above=of lock] (refit) {Fit lại trên\\Train + Validation\\
+      (26.720 dòng)};
+    \node[hop,right=1cm of te,xshift=4.5cm] (eval) {Chấm Test một lần;\\
+      Test không trùng (5.766)};
+    \draw[mui] (tr) -- (cv);
+    \draw[mui] (cv) -- (sel);
+    \draw[mui] (va) -- (sel);
+    \draw[mui] (sel) -- (lock);
+    \draw[mui] (lock) -- (refit);
+    \draw[mui] (lock) -- (eval);
+    \draw[mui] (te) -- (eval);
+  \end{tikzpicture}
+  \caption{Quy trình huấn luyện, chọn mô hình và đánh giá}
+  \label{fig:pipeline}
+\end{figure}
+
+\nhanxet Tập kiểm tra chỉ đi vào ở bước cuối cùng, sau khi cấu hình đã được
+khóa, nên kết quả trên tập kiểm tra không bị ảnh hưởng bởi việc thử nhiều
+cấu hình.
+
+Để tránh rò rỉ thông tin, chuẩn hóa, TF-IDF và bộ phân loại được nối thành
+một \texttt{Pipeline} duy nhất (Đoạn mã~\ref{lst:pipeline}); từ vựng và
+$\mathrm{df}$ vì vậy được học lại riêng trong mỗi fold.
+
+\needspace{8\baselineskip}
+\begin{lstlisting}[caption={Biểu diễn TF-IDF và Pipeline huấn luyện (\texttt{src/vihsd/models.py})},label={lst:pipeline}]
+def _word_vectorizer():
+    return TfidfVectorizer(tokenizer=_tokenize, token_pattern=None,
+                           lowercase=False, ngram_range=(1, 2),
+                           sublinear_tf=True)
+
+def _char_vectorizer():
+    return TfidfVectorizer(analyzer="char_wb", lowercase=False,
+                           ngram_range=(2, 5), min_df=2, sublinear_tf=True)
+
+def make_text_transformer(feature_mode="combined"):
+    normalizer = (basic_normalize_texts if feature_mode == "word_basic"
+                  else normalize_texts)
+    if feature_mode in ("word", "word_basic"):
+        vectorizer = _word_vectorizer()
+    elif feature_mode == "char":
+        vectorizer = _char_vectorizer()
+    else:
+        vectorizer = FeatureUnion([("word", _word_vectorizer()),
+                                   ("char", _char_vectorizer())])
+    return Pipeline([
+        ("normalize", FunctionTransformer(normalizer, validate=False)),
+        ("tfidf", vectorizer)])
+
+def build_text_pipeline(estimator, feature_mode="combined"):
+    transformer = make_text_transformer(feature_mode)
+    return Pipeline(transformer.steps + [("classifier", estimator)])
+\end{lstlisting}
+
+Bộ điều chỉnh ngưỡng (Đoạn mã~\ref{lst:threshold}) hoạt động theo ba bước:
+(1) chạy kiểm định chéo 3 fold bên trong dữ liệu huấn luyện để lấy điểm
+quyết định ngoài fold; (2) tìm độ lệch $\mathbf{b}$ cộng vào điểm của
+\nhan{OFFENSIVE} và \nhan{HATE} (độ lệch của \nhan{CLEAN} giữ bằng 0) để
+Macro F1 lớn nhất; (3) fit lại mô hình trên toàn bộ dữ liệu huấn luyện. Khi
+dự đoán, lấy $\arg\max$ của điểm cộng độ lệch.
+
+\needspace{8\baselineskip}
+\begin{lstlisting}[caption={Lớp \texttt{ThresholdAdjustedClassifier} (\texttt{src/vihsd/models.py})},label={lst:threshold}]
+class ThresholdAdjustedClassifier(ClassifierMixin, BaseEstimator):
+    def __init__(self, estimator=None, inner_cv=3, random_state=42):
+        self.estimator = estimator
+        self.inner_cv = inner_cv
+        self.random_state = random_state
+
+    def fit(self, X, y):
+        y = np.asarray(y)
+        self.classes_ = np.unique(y)
+        splitter = StratifiedKFold(self.inner_cv, shuffle=True,
+                                   random_state=self.random_state)
+        oof = np.zeros((X.shape[0], len(self.classes_)))
+        for tr, va in splitter.split(np.zeros(len(y)), y):
+            model = clone(self.estimator).fit(X[tr], y[tr])
+            oof[va] = _decision_scores(model, X[va])
+        self.offsets_, self.oof_macro_f1_ = fit_class_offsets(
+            oof, y, self.classes_)
+        self.estimator_ = clone(self.estimator).fit(X, y)
+        return self
+
+    def decision_function(self, X):
+        return _decision_scores(self.estimator_, X) + self.offsets_
+
+    def predict(self, X):
+        return self.classes_[np.argmax(self.decision_function(X), axis=1)]
+\end{lstlisting}
+
+\section{Phương pháp đánh giá}
+\label{sec:danhgia}
+
+\begin{enumerate}
+  \item \textbf{Hold-out theo tập chia chính thức:} tập huấn luyện dùng để
+        huấn luyện, kiểm định chéo và tinh chỉnh; tập kiểm định dùng để chọn
+        mô hình cuối; tập kiểm tra chỉ chấm \emph{một lần} sau khi đã khóa
+        cấu hình (tệp \texttt{reports/results/selection.json} ghi
+        \texttt{locked\_before\_test: true}).
+  \item \textbf{Kiểm định chéo 3 fold trên tập huấn luyện, theo hai cách}
+        (Đoạn mã~\ref{lst:cv}):
+        \begin{itemize}
+          \item \texttt{StratifiedKFold}: giữ tỷ lệ lớp ở mỗi fold.
+          \item \texttt{StratifiedGroupKFold}: các bình luận trùng nội dung
+                (sau chuẩn hóa) luôn nằm cùng một fold, tránh mô hình được
+                ``nhắc bài''. Số nhóm trùng bị tách qua fold được kiểm tra và
+                bằng 0 ở mọi fold. \textbf{Mọi quyết định dùng grouped CV.}
+          \item Báo cáo trung bình $\pm$ độ lệch chuẩn qua các fold.
+        \end{itemize}
+  \item \textbf{Quy tắc chọn:} biểu diễn đặc trưng và siêu tham số theo
+        Macro F1 grouped CV trên tập huấn luyện; mô hình cuối theo Macro F1
+        trên tập kiểm định.
+  \item \textbf{Đánh giá cuối:} fit lại cấu hình đã khóa trên Train +
+        Validation (26.720 dòng), chấm tập kiểm tra. Báo cáo thêm điểm trên
+        5.766 dòng của tập kiểm tra không trùng với dữ liệu huấn luyện.
+\end{enumerate}
+
+\needspace{8\baselineskip}
+\begin{lstlisting}[caption={Hai cách chia kiểm định chéo (\texttt{src/vihsd/model\_evaluation.py})},label={lst:cv}]
+def make_cv_schemes(n_splits=3, random_state=42):
+    if n_splits < 2:
+        raise ValueError("n_splits phai tu 2 tro len")
+    return {
+        "stratified": StratifiedKFold(
+            n_splits=n_splits, shuffle=True, random_state=random_state),
+        "stratified_group": StratifiedGroupKFold(
+            n_splits=n_splits, shuffle=True, random_state=random_state),
+    }
+\end{lstlisting}
+
+Lý do dùng K-Fold có nhóm thay vì chỉ hold-out:
+\begin{itemize}
+  \item Tập kiểm định chỉ có 212 câu \nhan{OFFENSIVE}, nên một con số trên
+        tập kiểm định có phương sai lớn. Kiểm định chéo cho trung bình
+        $\pm$ độ lệch chuẩn ổn định hơn.
+  \item $6{,}6\%$ tập huấn luyện là văn bản trùng. Nếu không gom nhóm, kiểm
+        định chéo sẽ lạc quan; điều này đo được ở mục~\ref{sec:somohinh},
+        nơi grouped CV thấp hơn stratified CV.
+\end{itemize}
+
+\section{Kết luận chương 2}
+
+Chương 2 đã phát biểu bài toán phân loại ba lớp trên ViHSD, chọn Macro F1
+làm chỉ số chính với mốc cơ sở $0{,}30$ và mục tiêu tối thiểu $0{,}60$, lựa
+chọn các thuật toán Naive Bayes, Logistic Regression, Linear SVM cùng các
+biến thể điều chỉnh ngưỡng và bỏ phiếu. Quy trình huấn luyện dùng
+\texttt{Pipeline} chống rò rỉ, kiểm định chéo theo nhóm văn bản trùng, chọn
+mô hình trên tập kiểm định và chấm tập kiểm tra đúng một lần. Chương 3 trình
+bày dữ liệu thực nghiệm và kết quả.

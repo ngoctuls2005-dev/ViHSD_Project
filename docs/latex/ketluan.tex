@@ -1,0 +1,74 @@
+% =====================================================================
+%  KẾT LUẬN
+% =====================================================================
+\unnumberedchapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+\section*{1. Kết quả đạt được}
+
+\begin{itemize}
+  \item Khảo sát đầy đủ bộ dữ liệu ViHSD (33.400 bình luận): phân bố nhãn
+        lệch mạnh (\nhan{CLEAN} gấp khoảng 12 lần \nhan{OFFENSIVE}), 9,1\%
+        dòng Train có teencode, 6,4\% dòng trùng, 792 văn bản dùng chung giữa
+        Train và Test. Các vấn đề này được xử lý bằng chuẩn hóa quy tắc,
+        trọng số lớp, điều chỉnh ngưỡng và \texttt{StratifiedGroupKFold}.
+  \item Xây dựng quy trình \texttt{Pipeline} không rò rỉ, so sánh 12 cấu
+        hình thuộc ba họ mô hình (Naive Bayes, Logistic Regression, Linear
+        SVM) cùng Voting và biến thể điều chỉnh ngưỡng; tự cài đặt
+        Multinomial Naive Bayes bằng NumPy, cho kết quả trùng khớp
+        Scikit-learn.
+  \item Mô hình cuối Linear SVC + ngưỡng đạt \textbf{Macro F1 $0{,}659$ trên
+        tập kiểm tra} (Accuracy $0{,}858$), vượt mô hình cơ sở $0{,}36$ và
+        đạt mục tiêu $0{,}60$; trên phần Test không trùng dữ liệu huấn luyện
+        vẫn đạt $0{,}657$.
+  \item Ablation chỉ ra đóng góp của từng cải tiến: chuẩn hóa teencode
+        ($+0{,}024$ grouped CV), n-gram ký tự ($+0{,}013$ grouped CV,
+        $+0{,}020$ Validation), điều chỉnh ngưỡng ($+0{,}021$ Validation);
+        F1 \nhan{OFFENSIVE} tăng từ $0{,}348$ lên $0{,}480$.
+  \item Đọc và phân loại thủ công toàn bộ 923 lỗi trên tập kiểm tra theo 8
+        nguyên nhân; độ tin cậy của cách phân loại được kiểm tra bằng Cohen's
+        kappa (độc lập giữa hai người: $\kappa = 0{,}801$).
+\end{itemize}
+
+\section*{2. Hạn chế và hướng phát triển}
+
+Bảng~\ref{tab:huongphattrien} tóm tắt các hạn chế còn lại và hướng khắc phục.
+
+\begin{table}[H]
+  \centering
+  \caption{Hạn chế và hướng phát triển}
+  \label{tab:huongphattrien}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}XX@{}}
+    \toprule
+    \textbf{Hạn chế} & \textbf{Hướng phát triển} \\
+    \midrule
+    Bag-of-n-gram không thấy đối tượng bị công kích, phủ định xa và mỉa mai
+      (các loại lỗi T, M, A, B) &
+      Tinh chỉnh mô hình ngôn ngữ tiền huấn luyện cho tiếng Việt như
+      PhoBERT~\cite{nguyen2020} hoặc ViSoBERT \\
+    Đường cong học tập chưa bão hòa; \nhan{OFFENSIVE} chỉ có 1.606 mẫu
+      huấn luyện & Thu thập thêm nhãn cho \nhan{OFFENSIVE}; tăng cường dữ
+      liệu bằng biến thể teencode \\
+    Từ điển chuẩn hóa viết tay (95 mục) chỉ sửa được 4/90 lỗi loại V &
+      Thêm n-gram ký tự trên văn bản đã bỏ dấu, tách từ dính liền, khai thác
+      biến thể tự động từ dữ liệu \\
+    Nhiễu nhãn: 292 dòng mâu thuẫn (298 sau chuẩn hóa), 80 văn bản Train--Test
+      khác nhãn; loại N kém tin cậy &
+      Bỏ các nhóm trùng mâu thuẫn (chỉ trên Train) hoặc dùng hàm mất mát
+      chịu nhiễu \\
+    Ngưỡng được học bằng \texttt{StratifiedKFold} bên trong, chưa theo nhóm &
+      Dùng grouped CV bên trong \texttt{ThresholdAdjustedClassifier} \\
+    Lưới siêu tham số nhỏ, CV 3 fold để giữ thời gian chạy khoảng 15--20
+      phút & Tìm kiếm ngẫu nhiên hoặc tối ưu Bayes trên không gian rộng hơn \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section*{3. Ý nghĩa thực tiễn}
+
+Với recall \nhan{HATE} $0{,}67$ và recall \nhan{OFFENSIVE} $0{,}48$, mô hình
+phù hợp làm \textbf{bộ lọc ưu tiên}, đẩy bình luận đáng ngờ lên trước cho
+người kiểm duyệt, chứ chưa nên tự động xóa bình luận: $5{,}5\%$ bình luận
+\nhan{CLEAN} vẫn bị gắn nhãn \nhan{HATE}. Mô hình tuyến tính nhỏ, huấn luyện
+trong vài giây và diễn giải được qua trọng số n-gram, nên có thể dùng làm
+mốc so sánh cho các mô hình học sâu trong những nghiên cứu tiếp theo.

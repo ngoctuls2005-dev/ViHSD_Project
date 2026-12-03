@@ -1,0 +1,465 @@
+% =====================================================================
+%  BÁO CÁO TIỂU LUẬN HỌC PHẦN HỌC MÁY - DỰ ÁN ViHSD
+%  Theo mẫu báo cáo môn Học máy (Nguyễn Tuấn Anh).
+%  Biên dịch bằng XeLaTeX, chạy 2 lần để cập nhật mục lục:
+%      latexmk -xelatex BaoCao.tex
+%  Hình được lấy trực tiếp từ reports/figures và reports/results/figures.
+% =====================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+% Cỡ chữ thân bài 13pt (theo quy định trình bày của bộ môn)
+\makeatletter
+\renewcommand\normalsize{%
+  \@setfontsize\normalsize{13pt}{15.6pt}%
+  \abovedisplayskip 12pt plus3pt minus7pt
+  \belowdisplayskip \abovedisplayskip
+  \abovedisplayshortskip 0pt plus3pt
+  \belowdisplayshortskip 6.5pt plus3.5pt minus3pt}
+\normalsize
+\makeatother
+
+% =====================================================================
+%  (A) THÔNG TIN BÁO CÁO
+% =====================================================================
+\newcommand{\truong}{TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}
+\newcommand{\khoa}{KHOA CÔNG NGHỆ THÔNG TIN}
+\newcommand{\loaibaocao}{BÁO CÁO TIỂU LUẬN}
+\newcommand{\hocphan}{Học máy}
+\newcommand{\lophocphan}{CNTT K22H}
+\newcommand{\hocky}{Học kỳ 1, năm học 2026--2027}
+\newcommand{\tendetai}{PHÁT HIỆN NGÔN TỪ XÚC PHẠM VÀ THÙ GHÉT TRONG BÌNH LUẬN MẠNG XÃ HỘI TIẾNG VIỆT}
+\newcommand{\tenbaitoan}{phát hiện ngôn từ thù ghét tiếng Việt}
+\newcommand{\giangvien}{Nguyễn Tuấn Anh}
+\newcommand{\nhom}{Nhóm 15}
+\newcommand{\svAten}{Hoàng Ngọc Tú}
+\newcommand{\svAma}{DTC235200787}
+\newcommand{\svBten}{Lê Quang Tài}
+\newcommand{\svBma}{DTC235200661}
+\newcommand{\diadiem}{Thái Nguyên}
+\newcommand{\thoigian}{tháng 12 năm 2026}
+\newcommand{\khoma}{https://github.com/ngoctuls2005-dev/ViHSD_Project}
+
+% ---------------- Trang giấy & phông chữ ----------------
+\usepackage[a4paper,left=3cm,right=2cm,top=2.5cm,bottom=2.5cm,
+            headheight=16pt,headsep=0.8cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}[Scale=0.9]
+\usepackage[vietnamese]{babel}
+\usepackage{setspace}
+\setstretch{1.3}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{6pt}
+\usepackage{indentfirst}
+
+% ---------------- Gói hỗ trợ ----------------
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{Cambria Math}
+\setmathfont[range={up/num,"2C,"2E}]{Times New Roman}
+\setmathfont[range={bfup/num}]{timesbd.ttf}
+\usepackage{graphicx}
+\graphicspath{{images/}{../../reports/figures/}{../../reports/results/figures/}}
+\usepackage{float}
+\usepackage{array,booktabs,tabularx,multirow}
+\renewcommand{\arraystretch}{1.25}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+\usepackage{caption}
+\captionsetup{labelsep=period,labelfont=bf,font=normalsize,skip=6pt}
+\captionsetup[table]{position=top}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage[nottoc]{tocbibind}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.6cm}
+\usepackage{listings}
+\usepackage{needspace}
+\usepackage{cite}
+\usepackage{fancyhdr}
+\usepackage[unicode]{hyperref}
+\hypersetup{
+  hidelinks,
+  pdftitle={\tendetai},
+  pdfauthor={\svAten, \svBten},
+  pdfsubject={\loaibaocao\ học phần \hocphan},
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=0,
+}
+% Bookmark dạng "Chương 1. Tên chương", "1.1. Tên mục", "Phụ lục A. ..."
+\newcommand{\bmchapname}{Chương}
+\makeatletter
+\newcommand*{\bm@prefix}{}
+\let\bm@orig@writebookmark\Hy@writebookmark
+\renewcommand*{\Hy@writebookmark}[5]{%
+  \ifnum#4=0 \def\bm@prefix{\bmchapname\space}\else\def\bm@prefix{}\fi
+  \bm@orig@writebookmark{#1}{#2}{#3}{#4}{#5}}
+\renewcommand*{\Hy@numberline}[1]{\bm@prefix#1. }
+\makeatother
+
+% ---------------- Màu & định dạng mã nguồn ----------------
+\definecolor{codebg}{RGB}{247,247,247}
+\definecolor{codekw}{RGB}{0,51,153}
+\definecolor{codecm}{RGB}{0,128,0}
+\definecolor{codestr}{RGB}{163,21,21}
+\definecolor{guide}{RGB}{110,110,110}
+\lstdefinestyle{python}{
+  language=Python,
+  basicstyle=\ttfamily\small\setstretch{1.0},
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecm}\itshape,
+  stringstyle=\color{codestr},
+  numbers=left, numberstyle=\tiny\color{guide}, numbersep=8pt,
+  frame=single, rulecolor=\color{black!25},
+  breaklines=true, showstringspaces=false, tabsize=4,
+  xleftmargin=1.2em, framexleftmargin=1.2em,
+  aboveskip=8pt, belowskip=8pt, columns=fullflexible, keepspaces=true,
+}
+\lstset{style=python}
+\renewcommand{\lstlistingname}{Đoạn mã}
+\renewcommand{\lstlistlistingname}{DANH MỤC ĐOẠN MÃ}
+
+% ---------------- Tên gọi tiếng Việt ----------------
+\addto\captionsvietnamese{%
+  \renewcommand{\contentsname}{MỤC LỤC}%
+  \renewcommand{\listfigurename}{DANH MỤC HÌNH ẢNH}%
+  \renewcommand{\listtablename}{DANH MỤC BẢNG}%
+  \renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{Bảng}%
+  \renewcommand{\chaptername}{Chương}%
+  \renewcommand{\appendixname}{Phụ lục}%
+}
+
+% ---------------- Đầu trang & chân trang ----------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Báo cáo tiểu luận học phần \hocphan}
+\fancyhead[R]{\small\itshape\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{\chaptertitlename~\thechapter. #1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------------- Định dạng tiêu đề ----------------
+\titleformat{\chapter}[display]
+  {\filcenter\bfseries\fontsize{14}{18}\selectfont}
+  {\MakeUppercase{\chaptertitlename}~\thechapter}{4pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}
+  {\bfseries\fontsize{14}{18}\selectfont}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titleformat{\subsection}
+  {\bfseries\fontsize{13}{17}\selectfont}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{6pt}
+\setcounter{secnumdepth}{3}
+\titleformat{\subsubsection}
+  {\bfseries\itshape\fontsize{13}{17}\selectfont}{\thesubsubsection.}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+% ---------------- Mục lục & danh mục ----------------
+\setcounter{tocdepth}{2}
+\newcommand{\tocchapname}{Chương}
+\titlecontents{chapter}[0pt]{\addvspace{6pt}\bfseries}
+  {\tocchapname~\thecontentslabel.\enspace}{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{section}[1.5em]{}
+  {\thecontentslabel.\enspace}{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{subsection}[3em]{}
+  {\thecontentslabel.\enspace}{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{figure}[0pt]{}
+  {\figurename~\thecontentslabel.\enspace}{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{table}[0pt]{}
+  {\tablename~\thecontentslabel.\enspace}{}{\titlerule*[0.6pc]{.}\contentspage}
+
+% ---------------- Lệnh tiện ích ----------------
+\newcommand{\unnumberedchapter}[1]{%
+  \chapter*{#1}\phantomsection\addcontentsline{toc}{chapter}{#1}\markboth{#1}{}}
+\newcommand{\khunghinh}[3]{%
+  \begin{tikzpicture}
+    \draw[dashed,thick,black!40,fill=black!3] (0,0) rectangle (#1,#2);
+    \node[text width=0.8*#1,align=center,font=\itshape\color{guide}]
+      at ($(0,0)!0.5!(#1,#2)$) {#3};
+  \end{tikzpicture}}
+\newcommand{\dongcham}[1]{\par\noindent\foreach \i in {1,...,#1}{\makebox[\linewidth]{\dotfill}\\[4pt]}}
+% Số thập phân kiểu Việt trong môi trường toán: \so{0,658}
+\newcommand{\so}[1]{\ensuremath{#1}}
+% Kết quả kiểm định chéo: \pm
+\newcommand{\cv}[2]{$#1 \pm #2$}
+% Tên lớp nhãn
+\newcommand{\nhan}[1]{\texttt{#1}}
+\newcommand{\nhanxet}{\noindent\textit{Nhận xét:}\ }
+
+% =====================================================================
+\begin{document}
+
+% =====================================================================
+%  TRANG BÌA
+% =====================================================================
+\begin{titlepage}
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[line width=2.2pt]
+      ($(current page.north west)+(2.4cm,-1.6cm)$) rectangle
+      ($(current page.south east)+(-1.4cm,1.6cm)$);
+    \draw[line width=0.6pt]
+      ($(current page.north west)+(2.55cm,-1.75cm)$) rectangle
+      ($(current page.south east)+(-1.55cm,1.75cm)$);
+  \end{tikzpicture}\par\vspace*{-\baselineskip}
+  \centering\setstretch{1.2}
+  {\fontsize{13}{18}\selectfont\bfseries \truong\par}
+  {\fontsize{14}{18}\selectfont\bfseries \khoa\par}
+  \vspace{2pt}\rule{0.35\textwidth}{0.8pt}\par
+  \vspace{1.2cm}
+  \IfFileExists{images/logo.png}
+    {\includegraphics[width=3.2cm]{logo.png}}
+    {\khunghinh{3.2cm}{3.2cm}{Logo\\trường}}\par
+  \vspace{1.2cm}
+  {\fontsize{22}{28}\selectfont\bfseries \loaibaocao\par}
+  \vspace{4pt}
+  {\fontsize{16}{20}\selectfont\bfseries HỌC PHẦN: \MakeUppercase{\hocphan}\par}
+  \vspace{1.2cm}
+  {\fontsize{14}{18}\selectfont ĐỀ TÀI:\par}
+  \vspace{4pt}
+  {\fontsize{18}{26}\selectfont\bfseries \tendetai\par}
+  \vfill
+  \begin{tabular}{@{}l@{\hspace{0.6cm}}l@{}}
+    \textbf{Giảng viên hướng dẫn:} & \giangvien \\
+    \textbf{Lớp học phần:}         & \lophocphan \\
+    \textbf{Nhóm thực hiện:}       & \nhom \\
+                                   & \svAten\ -- \svAma \\
+                                   & \svBten\ -- \svBma \\
+  \end{tabular}\par
+  \vspace{1.8cm}
+  {\bfseries \diadiem, \thoigian\par}
+\end{titlepage}
+
+% =====================================================================
+%  PHẦN ĐẦU (đánh số trang La Mã)
+% =====================================================================
+\pagenumbering{roman}
+\pagestyle{plain}
+
+% ---------------- Nhận xét của giảng viên ----------------
+\chapter*{NHẬN XÉT CỦA GIẢNG VIÊN}
+\noindent\textbf{1. Về hình thức và bố cục báo cáo:}
+\dongcham{3}
+\noindent\textbf{2. Về nội dung và kết quả thực hiện:}
+\dongcham{5}
+\noindent\textbf{3. Về tinh thần, thái độ làm việc của nhóm:}
+\dongcham{3}
+\noindent\textbf{4. Điểm đánh giá:}
+\begin{center}
+  \begin{tabular}{|>{\centering\arraybackslash}p{1.2cm}|p{5.5cm}|>{\centering\arraybackslash}p{2.6cm}|>{\centering\arraybackslash}p{2.6cm}|}
+    \hline
+    \rowcolor{black!8}\textbf{STT} & \textbf{Họ và tên sinh viên} & \textbf{Điểm số} & \textbf{Điểm chữ} \\ \hline
+    1 & \svAten & & \\ \hline
+    2 & \svBten & & \\ \hline
+  \end{tabular}
+\end{center}
+\vspace{0.6cm}
+\hfill
+\begin{minipage}{0.45\textwidth}
+  \centering
+  \textit{\diadiem, ngày \dots\ tháng \dots\ năm \dots}\\
+  \textbf{Giảng viên}\\
+  \textit{(Ký và ghi rõ họ tên)}\\[1.8cm]
+  \giangvien
+\end{minipage}
+
+% ---------------- Lời cam đoan ----------------
+\unnumberedchapter{LỜI CAM ĐOAN}
+
+Chúng em xin cam đoan báo cáo tiểu luận ``\textit{\tendetai}'' là kết quả
+làm việc của nhóm dưới sự hướng dẫn của giảng viên \giangvien. Các số liệu,
+kết quả thực nghiệm trình bày trong báo cáo là trung thực, được tạo ra từ
+mã nguồn của nhóm (\url{\khoma}) chạy trên dữ liệu ViHSD thật và có thể
+chạy lại được theo hướng dẫn ở Phụ lục~\ref{pl:huongdan}. Mọi tài liệu, mã
+nguồn, dữ liệu tham khảo đều được trích dẫn đầy đủ trong danh mục tài liệu
+tham khảo.
+
+\textbf{Khai báo sử dụng công cụ AI tạo sinh.} Nhóm có sử dụng công cụ AI
+tạo sinh (Codex, Claude) để hỗ trợ viết mã, viết kiểm thử, soạn thảo tài
+liệu và gợi ý gán loại nguyên nhân cho các lỗi dự đoán ở
+mục~\ref{sec:doc-loi}. Mọi số liệu trong báo cáo được sinh bằng mã trong kho
+mã của nhóm, chạy trên máy của nhóm. Độ tin cậy của việc phân loại lỗi được
+kiểm tra lại bằng gán nhãn độc lập của thành viên (Bảng~\ref{tab:kappa}).
+Các thành viên chịu trách nhiệm kiểm tra, hiểu và giải thích được toàn bộ mã
+nguồn và nội dung đã nộp.
+
+Nếu phát hiện có bất kỳ sự gian lận nào, chúng em xin hoàn toàn chịu trách
+nhiệm trước giảng viên và nhà trường.
+
+\vspace{0.6cm}
+\hfill
+\begin{minipage}{0.5\textwidth}
+  \centering
+  \textit{\diadiem, ngày \dots\ tháng \dots\ năm \dots}\\
+  \textbf{Nhóm sinh viên thực hiện}\\
+  \textit{(Ký và ghi rõ họ tên)}\\[2cm]
+  \begin{tabular}{@{}c@{\hspace{1.5cm}}c@{}}
+    \svAten & \svBten
+  \end{tabular}
+\end{minipage}
+
+% ---------------- Lời cảm ơn ----------------
+\unnumberedchapter{LỜI CẢM ƠN}
+
+Chúng em xin chân thành cảm ơn thầy \giangvien\ đã giảng dạy học phần
+\hocphan\ và hướng dẫn nhóm trong suốt quá trình thực hiện tiểu luận. Những
+góp ý của thầy qua từng bài kiểm tra giúp nhóm sửa dần cách đánh giá mô
+hình, đặc biệt là việc tránh rò rỉ dữ liệu và trình bày kết quả một cách
+trung thực.
+
+Chúng em cũng cảm ơn nhóm tác giả bộ dữ liệu ViHSD đã công bố dữ liệu cho
+mục đích nghiên cứu, và Khoa Công nghệ Thông tin đã tạo điều kiện để nhóm
+học tập.
+
+Do thời gian và kiến thức còn hạn chế, báo cáo khó tránh khỏi thiếu sót.
+Nhóm rất mong nhận được ý kiến đóng góp của thầy để hoàn thiện hơn.
+
+\vspace{0.4cm}
+\hfill\textit{Nhóm sinh viên thực hiện}
+
+% ---------------- Bảng phân công ----------------
+\unnumberedchapter{BẢNG PHÂN CÔNG NHIỆM VỤ}
+
+Bảng dưới đây tóm tắt phần việc của từng thành viên; ngày thực hiện cụ thể
+được ghi trong nhật ký ở Phụ lục~\ref{pl:nhatky}.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1cm}|p{3.2cm}|X|>{\centering\arraybackslash}p{2.3cm}|}
+  \hline
+  \rowcolor{black!8}\textbf{STT} & \textbf{Họ và tên} & \textbf{Nhiệm vụ phụ trách} & \textbf{Mức độ hoàn thành} \\ \hline
+  1 & \svAten\newline \svAma &
+    -- Khảo sát dữ liệu, kiểm tra chất lượng và rò rỉ (mục 3.1--3.3)\newline
+    -- Lý thuyết Naive Bayes, cài đặt Multinomial NB bằng NumPy (mục 1.3, 3.6)\newline
+    -- Đánh giá mô hình, ablation, đường cong học tập, độ ổn định (mục 3.8--3.10)\newline
+    -- Đọc và phân loại 923 lỗi trên tập kiểm tra (mục~3.10.2)\newline
+    -- Tổng hợp báo cáo; thực hành NB \texttt{alpha} và ngưỡng & 100\% \\ \hline
+  2 & \svBten\newline \svBma &
+    -- Pipeline tiền xử lý và TF-IDF (mục 2.4, 3.4)\newline
+    -- Logistic Regression, Linear SVM, kiểm định chéo, script thực nghiệm (mục 3.6)\newline
+    -- Mở rộng từ điển chuẩn hóa và viết kiểm thử (mục~3.8.2)\newline
+    -- Chạy lại toàn bộ thực nghiệm; gán nhãn độc lập mẫu kiểm tra 2 (Bảng~\ref{tab:kappa})\newline
+    -- Thực hành đường cong kiểm định theo $C$ & 100\% \\ \hline
+\end{tabularx}
+\end{center}
+
+% ---------------- Mục lục, danh mục ----------------
+\begingroup\setstretch{1.1}\tableofcontents\endgroup
+\listoffigures
+\listoftables
+
+% ---------------- Danh mục từ viết tắt ----------------
+\unnumberedchapter{DANH MỤC TỪ VIẾT TẮT}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1cm}|p{2.6cm}|X|}
+  \hline
+  \rowcolor{black!8}\textbf{STT} & \textbf{Viết tắt} & \textbf{Ý nghĩa} \\ \hline
+  1  & BERT   & Bidirectional Encoder Representations from Transformers \\ \hline
+  2  & CNN    & Convolutional Neural Network -- Mạng nơ-ron tích chập \\ \hline
+  3  & CV     & Cross-Validation -- Kiểm định chéo \\ \hline
+  4  & EDA    & Exploratory Data Analysis -- Phân tích khám phá dữ liệu \\ \hline
+  5  & F1     & Trung bình điều hòa của Precision và Recall \\ \hline
+  6  & GRU    & Gated Recurrent Unit \\ \hline
+  7  & LR     & Logistic Regression -- Hồi quy Logistic \\ \hline
+  8  & ML     & Machine Learning -- Học máy \\ \hline
+  9  & NB     & Naive Bayes \\ \hline
+  10 & NFC    & Normalization Form C -- Dạng chuẩn hóa Unicode tổ hợp \\ \hline
+  11 & OOF    & Out-of-fold -- Dự đoán ngoài fold \\ \hline
+  12 & SVC/SVM & Support Vector Classifier/Machine -- Máy vectơ hỗ trợ \\ \hline
+  13 & TF-IDF & Term Frequency -- Inverse Document Frequency \\ \hline
+  14 & ViHSD  & Vietnamese Hate Speech Detection -- Bộ dữ liệu phát hiện ngôn từ thù ghét tiếng Việt \\ \hline
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+%  PHẦN NỘI DUNG (đánh số trang Ả Rập)
+% =====================================================================
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{fancy}
+
+\input{modau}
+\input{chuong1}
+\input{chuong2}
+\input{chuong3}
+\input{ketluan}
+
+% =====================================================================
+%  TÀI LIỆU THAM KHẢO
+%  Toàn bộ là tài liệu tiếng nước ngoài, xếp ABC theo họ tác giả đầu.
+% =====================================================================
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+
+\bibitem{fan2008}
+R.-E.~Fan, K.-W.~Chang, C.-J.~Hsieh, X.-R.~Wang, C.-J.~Lin (2008),
+``LIBLINEAR: A library for large linear classification'',
+\textit{Journal of Machine Learning Research}, vol.~9, pp.~1871--1874.
+
+\bibitem{landis1977}
+J.~R.~Landis, G.~G.~Koch (1977), ``The measurement of observer agreement
+for categorical data'', \textit{Biometrics}, vol.~33, no.~1, pp.~159--174.
+
+\bibitem{lipton2014}
+Z.~C.~Lipton, C.~Elkan, B.~Narayanaswamy (2014), ``Optimal thresholding of
+classifiers to maximize F1 measure'', in \textit{Machine Learning and
+Knowledge Discovery in Databases (ECML PKDD 2014)}, Springer.
+
+\bibitem{luu2021}
+S.~T.~Luu, K.~Van Nguyen, N.~L.-T.~Nguyen (2021), ``A large-scale dataset
+for hate speech detection on Vietnamese social media texts'', in
+\textit{Advances and Trends in Artificial Intelligence (IEA/AIE 2021)},
+LNCS vol.~12798, Springer. arXiv:2103.11528.
+
+\bibitem{manning2008}
+C.~D.~Manning, P.~Raghavan, H.~Schütze (2008), \textit{Introduction to
+Information Retrieval}, Cambridge University Press, ch.~13: Text
+classification and Naive Bayes.
+
+\bibitem{mccallum1998}
+A.~McCallum, K.~Nigam (1998), ``A comparison of event models for Naive
+Bayes text classification'', in \textit{AAAI-98 Workshop on Learning for
+Text Categorization}.
+
+\bibitem{nguyen2020}
+D.~Q.~Nguyen, A.~T.~Nguyen (2020), ``PhoBERT: Pre-trained language models
+for Vietnamese'', in \textit{Findings of the Association for Computational
+Linguistics: EMNLP 2020}.
+
+\bibitem{pedregosa2011}
+F.~Pedregosa \textit{et al.} (2011), ``Scikit-learn: Machine learning in
+Python'', \textit{Journal of Machine Learning Research}, vol.~12,
+pp.~2825--2830.
+
+\bibitem{rennie2003}
+J.~D.~M.~Rennie, L.~Shih, J.~Teevan, D.~R.~Karger (2003), ``Tackling the
+poor assumptions of Naive Bayes text classifiers'', in \textit{Proceedings
+of the 20th International Conference on Machine Learning (ICML 2003)}.
+
+\bibitem{tran_pyvi}
+T.~V.~Tran, ``PyVi: Python Vietnamese core NLP toolkit'', mã nguồn mở,
+\url{https://github.com/trungtv/pyvi}.
+
+\bibitem{wang2012}
+S.~Wang, C.~D.~Manning (2012), ``Baselines and bigrams: Simple, good
+sentiment and topic classification'', in \textit{Proceedings of the 50th
+Annual Meeting of the Association for Computational Linguistics (ACL 2012)}.
+
+\end{thebibliography}
+
+% =====================================================================
+%  PHỤ LỤC
+% =====================================================================
+\appendix
+\renewcommand{\bmchapname}{Phụ lục}
+\addtocontents{toc}{\protect\renewcommand{\protect\tocchapname}{\appendixname}}
+
+\input{phuluc}
+
+\end{document}

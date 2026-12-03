@@ -1,4 +1,4 @@
-"""Kiem thu chat luong va tien xu ly bang du lieu nho cho ky thuat."""
+"""Kiem thu kiem tra chat luong va tien xu ly."""
 
 import unittest
 import subprocess
@@ -113,7 +113,7 @@ class QualityAndPreprocessingTests(unittest.TestCase):
         self.assertEqual(variants, {"đm"})
 
     def test_censorship_evasion_variants_normalization(self):
-        # Kiem thu cac bien the ne kiem duyet moi duoc bo sung boi Tai
+        # Cac bien the them vao sau khi doc loi
         self.assertEqual(normalize_text("nói clg thế"), "nói cl thế")
         self.assertEqual(normalize_text("gắt vđ luôn"), "gắt vcl luôn")
         self.assertEqual(normalize_text("dell hiểu gì"), "đéo hiểu gì")

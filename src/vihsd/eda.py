@@ -103,7 +103,7 @@ def top_surface_ngrams(
 
 
 def writing_signal_summary(frame: pd.DataFrame, text_column: str) -> pd.DataFrame:
-    """Dem mot so dau hieu viet khong chuan ma khong xuat binh luan."""
+    """Dem binh luan co chu lap, viet hoa nhieu, chua chu so hoac emoji."""
     if text_column not in frame.columns:
         raise ValueError(f"Khong co cot van ban: {text_column}")
     text = frame[text_column].fillna("").astype(str)

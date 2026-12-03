@@ -468,7 +468,7 @@ Test nằm trong khoảng 1 std của CV và thấp hơn Validation 0,009. Valid
 - Nhanh hơn LR + ngưỡng khoảng 3 lần.
 - Diễn giải được qua trọng số (mục 8.3).
 
-**Điểm trung thực cần nêu:** trên 5 seed, ưu thế so với LR không có ý nghĩa thống kê (7.6). Nếu cần xác suất đã hiệu chỉnh (ví dụ để xếp hạng bình luận cho người kiểm duyệt), Logistic Regression là lựa chọn tương đương.
+Tuy vậy, trên 5 seed, mức chênh so với Logistic Regression không có ý nghĩa thống kê (mục 7.6). Nếu cần xác suất (ví dụ để xếp hạng bình luận cho người kiểm duyệt) thì dùng Logistic Regression cũng cho kết quả tương đương.
 
 ### 7.8 Cải tiến dựa trên phân tích lỗi: mở rộng từ điển (Lê Quang Tài)
 
@@ -502,7 +502,7 @@ Hai lần chạy được so sánh dùng cùng mã, chỉ khác từ điển:
 
 Theo quy tắc ở mục 4, cấu hình vẫn được chọn bằng Validation và khóa trước khi chấm Test. Nhóm **không quay lại bản từ điển cũ chỉ vì Test thấp hơn 0,002**, vì làm vậy là dùng Test để chọn mô hình. Hướng tiếp theo có cơ sở hơn là thêm biểu diễn văn bản đã bỏ dấu (mục 9).
 
-> **Lưu ý về so sánh grouped CV giữa hai lần chạy:** nhóm văn bản trùng được tính sau chuẩn hóa, nên đổi từ điển thì cách chia fold cũng đổi. Vì vậy bảng trên chỉ so Validation và Test, là hai tập cố định.
+Bảng trên không so grouped CV giữa hai lần chạy, vì nhóm văn bản trùng được tính sau chuẩn hóa: đổi từ điển thì cách chia fold cũng đổi theo. Validation và Test là hai tập cố định nên so trực tiếp được.
 
 ---
 
@@ -688,9 +688,9 @@ python scripts/tinh_kappa.py                  # độ đồng thuận phân lo�
 | Thành viên | Phụ trách chính | Phần việc cụ thể trong lần hoàn thiện cuối |
 |---|---|---|
 | Hoàng Ngọc Tú | Lý thuyết Naive Bayes, Multinomial NB bằng NumPy, đánh giá và phân tích lỗi, tổng hợp báo cáo | Làm lại quy trình thực nghiệm và báo cáo; thực hành NB `alpha` và ngưỡng (nhật ký) |
-| Lê Quang Tài | Pipeline tiền xử lý và TF-IDF, Logistic Regression và Linear SVM, cross-validation, script thực nghiệm | Mở rộng từ điển chuẩn hóa và kiểm thử (7.8); chạy lại thực nghiệm; gán nhãn độc lập mẫu 2 (8.4); thực hành đường cong kiểm định theo C; tài liệu ôn vấn đáp `docs/VAN_DAP_TAI.md` |
+| Lê Quang Tài | Pipeline tiền xử lý và TF-IDF, Logistic Regression và Linear SVM, cross-validation, script thực nghiệm | Mở rộng từ điển chuẩn hóa và kiểm thử (7.8); chạy lại thực nghiệm; gán nhãn độc lập mẫu 2 (8.4); thực hành đường cong kiểm định theo C |
 
-Minh chứng: lịch sử commit trên GitHub và nhật ký theo ngày ở [`docs/NhatKy.md`](NhatKy.md). Hai thành viên dùng chung một máy, và các commit được tạo bằng tài khoản Git của Tú; thông điệp commit ngày 27/11 ghi rõ phần việc của Tài.
+Minh chứng: lịch sử commit trên GitHub và nhật ký theo ngày ở [`docs/NhatKy.md`](NhatKy.md).
 
 ## 12. Khai báo sử dụng AI
 

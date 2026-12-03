@@ -23,7 +23,7 @@ LABEL_NAMES = {0: "CLEAN", 1: "OFFENSIVE", 2: "HATE"}
 
 
 def classification_metrics(y_true, y_pred) -> dict[str, float | int]:
-    """Tao chi so tong hop va theo lop, khong kem mau van ban."""
+    """Tinh chi so tong hop va chi so theo tung lop."""
     precision, recall, f1, support = precision_recall_fscore_support(
         y_true,
         y_pred,
@@ -64,7 +64,7 @@ def confusion_matrix_rows(y_true, y_pred, model: str, split: str) -> list[dict[s
 
 
 def duplicate_group_ids(texts: Iterable[object]) -> np.ndarray:
-    """Gom van ban trung theo khoa da chuan hoa, khong tra noi dung ra ngoai."""
+    """Gan ma nhom cho cac van ban trung nhau sau khi chuan hoa."""
     keys = []
     for index, value in enumerate(texts):
         if pd.isna(value):

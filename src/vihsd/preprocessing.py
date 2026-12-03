@@ -40,7 +40,7 @@ TEENCODE = {
     "vl": "vl", "vkl": "vl", "vloz": "vl", "vlz": "vl", "vler": "vl",
     "vcl": "vcl", "vcc": "vcl", "vkc": "vcl",
     "đếu": "đéo", "đéu": "đéo", "éo": "đéo", "đếch": "đéo",
-    # viet tat va bien the ne kiem duyet bo sung theo phan tich loi (Tai)
+    # bo sung sau khi doc loi tren Test (muc 7.8 bao cao)
     # viet tat
     "clg": "cl", "cl": "cl",
     "vđ": "vcl", "vcđ": "vcl",
@@ -127,7 +127,7 @@ def compare_text_versions(
     original_texts: Sequence[object] | pd.Series,
     abbreviation_map: Mapping[str, str] | None = None,
 ) -> pd.DataFrame:
-    """Bang doi chieu truoc/sau de xem cuc bo; khong dua len repository."""
+    """Bang doi chieu van ban truoc/sau chuan hoa (chi de xem tren may)."""
     originals = list(original_texts)
     processed = [normalize_text(text, abbreviation_map) for text in originals]
     return pd.DataFrame({"original": originals, "processed": processed})
@@ -137,7 +137,7 @@ def preprocessing_summary(
     original_texts: Sequence[object] | pd.Series,
     processed_texts: Sequence[object] | pd.Series,
 ) -> dict[str, int | float]:
-    """Thong ke tong hop so dong/ky tu thay doi, khong chua noi dung van ban."""
+    """Thong ke so dong va so ky tu thay doi sau chuan hoa."""
     originals = list(original_texts)
     processed = list(processed_texts)
     if len(originals) != len(processed):

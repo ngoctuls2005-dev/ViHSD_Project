@@ -19,7 +19,7 @@ from vihsd.eda import (
 def parse_args() -> argparse.Namespace:
     """Doc tham so dong lenh."""
     parser = argparse.ArgumentParser(
-        description="Thong ke EDA ma khong xuat noi dung binh luan vao bao cao."
+        description="Thong ke EDA cho mot file CSV."
     )
     parser.add_argument("--input", required=True, help="Duong dan tep CSV du lieu cuc bo")
     parser.add_argument("--text-column", required=True, help="Ten cot van ban da xac minh")

@@ -7,7 +7,7 @@ import pandas as pd
 
 
 def read_csv(path: str | Path, **read_csv_options: Any) -> pd.DataFrame:
-    """Doc CSV ma khong tu suy doan ten cot."""
+    """Doc file CSV."""
     csv_path = Path(path)
     if not csv_path.is_file():
         raise FileNotFoundError(f"Khong tim thay tep du lieu: {csv_path}")

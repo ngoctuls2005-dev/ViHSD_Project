@@ -25,9 +25,9 @@ def parse_split(value: str) -> tuple[str, Path]:
 
 
 def parse_args() -> argparse.Namespace:
-    """Doc cac tham so can thiet, khong tu doan ten cot/nhan."""
+    """Doc tham so dong lenh."""
     parser = argparse.ArgumentParser(
-        description="Dem van de du lieu ma khong xuat noi dung binh luan."
+        description="Dem cac van de chat luong du lieu."
     )
     parser.add_argument(
         "--split",
@@ -54,7 +54,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
-    """Ghi bang tong hop loi va trung lap ma khong ghi van ban mau."""
+    """Ghi bang tong hop loi va trung lap."""
     arguments = parse_args()
     split_paths = dict(arguments.split)
     if len(split_paths) != len(arguments.split):

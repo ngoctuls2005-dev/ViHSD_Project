@@ -1,4 +1,4 @@
-"""Kiem thu doc schema va thong ke tren fixture nho, khong phai du lieu ViHSD."""
+"""Kiem thu doc schema va thong ke EDA tren du lieu nho tu tao."""
 
 import tempfile
 import unittest

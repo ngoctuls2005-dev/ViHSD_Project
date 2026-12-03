@@ -1,4 +1,4 @@
-"""Phat hien van de chat luong ma khong xuat mau binh luan that."""
+"""Kiem tra chat luong du lieu: thieu, rong, trung lap, nhan la, mat can bang."""
 
 from collections import Counter, defaultdict
 from itertools import combinations
@@ -30,7 +30,7 @@ def quality_issue_table(
     label_column: str,
     valid_labels: Sequence[Any],
 ) -> pd.DataFrame:
-    """Thong ke loi du lieu va chi dung vi du an toan dang nhan."""
+    """Thong ke cac loi du lieu cua mot bang."""
     validate_schema(frame, text_column, label_column)
     text = frame[text_column]
     labels = frame[label_column]
@@ -146,7 +146,7 @@ def cross_split_duplicate_summary(
     splits: Mapping[str, pd.DataFrame],
     text_column: str,
 ) -> pd.DataFrame:
-    """Dem binh luan trung giua tung cap split, khong tra lai noi dung."""
+    """Dem binh luan trung nhau giua tung cap split."""
     if len(splits) < 2:
         return pd.DataFrame(columns=["split_a", "split_b", "shared_unique_texts"])
     normalized_by_split: dict[str, set[str]] = {}

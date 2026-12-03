@@ -1,4 +1,4 @@
-"""Tai va phan tich tong hop ViHSD that ma khong xuat binh luan."""
+"""Tai ViHSD va chay khao sat du lieu (EDA, chat luong, trung lap)."""
 
 import json
 import math
@@ -64,7 +64,7 @@ def load_official_splits() -> tuple[DatasetDict, str, str]:
 
     info = HfApi().dataset_info(DATASET_ID)
     revision = info.sha
-    # Giu dung repository do nhiem vu yeu cau va ghim revision de tai lap.
+    # Ghim revision de lan sau tai lai dung ban du lieu nay.
     dataset = load_dataset(DATASET_ID, revision=revision)
     if not isinstance(dataset, DatasetDict):
         raise TypeError("Nguon ViHSD can cung cap DatasetDict co ba split")
@@ -83,7 +83,7 @@ def load_official_splits() -> tuple[DatasetDict, str, str]:
 
 
 def to_frames(dataset: DatasetDict) -> dict[str, pd.DataFrame]:
-    """Kiem tra schema va tao ban DataFrame chi dung trong bo nho."""
+    """Kiem tra schema va chuyen sang DataFrame."""
     if set(dataset.keys()) != set(EXPECTED_ROWS):
         raise ValueError(f"Split khong dung: {list(dataset.keys())}")
     frames: dict[str, pd.DataFrame] = {}
@@ -131,7 +131,7 @@ def build_label_counts(frames: dict[str, pd.DataFrame]) -> pd.DataFrame:
 
 
 def build_signal_summary(frames: dict[str, pd.DataFrame]) -> pd.DataFrame:
-    """Dem dac trung theo lop; chi ghi gia tri tong hop, khong ghi van ban."""
+    """Dem dac trung van ban theo tung lop."""
     rows = []
     for split_name, frame in frames.items():
         text = frame[TEXT_COLUMN].fillna("").astype(str)
@@ -180,7 +180,7 @@ def build_signal_summary(frames: dict[str, pd.DataFrame]) -> pd.DataFrame:
 
 
 def build_lexical_coverage(features: Any, train_labels: pd.Series) -> pd.DataFrame:
-    """Tom tat phu cua n-gram lien quan nhat den tung lop, khong xuat tu."""
+    """Ty le binh luan chua cac n-gram dac trung nhat cua tung lop."""
     incidence = (features.word_train > 0).astype("int8").tocsr()
     vocabulary = features.word_vectorizer.get_feature_names_out()
     rows = []

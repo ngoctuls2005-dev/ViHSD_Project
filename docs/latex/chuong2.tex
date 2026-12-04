@@ -48,6 +48,9 @@ dữ liệu chưa thấy là lớn nhất.
 \section{Mục tiêu và chỉ số đánh giá}
 \label{sec:muctieu}
 
+Bảng~\ref{tab:muctieu} chuyển từng mục tiêu thực tế thành mục tiêu học máy
+và chỉ số dùng để đo.
+
 \begin{table}[H]
   \centering
   \caption{Mục tiêu thực tế, mục tiêu học máy và chỉ số}
@@ -71,7 +74,7 @@ dữ liệu chưa thấy là lớn nhất.
   \end{tabularx}
 \end{table}
 
-Lý do chọn Macro F1 (công thức~\eqref{eq:macrof1}):
+Lý do chọn Macro F1 (công thức~\eqref{eq:f1} và~\eqref{eq:macrof1}):
 \begin{itemize}
   \item Dữ liệu lệch mạnh: \nhan{CLEAN} chiếm 83\%. Một mô hình luôn đoán
         \nhan{CLEAN} có Accuracy 82--83\% nhưng không phát hiện được câu độc
@@ -91,7 +94,8 @@ của quyết định cuối cùng tại ngưỡng được dùng.
 
 Bảng~\ref{tab:luachon} liên hệ đặc điểm dữ liệu với hệ quả và thuật toán
 phù hợp. Cơ sở lý thuyết của từng thuật toán đã trình bày ở
-mục~\ref{sec:lythuyet}.
+mục~\ref{sec:lythuyet} (công thức~\eqref{eq:nb}, \eqref{eq:lr}
+và~\eqref{eq:svm}).
 
 \begin{table}[H]
   \centering
@@ -200,7 +204,7 @@ tập kiểm tra chỉ được chấm một lần sau khi đã khóa cấu hìn
 khóa, nên kết quả trên tập kiểm tra không bị ảnh hưởng bởi việc thử nhiều
 cấu hình.
 
-Để tránh rò rỉ thông tin, chuẩn hóa, TF-IDF và bộ phân loại được nối thành
+Để tránh rò rỉ thông tin, chuẩn hóa, TF-IDF (công thức~\eqref{eq:tfidf}) và bộ phân loại được nối thành
 một \texttt{Pipeline} duy nhất (Đoạn mã~\ref{lst:pipeline}); từ vựng và
 $\mathrm{df}$ vì vậy được học lại riêng trong mỗi fold.
 

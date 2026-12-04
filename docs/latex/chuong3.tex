@@ -679,6 +679,9 @@ Validation và Test không tham gia (Bảng~\ref{tab:luoi}).
   \end{tabular}
 \end{table}
 
+Riêng với MultinomialNB, Bảng~\ref{tab:alpha} cho thấy Macro F1 thay đổi
+rất mạnh theo độ làm trơn $\alpha$.
+
 \begin{table}[H]
   \centering
   \caption{Macro F1 grouped CV của MultinomialNB theo $\alpha$}
@@ -692,7 +695,7 @@ Validation và Test không tham gia (Bảng~\ref{tab:luoi}).
   \end{tabular}
 \end{table}
 
-Bảng~\ref{tab:alpha} giải thích vì sao $\alpha=1$ làm NB sập: giá trị TF-IDF
+Lý do $\alpha=1$ làm NB sập: giá trị TF-IDF
 mỗi ô thường nhỏ hơn 1, nên $\alpha=1$ lấn át số đếm thật trong công
 thức~\eqref{eq:nb-smooth}. Mọi $P(w\mid c)$ gần đều nhau, và tiên nghiệm
 $P(\text{\nhan{CLEAN}})$ quyết định tất cả. $\alpha$ tốt nhất ($0{,}01$) nằm
@@ -706,7 +709,7 @@ không ở biên).
 Mọi dòng của Bảng~\ref{tab:ablation} dùng cùng Train, cùng 3 fold grouped CV
 (seed 42), cùng Validation và cùng chỉ số Macro F1. Mỗi bước thêm một thay
 đổi vào bước trước. Từ điển chuẩn hóa ở bước 2 là bản cuối, đã gồm phần mở
-rộng.
+rộng. Hình~\ref{fig:ablation} biểu diễn cùng kết quả dưới dạng biểu đồ.
 
 \begin{table}[H]
   \centering
@@ -780,6 +783,9 @@ mô hình (Bảng~\ref{tab:ondinh}, Hình~\ref{fig:ondinh}).
 trung bình: chênh tối đa $0{,}004$, nhỏ hơn độ lệch chuẩn khoảng $0{,}009$.
 Khác biệt giữa chúng không có ý nghĩa thống kê.
 
+Bảng~\ref{tab:tang} đặt kết quả của mô hình cuối qua các tầng đánh giá cạnh
+nhau, từ kiểm định chéo trên tập huấn luyện đến tập kiểm tra.
+
 \begin{table}[H]
   \centering
   \caption{Các tầng đánh giá của mô hình cuối}
@@ -797,7 +803,7 @@ Khác biệt giữa chúng không có ý nghĩa thống kê.
   \end{tabular}
 \end{table}
 
-Theo Bảng~\ref{tab:tang}, Test nằm trong khoảng 1 độ lệch chuẩn của CV và
+Test nằm trong khoảng 1 độ lệch chuẩn của CV và
 thấp hơn Validation $0{,}009$. Validation đã được dùng để chọn trong 12 cấu
 hình, nên con số trên Validation có phần lạc quan; mức chênh này phù hợp với
 kỳ vọng. Bỏ các dòng trùng chỉ làm giảm $0{,}002$, nghĩa là kết quả không
@@ -805,6 +811,9 @@ dựa vào việc nhớ văn bản đã thấy.
 
 \subsection{Kết quả trên tập kiểm tra}
 \label{sec:test}
+
+Bảng~\ref{tab:test} tổng hợp kết quả của mô hình cuối trên tập kiểm tra;
+Bảng~\ref{tab:pr} tách precision và recall của từng lớp.
 
 \begin{table}[H]
   \centering
@@ -837,8 +846,7 @@ dựa vào việc nhớ văn bản đã thấy.
   \end{tabular}
 \end{table}
 
-So với mô hình cơ sở (Macro F1 $0{,}30$), mô hình cuối tăng $0{,}36$
-(Bảng~\ref{tab:test}, Bảng~\ref{tab:pr}). Để tham khảo, bài báo gốc của
+So với mô hình cơ sở (Macro F1 $0{,}30$), mô hình cuối tăng $0{,}36$. Để tham khảo, bài báo gốc của
 ViHSD~\cite{luu2021} báo Macro F1 trên Test là $62{,}69\%$ cho mô hình tốt
 nhất (BERT đa ngôn ngữ), $61{,}11\%$ cho Text-CNN và $60{,}47\%$ cho GRU; mô
 hình tuyến tính của nhóm đạt $65{,}9\%$. Hai kết quả khác nhau về tiền xử lý
@@ -950,6 +958,9 @@ bản nằm ở \texttt{reports/results/stage7\_error\_categories.csv}.
     \bottomrule
   \end{tabularx}
 \end{table}
+
+Bảng~\ref{tab:capnham} tách số lỗi của từng loại theo cặp nhầm lẫn (nhãn
+thật $\to$ nhãn dự đoán).
 
 \begin{table}[H]
   \centering

@@ -15,46 +15,47 @@ người kiểm duyệt.
 Bài toán khó ở chỗ tiếng Việt trên mạng xã hội có nhiều teencode, viết tắt,
 viết không dấu và các biến thể cố ý viết sai để né bộ lọc từ khóa. Ranh
 giới giữa ``xúc phạm'' và ``thù ghét'' cũng phụ thuộc vào việc lời lẽ có
-nhắm vào đối tượng cụ thể hay không. Vì vậy đây là một bài toán phân loại
-văn bản thực tế, phù hợp để áp dụng và so sánh các thuật toán học máy đã
-học trong học phần: Naive Bayes, Logistic Regression và máy vectơ hỗ trợ.
+nhắm vào đối tượng cụ thể hay không. Dữ liệu thực tế lại mất cân bằng mạnh:
+phần lớn bình luận là bình thường. Những đặc điểm này làm cho bài toán phù
+hợp để áp dụng và so sánh các thuật toán học máy đã học trong học phần:
+Naive Bayes, Logistic Regression và máy vectơ hỗ trợ.
 
 \section*{2. Mục tiêu và nhiệm vụ}
 
-\textbf{Mục tiêu tổng quát:} xây dựng mô hình học máy phân loại bình luận
-tiếng Việt thành ba lớp \nhan{CLEAN}, \nhan{OFFENSIVE}, \nhan{HATE} trên
-bộ dữ liệu ViHSD.
+Mục tiêu tổng quát của đề tài là xây dựng mô hình học máy phân loại bình
+luận tiếng Việt thành ba lớp \nhan{CLEAN}, \nhan{OFFENSIVE}, \nhan{HATE} trên
+bộ dữ liệu ViHSD. Mục tiêu này được cụ thể hóa thành ba yêu cầu đo được, phát
+biểu chi tiết ở mục~\ref{sec:phatbieu}. Thứ nhất, Macro F1 trên tập kiểm tra
+chính thức phải vượt rõ mô hình cơ sở luôn đoán lớp đa số ($0{,}30$) và đạt
+ít nhất $0{,}60$. Thứ hai, kết quả phải được ước lượng không rò rỉ và không
+bị thổi phồng bởi văn bản trùng giữa các tập. Thứ ba, nhóm phải chỉ ra được
+mô hình sai ở đâu và vì sao, thông qua Precision, Recall, F1 của từng lớp và
+phân tích lỗi.
 
-\textbf{Mục tiêu cụ thể (đo được):}
-\begin{itemize}
-  \item Macro F1 trên tập kiểm tra chính thức vượt rõ mô hình cơ sở (lớp
-        đa số, $0{,}30$) và đạt ít nhất $0{,}60$.
-  \item Báo cáo được Precision, Recall và F1 của từng lớp, chỉ ra mô hình
-        sai ở đâu và vì sao.
-\end{itemize}
-
-\textbf{Nhiệm vụ:} khảo sát và đánh giá chất lượng dữ liệu; thiết kế quy
-trình tiền xử lý và biểu diễn TF-IDF không rò rỉ; huấn luyện, so sánh các
-họ mô hình bằng kiểm định chéo có nhóm; tối ưu và đo đóng góp của từng cải
-tiến; đánh giá một lần trên tập kiểm tra và phân tích lỗi.
+Để đạt các mục tiêu trên, nhóm thực hiện các nhiệm vụ: khảo sát và đánh giá
+chất lượng dữ liệu; phát biểu bài toán dưới dạng hình thức và thiết kế thuật
+toán giải; xây dựng quy trình tiền xử lý và biểu diễn TF-IDF không rò rỉ;
+huấn luyện, so sánh các họ mô hình bằng kiểm định chéo có nhóm; tối ưu và đo
+đóng góp của từng cải tiến; đánh giá một lần trên tập kiểm tra, phân tích lỗi
+và đối chiếu kết quả với từng yêu cầu.
 
 \section*{3. Đối tượng và phạm vi nghiên cứu}
 
-\begin{itemize}
-  \item \textbf{Đối tượng:} 33.400 bình luận tiếng Việt của bộ dữ liệu
-        ViHSD~\cite{luu2021} cùng nhãn do người gán; các mô hình phân loại
-        tuyến tính và xác suất trên đặc trưng TF-IDF.
-  \item \textbf{Phạm vi:} chỉ dùng nội dung văn bản của bình luận (không
-        dùng bài đăng gốc hay thông tin người dùng); giữ nguyên ba tập chia
-        chính thức của bộ dữ liệu; không huấn luyện mô hình học sâu (chỉ
-        nêu làm hướng phát triển).
-\end{itemize}
+Đối tượng nghiên cứu gồm 33.400 bình luận tiếng Việt của bộ dữ liệu
+ViHSD~\cite{luu2021} cùng nhãn do người gán, và các mô hình phân loại tuyến
+tính và xác suất trên đặc trưng TF-IDF. Về phạm vi, nhóm chỉ dùng nội dung
+văn bản của bình luận, không dùng bài đăng gốc hay thông tin người dùng; giữ
+nguyên ba tập chia chính thức của bộ dữ liệu; không huấn luyện mô hình học
+sâu, mà chỉ nêu hướng này trong phần phát triển.
 
 \section*{4. Phương pháp thực hiện}
 
-Nhóm chuẩn hóa văn bản bằng quy tắc (teencode, biến thể né kiểm duyệt), tách
-từ bằng PyVi~\cite{tran_pyvi}, biểu diễn bằng TF-IDF n-gram từ và n-gram ký
-tự. Các mô hình Naive Bayes (Multinomial tự cài đặt bằng NumPy, Bernoulli,
+Bài toán được phát biểu thành bài toán tối ưu Macro F1 trên lớp bộ phân loại
+tuyến tính có độ lệch ngưỡng, rồi tách thành hai bài toán con: học bộ phân
+loại có trọng số lớp, và tìm độ lệch ngưỡng trên điểm ngoài fold. Nhóm chuẩn
+hóa văn bản bằng quy tắc (teencode, biến thể né kiểm duyệt), tách từ bằng
+PyVi~\cite{tran_pyvi}, biểu diễn bằng TF-IDF n-gram từ và n-gram ký tự. Các
+mô hình Naive Bayes (Multinomial tự cài đặt bằng NumPy, Bernoulli,
 Complement), Logistic Regression, Linear SVM, Voting và biến thể điều chỉnh
 ngưỡng được so sánh bằng kiểm định chéo 3 fold theo nhóm văn bản trùng
 (\texttt{StratifiedGroupKFold}) với chỉ số Macro F1. Toàn bộ thực nghiệm
@@ -62,16 +63,13 @@ viết bằng Python với Scikit-learn~\cite{pedregosa2011}, NumPy, Pandas và
 Matplotlib, cố định \texttt{random\_state = 42}.
 
 \section*{5. Bố cục báo cáo}
-Ngoài phần Mở đầu, Kết luận, Tài liệu tham khảo và Phụ lục, báo cáo gồm
-3 chương:
-\begin{itemize}
-  \item \textbf{Chương 1. Tổng quan về học máy và bài toán \tenbaitoan:}
-        giới thiệu bài toán, các công trình liên quan, cơ sở lý thuyết của
-        biểu diễn TF-IDF, các thuật toán và chỉ số đánh giá.
-  \item \textbf{Chương 2. Mô hình hóa bài toán và phương pháp \tenbaitoan:}
-        phát biểu bài toán, mục tiêu, lựa chọn thuật toán, mô hình cơ sở,
-        quy trình huấn luyện và phương pháp đánh giá.
-  \item \textbf{Chương 3. Thực nghiệm và đánh giá:} dữ liệu thực nghiệm,
-        kết quả huấn luyện, phân tích dự đoán, tối ưu và cải tiến, kết quả
-        trên tập kiểm tra và lựa chọn mô hình cuối.
-\end{itemize}
+
+Ngoài phần Mở đầu, Kết luận, Tài liệu tham khảo và Phụ lục, báo cáo gồm ba
+chương. Chương~1 giới thiệu bài toán \tenbaitoan, các công trình liên quan,
+cơ sở lý thuyết của biểu diễn TF-IDF, các thuật toán và chỉ số đánh giá.
+Chương~2 phát biểu bài toán bằng lời và bằng ngôn ngữ toán học, trình bày
+thuật toán giải, giải pháp sử dụng cùng lý do lựa chọn, quy trình huấn luyện
+và phương pháp đánh giá. Chương~3 trình bày dữ liệu thực nghiệm, kết quả huấn
+luyện, phân tích dự đoán, tối ưu và cải tiến, kết quả trên tập kiểm tra và
+lựa chọn mô hình cuối. Phần Kết luận đối chiếu kết quả với các yêu cầu của bài
+toán để trả lời giải pháp đã giải quyết được bài toán đến mức nào.

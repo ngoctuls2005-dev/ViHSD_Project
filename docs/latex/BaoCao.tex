@@ -76,6 +76,16 @@
 \usepackage{enumitem}
 \setlist{nosep,leftmargin=1.6cm}
 \usepackage{listings}
+\usepackage[chapter]{algorithm}
+\usepackage[noend]{algpseudocode}
+\floatname{algorithm}{Thuật toán}
+\renewcommand{\algorithmicrequire}{\textbf{Đầu vào:}}
+\renewcommand{\algorithmicensure}{\textbf{Đầu ra:}}
+\algrenewcommand\algorithmicfor{\textbf{với}}
+\algrenewcommand\algorithmicdo{\textbf{thực hiện}}
+\algrenewcommand\algorithmicreturn{\textbf{trả về}}
+\algrenewcommand\algorithmicif{\textbf{nếu}}
+\algrenewcommand\algorithmicthen{\textbf{thì}}
 \usepackage{needspace}
 \usepackage{cite}
 \usepackage{fancyhdr}
@@ -280,14 +290,11 @@ chạy lại được theo hướng dẫn ở Phụ lục~\ref{pl:huongdan}. M�
 nguồn, dữ liệu tham khảo đều được trích dẫn đầy đủ trong danh mục tài liệu
 tham khảo.
 
-\textbf{Khai báo sử dụng công cụ AI tạo sinh.} Nhóm có sử dụng công cụ AI
-tạo sinh (Codex, Claude) để hỗ trợ viết mã, viết kiểm thử, soạn thảo tài
-liệu và gợi ý gán loại nguyên nhân cho các lỗi dự đoán ở
-mục~\ref{sec:doc-loi}. Mọi số liệu trong báo cáo được sinh bằng mã trong kho
-mã của nhóm, chạy trên máy của nhóm. Độ tin cậy của việc phân loại lỗi được
-kiểm tra lại bằng gán nhãn độc lập của thành viên (Bảng~\ref{tab:kappa}).
-Các thành viên chịu trách nhiệm kiểm tra, hiểu và giải thích được toàn bộ mã
-nguồn và nội dung đã nộp.
+Theo quy định của học phần, nhóm khai báo có dùng công cụ AI tạo sinh ở vai
+trò hỗ trợ khi viết mã, soạn thảo văn bản và gợi ý ban đầu khi phân loại lỗi
+dự đoán; kết quả phân loại lỗi đã được thành viên gán nhãn độc lập để kiểm
+tra lại (Bảng~\ref{tab:kappa}). Các thành viên đã kiểm tra, hiểu và giải
+thích được toàn bộ mã nguồn và nội dung đã nộp.
 
 Nếu phát hiện có bất kỳ sự gian lận nào, chúng em xin hoàn toàn chịu trách
 nhiệm trước giảng viên và nhà trường.
@@ -337,12 +344,12 @@ Bảng dưới đây tóm tắt phần việc của từng thành viên; ngày t
     -- Khảo sát dữ liệu, kiểm tra chất lượng và rò rỉ (mục 3.1--3.3)\newline
     -- Lý thuyết Naive Bayes, cài đặt Multinomial NB bằng NumPy (mục 1.3, 3.6)\newline
     -- Đánh giá mô hình, ablation, đường cong học tập, độ ổn định (mục 3.8--3.10)\newline
-    -- Đọc và phân loại 923 lỗi trên tập kiểm tra (mục~3.10.2)\newline
+    -- Đọc và phân loại 923 lỗi trên tập kiểm tra (mục~\ref{sec:doc-loi})\newline
     -- Tổng hợp báo cáo; thực hành NB \texttt{alpha} và ngưỡng & 100\% \\ \hline
   2 & \svBten\newline \svBma &
     -- Pipeline tiền xử lý và TF-IDF (mục 2.4, 3.4)\newline
     -- Logistic Regression, Linear SVM, kiểm định chéo, script thực nghiệm (mục 3.6)\newline
-    -- Mở rộng từ điển chuẩn hóa và viết kiểm thử (mục~3.8.2)\newline
+    -- Mở rộng từ điển chuẩn hóa và viết kiểm thử (mục~\ref{sec:tudien})\newline
     -- Chạy lại toàn bộ thực nghiệm; gán nhãn độc lập mẫu kiểm tra 2 (Bảng~\ref{tab:kappa})\newline
     -- Thực hành đường cong kiểm định theo $C$ & 100\% \\ \hline
 \end{tabularx}

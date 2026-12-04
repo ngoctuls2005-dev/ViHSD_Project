@@ -107,27 +107,23 @@ nhãn; Hình~\ref{fig:dodai} biểu diễn phân bố độ dài bình luận.
   \label{fig:dodai}
 \end{figure}
 
-\nhanxet
-\begin{enumerate}
-  \item \textbf{\nhan{HATE} dài gần gấp đôi} hai lớp còn lại (trung vị 59 so
-        với 31 ký tự) và chứa từ phủ định nhiều gần gấp đôi ($16{,}9\%$ so
-        với $9{,}4\%$). Thù ghét thường là câu có lập luận, nên n-gram 2 từ
-        có ích hơn chỉ dùng từ đơn.
-  \item \textbf{\nhan{OFFENSIVE} và \nhan{CLEAN} có độ dài gần như trùng
-        nhau}, nên độ dài không giúp tách hai lớp này. Mô hình phải dựa vào
-        từ vựng; đây là lý do \nhan{OFFENSIVE} là lớp khó nhất
-        (mục~\ref{sec:test}).
-  \item \textbf{Từ vựng phân biệt rõ cho \nhan{OFFENSIVE} nhưng chồng lấn
-        với lớp khác.} Trên Train, 20 n-gram từ đặc trưng nhất của
-        \nhan{OFFENSIVE} có mặt trong $55{,}0\%$ bình luận \nhan{OFFENSIVE}
-        nhưng cũng có trong $17{,}5\%$ bình luận các lớp khác. Với
-        \nhan{HATE}, 20 n-gram đặc trưng có mặt trong $25{,}7\%$ bình luận
-        \nhan{HATE} và chỉ $1{,}3\%$ ở lớp khác. Mô hình tuyến tính có trọng
-        số theo ngữ cảnh n-gram vì vậy phù hợp hơn luật từ khóa.
-  \item \textbf{Emoji giảm dần từ \nhan{CLEAN} ($15{,}5\%$) sang \nhan{HATE}
-        ($6{,}6\%$).} n-gram ký tự giữ lại emoji như một tín hiệu, trong khi
-        tách từ có thể làm mất.
-\end{enumerate}
+\nhanxet Bình luận \nhan{HATE} dài gần gấp đôi hai lớp còn lại (trung vị
+59 so với 31 ký tự) và chứa từ phủ định nhiều gần gấp đôi ($16{,}9\%$ so với
+$9{,}4\%$). Thù ghét thường được diễn đạt bằng câu có lập luận, nên n-gram 2
+từ mang nhiều thông tin hơn từ đơn. Ngược lại, \nhan{OFFENSIVE} và
+\nhan{CLEAN} có phân bố độ dài gần như trùng nhau, nên độ dài không giúp tách
+hai lớp này và mô hình phải dựa vào từ vựng; điều này góp phần làm
+\nhan{OFFENSIVE} trở thành lớp khó nhất (mục~\ref{sec:test}).
+
+Từ vựng của hai lớp độc hại cũng khác nhau về mức chồng lấn. Trên Train, 20
+n-gram từ đặc trưng nhất của \nhan{OFFENSIVE} có mặt trong $55{,}0\%$ bình
+luận \nhan{OFFENSIVE} nhưng cũng xuất hiện trong $17{,}5\%$ bình luận các lớp
+khác. Với \nhan{HATE}, 20 n-gram đặc trưng có mặt trong $25{,}7\%$ bình luận
+\nhan{HATE} và chỉ $1{,}3\%$ ở lớp khác. Do mức chồng lấn này, một mô hình
+tuyến tính gán trọng số cho nhiều n-gram cùng lúc phù hợp hơn luật từ khóa
+đơn lẻ. Tỷ lệ bình luận có emoji giảm dần từ \nhan{CLEAN} ($15{,}5\%$) sang
+\nhan{HATE} ($6{,}6\%$); n-gram ký tự giữ lại emoji như một tín hiệu, trong
+khi bước tách từ có thể làm mất.
 
 \section{Đánh giá chất lượng dữ liệu}
 \label{sec:chatluong}
@@ -263,8 +259,8 @@ sau chuẩn hóa.
 \end{table}
 
 Chuẩn hóa làm lộ thêm văn bản trùng, vì các biến thể chính tả của cùng một
-câu được gộp lại. Đây là lý do nhóm tính nhóm trùng cho grouped CV
-\emph{sau} chuẩn hóa.
+câu được gộp lại. Vì vậy nhóm tính nhóm trùng cho grouped CV \emph{sau}
+chuẩn hóa.
 
 \textbf{Chia tập và biểu diễn đặc trưng.} Nhóm dùng nguyên ba tập chia
 chính thức (Train 24.048 / Validation 2.672 / Test 6.680), không tự chia
@@ -272,7 +268,7 @@ lại; nhãn \texttt{label\_id} đã là số nguyên 0/1/2. Bốn biểu diễn
 sánh như Bảng~\ref{tab:bieudien}. Chuẩn hóa, TF-IDF và bộ phân loại nằm
 chung một \texttt{Pipeline} (Đoạn mã~\ref{lst:pipeline}); TF-IDF được fit lại
 trên phần train của mỗi fold. Tách từ PyVi~\cite{tran_pyvi} được lưu đệm theo
-văn bản; việc này không phải ``học'' nên không gây rò rỉ.
+văn bản; bước này không học tham số nào từ dữ liệu nên không gây rò rỉ.
 
 \begin{table}[H]
   \centering
@@ -310,7 +306,7 @@ Toàn bộ thực nghiệm (\texttt{scripts/run\_experiments.py}) chạy trong k
 
 Mô hình lớp đa số đạt grouped CV Macro F1 \cv{0{,}302}{0{,}000}, Accuracy
 trên tập kiểm định $0{,}820$ nhưng Macro F1 chỉ $0{,}300$, vì F1 của
-\nhan{OFFENSIVE} và \nhan{HATE} đều bằng 0. Đây là ví dụ cụ thể cho lý do
+\nhan{OFFENSIVE} và \nhan{HATE} đều bằng 0. Kết quả này minh họa lý do nhóm
 không dùng Accuracy làm chỉ số chính.
 
 \subsection{So sánh biểu diễn đặc trưng}
@@ -398,25 +394,22 @@ Hình~\ref{fig:mohinh} so sánh grouped CV và Validation của các mô hình.
   \label{fig:mohinh}
 \end{figure}
 
-\nhanxet
-\begin{itemize}
-  \item Mọi mô hình đều vượt mô hình cơ sở $0{,}30$ một cách rõ rệt.
-  \item \textbf{Mô hình tuyến tính vượt Naive Bayes khoảng
-        $0{,}05$--$0{,}08$ Macro F1} trên grouped CV ($0{,}653$--$0{,}661$
-        so với $0{,}575$--$0{,}607$). Giả định độc lập của NB bị vi phạm
-        nặng: một từ sinh ra nhiều n-gram ký tự chồng lấn, nên NB ``đếm
-        trùng'' bằng chứng và cho xác suất quá tự tin. LR/SVC học trọng số
-        kết hợp nên tự bù cho các đặc trưng tương quan.
-  \item \textbf{Trong ba biến thể NB}, Multinomial tốt nhất; Bernoulli có
-        recall \nhan{OFFENSIVE} cao nhất ($0{,}50$) nhưng precision thấp
-        ($0{,}35$), vì nó coi mọi từ tục xuất hiện là bằng chứng ngang nhau;
-        Complement không cải thiện trên dữ liệu này.
-  \item \textbf{Bản NB tự cài đặt cho kết quả trùng khớp sklearn} ở mọi
-        chỉ số.
-  \item \textbf{Grouped CV thấp hơn stratified CV khoảng
-        $0{,}001$--$0{,}012$} ở mọi mô hình. Đó là phần điểm ``nhờ'' văn bản
-        trùng; nếu chỉ dùng stratified CV sẽ đánh giá quá cao.
-\end{itemize}
+\nhanxet Mọi mô hình đều vượt rõ mô hình cơ sở $0{,}30$. Các mô hình tuyến
+tính cao hơn Naive Bayes khoảng $0{,}05$--$0{,}08$ Macro F1 trên grouped CV
+($0{,}653$--$0{,}661$ so với $0{,}575$--$0{,}607$). Nguyên nhân chính là giả
+định độc lập của NB bị vi phạm nặng: một từ sinh ra nhiều n-gram ký tự chồng
+lấn, nên NB cộng dồn cùng một bằng chứng nhiều lần và cho xác suất quá tự
+tin, trong khi LR và SVC học trọng số đồng thời nên tự bù cho các đặc trưng
+tương quan.
+
+Trong ba biến thể NB, Multinomial cho kết quả tốt nhất. Bernoulli có recall
+\nhan{OFFENSIVE} cao nhất ($0{,}50$) nhưng precision thấp ($0{,}35$), vì nó
+coi mọi từ tục xuất hiện là bằng chứng ngang nhau; Complement không cải thiện
+trên dữ liệu này. Bản Multinomial NB tự cài đặt cho kết quả trùng khớp
+\texttt{sklearn} ở mọi chỉ số. Ở mọi mô hình, grouped CV thấp hơn stratified
+CV khoảng $0{,}001$--$0{,}012$; phần chênh lệch này đến từ văn bản trùng giữa
+các fold, nên nếu chỉ dùng stratified CV thì kết quả sẽ bị đánh giá cao hơn
+thực tế.
 
 \subsection{Ma trận nhầm lẫn trên tập kiểm định}
 
@@ -560,7 +553,7 @@ bình 3 fold grouped CV, dải màu là $\pm$ độ lệch chuẩn.
 \end{figure}
 
 \nhanxet Khoảng cách Train--CV rất lớn (khoảng $0{,}30$) và thu hẹp chậm:
-mô hình ở chế độ \textbf{phương sai cao}, không phải chưa khớp. Đường CV vẫn
+mô hình ở chế độ \textbf{phương sai cao} (quá khớp) thay vì chưa khớp. Đường CV vẫn
 đi lên ở điểm cuối ($+0{,}013$ khi tăng từ 12 nghìn lên 16 nghìn mẫu), nên
 \textbf{thêm dữ liệu gán nhãn vẫn giúp}, nhất là cho \nhan{OFFENSIVE}.
 
@@ -850,7 +843,7 @@ So với mô hình cơ sở (Macro F1 $0{,}30$), mô hình cuối tăng $0{,}36$
 ViHSD~\cite{luu2021} báo Macro F1 trên Test là $62{,}69\%$ cho mô hình tốt
 nhất (BERT đa ngôn ngữ), $61{,}11\%$ cho Text-CNN và $60{,}47\%$ cho GRU; mô
 hình tuyến tính của nhóm đạt $65{,}9\%$. Hai kết quả khác nhau về tiền xử lý
-và cấu hình huấn luyện, nên đây chỉ là tham khảo, không phải so sánh chặt.
+và cấu hình huấn luyện, nên phép so sánh này chỉ mang tính tham khảo.
 
 Hình~\ref{fig:cmtest} và Bảng~\ref{tab:cmtest} là ma trận nhầm lẫn trên tập
 kiểm tra; Bảng~\ref{tab:nhom} thống kê tỷ lệ lỗi theo nhóm dữ liệu.
@@ -899,27 +892,24 @@ kiểm tra; Bảng~\ref{tab:nhom} thống kê tỷ lệ lỗi theo nhóm dữ li
   \end{tabular}
 \end{table}
 
-\nhanxet
-\begin{enumerate}
-  \item \textbf{\nhan{OFFENSIVE} là lớp khó nhất:} chỉ nhận đúng 48\%; phần
-        sai chia gần đều sang \nhan{CLEAN} (28\%) và \nhan{HATE} (24\%).
-        \nhan{OFFENSIVE} giống \nhan{CLEAN} về độ dài và giống \nhan{HATE} về
-        từ vựng thô tục (mục~\ref{sec:eda}).
-  \item \textbf{Nhầm \nhan{OFFENSIVE} $\leftrightarrow$ \nhan{HATE}: 200
-        dòng.} Ranh giới giữa hai lớp nằm ở việc lời lẽ có \emph{nhắm vào
-        người/nhóm người} hay không, chứ không ở việc có từ tục.
-        Bag-of-n-gram thấy từ nhưng không thấy đối tượng bị công kích.
-  \item \textbf{\nhan{CLEAN} $\to$ \nhan{HATE}: 306 dòng.} Đây là nguồn dương
-        tính giả lớn nhất (precision \nhan{HATE} $0{,}53$), và là cái giá của
-        trọng số lớp cùng ngưỡng hạ thấp để tăng recall.
-  \item \textbf{Lỗi tăng đều theo độ dài:} câu dài (thường là \nhan{HATE})
-        có lập luận, mỉa mai và nhiều ý trái chiều, nên bag-of-n-gram làm
-        loãng tín hiệu.
-  \item \textbf{100 dòng trùng văn bản với dữ liệu huấn luyện nhưng khác
-        nhãn sai 82\%.} Đây là nhiễu nhãn hoặc ca mơ hồ mà người gán nhãn
-        cũng không thống nhất, và đặt ra trần điểm cho mọi mô hình chỉ dựa
-        vào văn bản.
-\end{enumerate}
+\nhanxet \nhan{OFFENSIVE} là lớp khó nhất: mô hình chỉ nhận đúng 48\% số
+bình luận của lớp này, phần sai chia gần đều sang \nhan{CLEAN} (28\%) và
+\nhan{HATE} (24\%). Kết quả này phù hợp với khảo sát ở mục~\ref{sec:eda}:
+\nhan{OFFENSIVE} giống \nhan{CLEAN} về độ dài và giống \nhan{HATE} về từ vựng
+thô tục. Riêng cặp \nhan{OFFENSIVE}--\nhan{HATE} bị nhầm 200 dòng theo cả hai
+chiều. Ranh giới giữa hai lớp nằm ở việc lời lẽ có \emph{nhắm vào người hoặc
+nhóm người} hay không; cả hai lớp đều có từ tục, và biểu diễn bag-of-n-gram
+thấy được từ nhưng không xác định được đối tượng bị công kích.
+
+Nguồn dương tính giả lớn nhất là \nhan{CLEAN} bị gắn \nhan{HATE} (306 dòng),
+kéo precision của \nhan{HATE} xuống $0{,}53$. Lỗi này là hệ quả của trọng số
+lớp và ngưỡng hạ thấp, hai cơ chế được dùng để tăng recall của lớp thiểu số. Tỷ lệ
+lỗi cũng tăng đều theo độ dài câu: câu dài, thường thuộc \nhan{HATE}, có lập
+luận, mỉa mai và nhiều ý trái chiều, nên tín hiệu của từng n-gram bị pha
+loãng. Cuối cùng, 100 dòng Test trùng văn bản với dữ liệu huấn luyện nhưng
+khác nhãn có tỷ lệ sai tới 82\%. Các dòng này là nhiễu nhãn hoặc trường hợp
+mơ hồ mà chính người gán nhãn không thống nhất, và đặt ra giới hạn trên cho
+mọi mô hình chỉ dựa vào văn bản.
 
 \subsection{Đọc lỗi thủ công}
 \label{sec:doc-loi}
@@ -984,34 +974,29 @@ thật $\to$ nhãn dự đoán).
   \end{tabular}
 \end{table}
 
-\nhanxet
-\begin{enumerate}
-  \item \textbf{Dương tính giả (\nhan{CLEAN} bị gắn độc hại, 454 dòng) chủ
-        yếu do từ khóa bị hiểu theo nghĩa xấu (loại T, 196 dòng):} câu khen
-        có từ tục làm trạng từ nhấn mạnh, câu đùa xưng ``tao/mày'', câu nói
-        về con vật hoặc dùng ``bọn'', ``lũ'' theo nghĩa trung tính. Mô hình
-        n-gram thấy từ nhưng không thấy ý định.
-  \item \textbf{Mỉa mai (M, 88 dòng) gây lỗi theo cả hai chiều:} câu châm
-        biếm chính trị hoặc xã hội nhưng không có ý thù ghét bị gắn
-        \nhan{HATE} (40 dòng); ngược lại, câu khen giả, cảm ơn giả nhằm miệt
-        thị lại bị coi là sạch (\nhan{HATE}$\to$\nhan{CLEAN} 26 dòng).
-  \item \textbf{Bỏ sót do biến thể chưa chuẩn hóa (V, 90 dòng)} gần như toàn
-        bộ là lỗi bỏ sót: viết không dấu cả câu, gộp nhiều từ không có khoảng
-        trắng (\texttt{ochco}, \texttt{chếtluondi}), viết tắt và che ký tự
-        chưa có trong từ điển. Mở rộng từ điển chỉ sửa được 4/90 lỗi.
-  \item \textbf{Độc hại ngầm (A, 65 dòng)} gần như toàn bộ là \nhan{HATE} bị
-        coi là sạch: miệt thị bằng so sánh, quy chụp cả nhóm. Câu không có từ
-        tục nên TF-IDF không đủ tín hiệu.
-  \item \textbf{Nhãn đáng ngờ (N, 131 dòng -- 14\%):} cùng một câu xuất hiện
-        nhiều lần với nhãn khác nhau. Kết hợp với Bảng~\ref{tab:nhom} (nhóm
-        trùng khác nhãn sai 82\%), có thể ước lượng khoảng 1/7 số lỗi là do
-        nhiễu nhãn chứ không phải do mô hình.
-  \item \textbf{Ranh giới \nhan{OFFENSIVE}--\nhan{HATE} (B, 180 dòng)} là
-        nhóm lỗi lớn thứ hai; việc lời lẽ ``nhắm vào người hay nhóm người''
-        thường chỉ rõ khi biết đối tượng được nói tới.
-  \item \textbf{Thiếu ngữ cảnh (C, 71 dòng)} chủ yếu là câu rất ngắn hoặc trả
-        lời một bình luận khác.
-\end{enumerate}
+\nhanxet Dương tính giả (\nhan{CLEAN} bị gắn nhãn độc hại, 454 dòng) chủ yếu
+do từ khóa bị hiểu theo nghĩa xấu (loại T, 196 dòng). Đó là những câu khen có
+từ tục làm trạng từ nhấn mạnh, câu đùa xưng ``tao/mày'', câu nói về con vật
+hoặc dùng ``bọn'', ``lũ'' theo nghĩa trung tính; mô hình n-gram thấy từ nhưng
+không thấy ý định của người viết. Mỉa mai (M, 88 dòng) gây lỗi theo cả hai
+chiều: câu châm biếm chính trị hoặc xã hội không mang ý thù ghét bị gắn
+\nhan{HATE} (40 dòng), còn câu khen giả, cảm ơn giả nhằm miệt thị lại bị coi
+là sạch (\nhan{HATE}$\to$\nhan{CLEAN}, 26 dòng).
+
+Ở chiều bỏ sót, loại V (90 dòng) gồm các câu viết không dấu cả câu, gộp
+nhiều từ không có khoảng trắng (\texttt{ochco}, \texttt{chếtluondi}), viết
+tắt và che ký tự chưa có trong từ điển; mở rộng từ điển chỉ sửa được 4 trong
+90 lỗi loại này. Loại A (65 dòng) gần như toàn bộ là \nhan{HATE} bị coi là
+sạch: người viết miệt thị bằng so sánh hoặc quy chụp cả nhóm mà không dùng từ
+tục, nên TF-IDF không có đủ tín hiệu.
+
+Loại N (131 dòng, 14\%) là các câu xuất hiện nhiều lần với nhãn khác nhau.
+Kết hợp với Bảng~\ref{tab:nhom}, trong đó nhóm trùng khác nhãn có tỷ lệ sai
+82\%, có thể ước lượng khoảng 1/7 số lỗi bắt nguồn từ nhiễu nhãn. Ranh giới
+\nhan{OFFENSIVE}--\nhan{HATE} (B, 180 dòng) là nhóm lỗi lớn thứ hai; việc lời
+lẽ có nhắm vào người hay nhóm người thường chỉ rõ khi biết đối tượng được nói
+tới. Loại C (71 dòng) chủ yếu là câu rất ngắn hoặc câu trả lời cho một bình
+luận khác, thiếu ngữ cảnh để xác định nhãn.
 
 Hướng xử lý rút ra: loại V cần thêm n-gram ký tự trên văn bản đã bỏ dấu và
 tách từ dính liền; các loại T, M, A, B cần biểu diễn có ngữ cảnh
@@ -1106,4 +1091,8 @@ teencode, n-gram ký tự và điều chỉnh ngưỡng là ba cải tiến có 
 nhất. Mô hình cuối Linear SVC + ngưỡng đạt Macro F1 $0{,}659$ trên tập kiểm
 tra, vượt mục tiêu $0{,}60$. Phân tích lỗi thủ công, với độ tin cậy được
 kiểm tra bằng Cohen's kappa, chỉ ra rằng phần lớn lỗi còn lại cần biểu diễn
-có ngữ cảnh hoặc dữ liệu nhãn sạch hơn.
+có ngữ cảnh hoặc dữ liệu nhãn sạch hơn. Các kết quả này xác nhận những kỳ
+vọng nêu ở mục~\ref{sec:luachon}: mỗi thành phần của giải pháp cải thiện được
+khó khăn mà nó nhắm tới, còn các lỗi cần hiểu ngữ cảnh nằm ngoài khả năng của
+lớp mô hình tuyến tính trên n-gram. Phần Kết luận đối chiếu chi tiết kết quả
+với từng yêu cầu của bài toán.

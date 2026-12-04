@@ -5,31 +5,96 @@
 
 \section*{1. Kết quả đạt được}
 
-\begin{itemize}
-  \item Khảo sát đầy đủ bộ dữ liệu ViHSD (33.400 bình luận): phân bố nhãn
-        lệch mạnh (\nhan{CLEAN} gấp khoảng 12 lần \nhan{OFFENSIVE}), 9,1\%
-        dòng Train có teencode, 6,4\% dòng trùng, 792 văn bản dùng chung giữa
-        Train và Test. Các vấn đề này được xử lý bằng chuẩn hóa quy tắc,
-        trọng số lớp, điều chỉnh ngưỡng và \texttt{StratifiedGroupKFold}.
-  \item Xây dựng quy trình \texttt{Pipeline} không rò rỉ, so sánh 12 cấu
-        hình thuộc ba họ mô hình (Naive Bayes, Logistic Regression, Linear
-        SVM) cùng Voting và biến thể điều chỉnh ngưỡng; tự cài đặt
-        Multinomial Naive Bayes bằng NumPy, cho kết quả trùng khớp
-        Scikit-learn.
-  \item Mô hình cuối Linear SVC + ngưỡng đạt \textbf{Macro F1 $0{,}659$ trên
-        tập kiểm tra} (Accuracy $0{,}858$), vượt mô hình cơ sở $0{,}36$ và
-        đạt mục tiêu $0{,}60$; trên phần Test không trùng dữ liệu huấn luyện
-        vẫn đạt $0{,}657$.
-  \item Ablation chỉ ra đóng góp của từng cải tiến: chuẩn hóa teencode
-        ($+0{,}024$ grouped CV), n-gram ký tự ($+0{,}013$ grouped CV,
-        $+0{,}020$ Validation), điều chỉnh ngưỡng ($+0{,}021$ Validation);
-        F1 \nhan{OFFENSIVE} tăng từ $0{,}348$ lên $0{,}480$.
-  \item Đọc và phân loại thủ công toàn bộ 923 lỗi trên tập kiểm tra theo 8
-        nguyên nhân; độ tin cậy của cách phân loại được kiểm tra bằng Cohen's
-        kappa (độc lập giữa hai người: $\kappa = 0{,}801$).
-\end{itemize}
+Nhóm đã khảo sát toàn bộ bộ dữ liệu ViHSD gồm 33.400 bình luận và xác định
+bốn vấn đề ảnh hưởng tới cách giải: nhãn lệch mạnh (\nhan{CLEAN} gấp khoảng
+12 lần \nhan{OFFENSIVE}), 9,1\% dòng Train có teencode, 6,4\% dòng Train trùng
+lặp, và 792 văn bản xuất hiện ở cả Train lẫn Test. Bài toán được phát biểu
+bằng lời và dưới dạng bài toán tối ưu Macro F1 trên lớp hàm tuyến tính có độ
+lệch ngưỡng (công thức~\eqref{eq:baitoan} và~\eqref{eq:dangf}), sau đó tách
+thành hai bài toán con giải được và ghép lại trong
+Thuật toán~\ref{alg:tongquat}.
 
-\section*{2. Hạn chế và hướng phát triển}
+Về cài đặt, nhóm xây dựng quy trình \texttt{Pipeline} không rò rỉ, so sánh
+12 cấu hình thuộc ba họ mô hình (Naive Bayes, Logistic Regression, Linear SVM)
+cùng Voting và các biến thể điều chỉnh ngưỡng, và tự cài đặt Multinomial Naive
+Bayes bằng NumPy với kết quả trùng khớp Scikit-learn. Mô hình cuối là Linear
+SVC có trọng số lớp và điều chỉnh ngưỡng, đạt Macro F1 $0{,}659$ trên tập kiểm
+tra (Accuracy $0{,}858$). Thí nghiệm ablation tách được đóng góp của từng cải
+tiến: chuẩn hóa teencode tăng $0{,}024$ trên grouped CV, n-gram ký tự tăng
+$0{,}013$ trên grouped CV và $0{,}020$ trên tập kiểm định, điều chỉnh ngưỡng
+tăng $0{,}021$ trên tập kiểm định; riêng F1 của \nhan{OFFENSIVE} tăng từ
+$0{,}348$ lên $0{,}480$. Toàn bộ 923 lỗi trên tập kiểm tra được đọc và phân
+loại thủ công theo 8 nguyên nhân; hai người gán nhãn độc lập cho một mẫu 100
+lỗi đạt $\kappa = 0{,}801$.
+
+\section*{2. Đánh giá giải pháp so với bài toán đặt ra}
+
+Mục~\ref{sec:phatbieu} đặt ra ba yêu cầu (Y1)--(Y3) cho lời giải.
+Bảng~\ref{tab:dapung} đối chiếu từng yêu cầu với bằng chứng thu được ở
+Chương~3.
+
+\begin{table}[H]
+  \centering
+  \caption{Mức đáp ứng các yêu cầu của bài toán}
+  \label{tab:dapung}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}X
+      >{\raggedright\arraybackslash}p{2.4cm}@{}}
+    \toprule
+    \textbf{Yêu cầu} & \textbf{Bằng chứng} & \textbf{Kết luận} \\
+    \midrule
+    (Y1) Macro F1 vượt rõ mô hình cơ sở, tối thiểu $0{,}60$ &
+      Macro F1 Test $0{,}659$, cao hơn mô hình cơ sở $0{,}36$; grouped CV
+      $0{,}658 \pm 0{,}009$ qua 5 seed (Bảng~\ref{tab:test},
+      Bảng~\ref{tab:ondinh}) &
+      Đạt \\
+    \addlinespace
+    (Y1) Chất lượng cân bằng giữa các lớp &
+      F1 \nhan{CLEAN} $0{,}931$, \nhan{HATE} $0{,}589$, \nhan{OFFENSIVE}
+      $0{,}457$ (Bảng~\ref{tab:test}) &
+      Đạt một phần \\
+    \addlinespace
+    (Y2) Ước lượng trung thực, không rò rỉ &
+      Cấu hình khóa trước khi chấm Test; Test bỏ dòng trùng đạt $0{,}657$,
+      chỉ thấp hơn $0{,}002$ so với toàn bộ Test (Bảng~\ref{tab:test}) &
+      Đạt \\
+    \addlinespace
+    (Y3) Giải thích được lỗi &
+      923 lỗi được phân vào 8 nguyên nhân, kiểm tra độ tin cậy bằng
+      $\kappa = 0{,}801$ (Bảng~\ref{tab:loailoi}, Bảng~\ref{tab:kappa}) &
+      Đạt \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Yêu cầu (Y1) được đáp ứng ở mức tổng thể. Macro F1 trên tập kiểm tra vượt mục
+tiêu $0{,}60$ và gấp hơn hai lần mô hình cơ sở, đồng thời gần với kết quả
+grouped CV trên tập huấn luyện qua 15 lần đánh giá, nên con số này ổn định
+qua các cách chia dữ liệu. Yêu cầu (Y2) được đáp ứng: tập kiểm tra chỉ được chấm sau khi
+cấu hình đã khóa, và điểm trên phần không trùng với dữ liệu huấn luyện gần như
+không đổi, cho thấy 792 văn bản trùng không làm kết quả bị thổi phồng. Yêu cầu
+(Y3) được đáp ứng bằng việc đọc và phân loại toàn bộ lỗi.
+
+Giải pháp chưa đạt ở mức chất lượng của lớp \nhan{OFFENSIVE}: F1 chỉ
+$0{,}457$, precision $0{,}436$ và recall $0{,}480$, tức gần một nửa số bình
+luận \nhan{OFFENSIVE} bị bỏ sót. Lớp \nhan{HATE} có recall $0{,}669$ nhưng
+precision chỉ $0{,}527$. Kết quả phân tích lỗi giải thích phần lớn hạn chế
+này. Có 600 trong 923 lỗi (khoảng 65\%) thuộc các loại T, B, M, C và A, tức
+các trường hợp mà nhãn đúng phụ thuộc vào nghĩa của câu, đối tượng bị nhắm
+tới hoặc ngữ cảnh ngoài bình luận. Một mô hình tuyến tính trên n-gram không
+có thông tin này, đúng như giới hạn của lớp hàm $\mathcal{F}$ đã nêu ở
+Chương~2. Thêm 131 lỗi (14,2\%) có nhãn gốc đáng ngờ, nên không mô hình nào
+học từ dữ liệu này sửa được hoàn toàn. Chỉ 90 lỗi (9,8\%) thuộc loại V, là
+loại có thể giảm tiếp bằng cách mở rộng chuẩn hóa văn bản.
+
+Tóm lại, giải pháp là một lời giải đúng cho bài toán đã phát biểu ở dạng hình
+thức: trong lớp hàm tuyến tính trên TF-IDF, nó đạt và vượt các mức Macro F1
+đặt ra với ước lượng đáng tin cậy. Đối với nhu cầu thực tế, giải pháp mới trả
+lời được một phần: mô hình đủ tốt để sắp xếp ưu tiên bình luận cho người kiểm
+duyệt, nhưng chưa đủ chính xác để tự động xử lý bình luận mà không có người
+xem lại, nhất là ở lớp \nhan{OFFENSIVE}.
+
+\section*{3. Hạn chế và hướng phát triển}
 
 Bảng~\ref{tab:huongphattrien} tóm tắt các hạn chế còn lại và hướng khắc phục.
 
@@ -64,11 +129,12 @@ Bảng~\ref{tab:huongphattrien} tóm tắt các hạn chế còn lại và hư�
   \end{tabularx}
 \end{table}
 
-\section*{3. Ý nghĩa thực tiễn}
+\section*{4. Ý nghĩa thực tiễn}
 
 Với recall \nhan{HATE} $0{,}67$ và recall \nhan{OFFENSIVE} $0{,}48$, mô hình
-phù hợp làm \textbf{bộ lọc ưu tiên}, đẩy bình luận đáng ngờ lên trước cho
-người kiểm duyệt, chứ chưa nên tự động xóa bình luận: $5{,}5\%$ bình luận
-\nhan{CLEAN} vẫn bị gắn nhãn \nhan{HATE}. Mô hình tuyến tính nhỏ, huấn luyện
-trong vài giây và diễn giải được qua trọng số n-gram, nên có thể dùng làm
-mốc so sánh cho các mô hình học sâu trong những nghiên cứu tiếp theo.
+phù hợp với vai trò bộ lọc ưu tiên: đưa bình luận đáng ngờ lên đầu hàng đợi
+để người kiểm duyệt xem trước. Mô hình chưa nên được dùng để tự động xóa bình
+luận, vì $5{,}5\%$ bình luận \nhan{CLEAN} vẫn bị gắn nhãn \nhan{HATE}. Mô hình
+tuyến tính nhỏ, huấn luyện trong vài giây và diễn giải được qua trọng số
+n-gram, nên có thể dùng làm mốc so sánh cho các mô hình học sâu trong những
+nghiên cứu tiếp theo.

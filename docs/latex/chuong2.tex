@@ -4,11 +4,59 @@
 \chapter{Mô hình hóa bài toán và phương pháp \tenbaitoan}
 \label{chap:phuongphap}
 
-\section{Phát biểu bài toán học máy}
+Chương này phát biểu bài toán theo hai cách: bằng lời, gắn với nhu cầu kiểm
+duyệt bình luận, và bằng ngôn ngữ toán học kèm thuật toán giải. Tiếp theo,
+chương trình bày giải pháp nhóm sử dụng, lý do chọn từng thành phần của giải
+pháp, và lập luận vì sao giải pháp đó tương ứng với bài toán đã đặt ra. Phần
+kiểm chứng bằng số liệu được trình bày ở Chương~3 và tổng kết ở phần Kết
+luận.
+
+\section{Phát biểu bài toán}
 \label{sec:phatbieu}
 
-Bảng~\ref{tab:baitoan} mô tả các thành phần của bài toán học máy trên dữ
-liệu ViHSD.
+\subsection{Phát biểu bằng lời}
+
+Các nền tảng mạng xã hội tiếng Việt nhận một lượng lớn bình luận mỗi ngày,
+trong đó có những bình luận thô tục hoặc công kích người khác. Người kiểm
+duyệt không thể đọc hết, nên cần một hệ thống tự động đọc từng bình luận và
+xếp nó vào một trong ba nhóm theo định nghĩa của nhóm tác giả
+ViHSD~\cite{luu2021}. Nhóm \nhan{CLEAN} gồm các bình luận bình thường. Nhóm
+\nhan{OFFENSIVE} gồm các bình luận có từ ngữ thô tục hoặc xúc phạm nhưng không
+nhắm vào một đối tượng cụ thể. Nhóm \nhan{HATE} gồm các bình luận công kích,
+miệt thị một cá nhân hoặc một nhóm người, chẳng hạn theo giới tính, vùng miền
+hay tôn giáo. Kết quả phân loại được dùng để ưu tiên hàng đợi cho người kiểm
+duyệt: bình luận bị gắn nhãn độc hại được đưa lên xem trước.
+
+Bài toán có ba khó khăn chính, đều quan sát được trên dữ liệu ở Chương~3.
+Thứ nhất, văn bản mạng xã hội không chuẩn: người viết dùng teencode, viết tắt,
+bỏ dấu, chèn ký tự để né bộ lọc và dùng emoji, nên cùng một từ có thể xuất
+hiện dưới nhiều dạng chữ khác nhau. Thứ hai, dữ liệu mất cân bằng mạnh:
+\nhan{CLEAN} chiếm khoảng 83\%, \nhan{OFFENSIVE} chỉ khoảng 6,7\%, tỷ lệ giữa
+lớp lớn nhất và lớp nhỏ nhất xấp xỉ 12:1. Một bộ phân loại tối ưu theo số câu
+đúng sẽ có xu hướng đoán \nhan{CLEAN} cho hầu hết bình luận. Thứ ba, ranh
+giới giữa \nhan{OFFENSIVE} và \nhan{HATE} phụ thuộc vào việc bình luận có
+nhắm tới một đối tượng hay không, trong khi hai nhóm này dùng chung rất nhiều
+từ thô tục.
+
+Từ nhu cầu sử dụng, nhóm đặt ra ba yêu cầu đối với lời giải:
+\begin{enumerate}[label=(Y\arabic*)]
+  \item Chất lượng phân loại cân bằng giữa ba lớp, đo bằng Macro F1, vượt rõ
+        mô hình luôn đoán lớp đa số và đạt tối thiểu $0{,}60$ trên tập kiểm
+        tra chính thức.
+  \item Ước lượng chất lượng trung thực trên dữ liệu chưa thấy: không rò rỉ
+        thông tin từ tập kiểm tra vào quá trình huấn luyện và chọn mô hình,
+        và kết quả không bị thổi phồng bởi các bình luận trùng lặp giữa các
+        tập.
+  \item Giải thích được mô hình sai ở đâu và vì sao, để biết kết quả có thể
+        dùng vào việc gì trong thực tế.
+\end{enumerate}
+
+\subsection{Các thành phần của bài toán}
+
+Bảng~\ref{tab:baitoan} tóm tắt các thành phần của bài toán học máy trên dữ
+liệu ViHSD. Đơn vị mẫu là một bình luận độc lập, không kèm bài viết gốc hay
+các bình luận xung quanh, nên mô hình chỉ có nội dung của chính bình luận
+đó để ra quyết định.
 
 \begin{table}[H]
   \centering
@@ -27,23 +75,150 @@ liệu ViHSD.
                 từ tập huấn luyện \\
     Đầu ra & \texttt{label\_id}: 0 = \nhan{CLEAN}, 1 = \nhan{OFFENSIVE},
              2 = \nhan{HATE} \\
+    Dữ liệu & Tập chia chính thức: Train 24.048, Validation 2.672, Test 6.680
+              dòng \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-Định nghĩa nhãn theo nhóm tác giả ViHSD~\cite{luu2021}:
-\begin{itemize}
-  \item \nhan{OFFENSIVE}: bình luận có từ ngữ thô tục hoặc xúc phạm nhưng
-        không nhắm vào một đối tượng cụ thể.
-  \item \nhan{HATE}: bình luận công kích, miệt thị một cá nhân hoặc nhóm
-        người (theo giới, vùng miền, tôn giáo\dots).
-\end{itemize}
+\subsection{Phát biểu hình thức}
+\label{sec:hinhthuc}
 
-Về mặt hình thức, cho tập huấn luyện
-$\mathcal{D}=\{(d_i,y_i)\}_{i=1}^{n}$ với $d_i$ là bình luận và
-$y_i\in\{0,1,2\}$, cần học hàm $f$ ánh xạ văn bản đã biểu diễn thành vectơ
-$\mathbf{x}=\phi(d)$ sang nhãn $\hat{y}=f(\mathbf{x})$ sao cho Macro F1 trên
-dữ liệu chưa thấy là lớn nhất.
+Gọi $\Sigma^{*}$ là tập các chuỗi ký tự và $\mathcal{Y}=\{0,1,2\}$ là tập nhãn
+tương ứng với \nhan{CLEAN}, \nhan{OFFENSIVE}, \nhan{HATE}. Dữ liệu gồm ba tập
+rời nhau theo chỉ số dòng: tập huấn luyện
+$\mathcal{D}_{\mathrm{tr}}=\{(d_i,y_i)\}_{i=1}^{n}$ với $d_i\in\Sigma^{*}$,
+$y_i\in\mathcal{Y}$, tập kiểm định $\mathcal{D}_{\mathrm{va}}$ và tập kiểm tra
+$\mathcal{D}_{\mathrm{te}}$. Với một hàm phân loại
+$f:\Sigma^{*}\to\mathcal{Y}$ và một tập dữ liệu $\mathcal{D}$, ký hiệu
+$\mathrm{MF1}(f;\mathcal{D})$ là Macro F1 của $f$ trên $\mathcal{D}$ theo công
+thức~\eqref{eq:macrof1}.
+
+Bài toán cần giải là tìm hàm phân loại có Macro F1 lớn nhất trên dữ liệu chưa
+thấy:
+\begin{equation}
+  f^{*} = \arg\max_{f\in\mathcal{F}}\ \mathrm{MF1}\bigl(f;\mathcal{D}_{\mathrm{te}}\bigr),
+  \quad\text{trong đó $f$ chỉ được xây dựng từ
+  $\mathcal{D}_{\mathrm{tr}}\cup\mathcal{D}_{\mathrm{va}}$.}
+  \label{eq:baitoan}
+\end{equation}
+Ràng buộc đi kèm thể hiện yêu cầu (Y2): $\mathcal{D}_{\mathrm{te}}$ chỉ dùng
+để đo kết quả cuối cùng, không dùng để chọn đặc trưng, siêu tham số, ngưỡng
+hay mô hình. Vì vậy trong quá trình xây dựng, $\mathrm{MF1}$ trên
+$\mathcal{D}_{\mathrm{te}}$ được thay bằng ước lượng từ kiểm định chéo trên
+$\mathcal{D}_{\mathrm{tr}}$ và từ $\mathcal{D}_{\mathrm{va}}$.
+
+Lớp hàm $\mathcal{F}$ mà nhóm tìm kiếm có dạng tuyến tính trên một biểu diễn
+văn bản cố định, cộng thêm một vectơ độ lệch theo lớp:
+\begin{equation}
+  f(d) = \arg\max_{c\in\mathcal{Y}}\ \bigl(s_c(\phi(d)) + b_c\bigr),
+  \qquad \phi = \mathrm{TFIDF}\circ\nu,\qquad b_0 = 0,
+  \label{eq:dangf}
+\end{equation}
+trong đó $\nu$ là hàm chuẩn hóa văn bản (mục~\ref{sec:tienxuly}),
+$\mathrm{TFIDF}$ là phép biểu diễn theo công thức~\eqref{eq:tfidf},
+$s_c(\mathbf{x})=\mathbf{w}_c^{\top}\mathbf{x}+\beta_c$ là điểm quyết định của
+lớp $c$ đối với Logistic Regression và Linear SVM, còn với Naive Bayes
+$s_c(\mathbf{x})=\log P(c\mid\mathbf{x})$ theo công thức~\eqref{eq:nb}.
+Vectơ $\mathbf{b}=(0,b_1,b_2)$ chính là độ lệch ngưỡng ở
+công thức~\eqref{eq:threshold}.
+
+Macro F1 là hàm bậc thang theo tham số của mô hình: thay đổi nhỏ của
+$\mathbf{w}_c$ thường không đổi nhãn dự đoán nào, nên không thể tối ưu trực
+tiếp bằng gradient. Nhóm tách bài toán~\eqref{eq:baitoan} thành hai bài toán
+con giải được.
+
+\textbf{Bài toán con 1: học tham số của bộ phân loại.} Với $\phi$ cố định,
+tìm $W=(\mathbf{w}_c,\beta_c)_{c\in\mathcal{Y}}$ bằng cách cực tiểu một hàm
+mất mát lồi có trọng số lớp:
+\begin{equation}
+  \hat{W} = \arg\min_{W}\ \frac{1}{2}\lVert W\rVert^{2}
+  + C\sum_{i=1}^{n} s_{y_i}\,
+    \ell\bigl(y_i,\ s(\phi(d_i))\bigr),
+  \label{eq:bt-con1}
+\end{equation}
+trong đó $\ell$ là hinge bình phương với Linear SVM
+(công thức~\eqref{eq:svm}) hoặc log-loss với Logistic Regression
+(công thức~\eqref{eq:lr}), và $s_{y_i}$ là trọng số lớp theo
+công thức~\eqref{eq:classweight}. Trọng số lớp làm cho một lỗi trên
+\nhan{OFFENSIVE} bị phạt nặng hơn khoảng 12 lần so với một lỗi trên
+\nhan{CLEAN}, bù lại cho tỷ lệ 12:1 của dữ liệu. Với Naive Bayes, bài toán con
+này được thay bằng ước lượng tần suất có làm trơn theo
+công thức~\eqref{eq:nb-smooth}.
+
+\textbf{Bài toán con 2: chọn độ lệch ngưỡng.} Với $\hat{W}$ đã học, tìm
+$b_1, b_2$ để Macro F1 lớn nhất trên điểm quyết định \emph{ngoài fold}
+$\tilde{s}_c(d_i)$, tức điểm của mẫu $d_i$ do một mô hình không được huấn
+luyện trên $d_i$ tính ra:
+\begin{equation}
+  (\hat{b}_1,\hat{b}_2) = \arg\max_{b_1,b_2\in G}\
+  \mathrm{MF1}\Bigl(\bigl\{\arg\max_{c}\bigl(\tilde{s}_c(d_i)+b_c\bigr)\bigr\}_{i=1}^{n};\
+  \{y_i\}_{i=1}^{n}\Bigr),
+  \qquad b_0 = 0,
+  \label{eq:bt-con2}
+\end{equation}
+với $G$ là lưới 61 giá trị cách đều trong đoạn $[-1{,}5\sigma;\ 1{,}5\sigma]$
+và $\sigma$ là độ lệch chuẩn của toàn bộ điểm ngoài fold. Bài toán này chỉ có
+hai biến và hàm mục tiêu rời rạc, nên nhóm giải bằng tìm kiếm theo tọa độ:
+lần lượt cố định một biến và thử mọi giá trị trên lưới cho biến còn lại, lặp
+tối đa 3 vòng và dừng sớm khi một vòng không cải thiện được Macro F1. Điểm
+ngoài fold là cần thiết vì trên chính dữ liệu đã huấn luyện, các mô hình tuyến
+tính đạt Macro F1 khoảng $0{,}96$--$0{,}97$ (Bảng~\ref{tab:mohinh}); ngưỡng
+chọn trên điểm đó sẽ không phản ánh hành vi của mô hình trên dữ liệu mới.
+
+Thuật toán~\ref{alg:tongquat} ghép hai bài toán con thành quy trình huấn
+luyện một mô hình hoàn chỉnh. Thứ tự các bước tuân theo cài đặt trong
+\texttt{src/vihsd/models.py}: hàm chuẩn hóa và TF-IDF được học một lần trên
+dữ liệu huấn luyện, kiểm định chéo bên trong chỉ huấn luyện lại bộ phân loại
+trên ma trận đặc trưng đã có.
+
+\begin{algorithm}[!tb]
+  \caption{Huấn luyện bộ phân loại tuyến tính có điều chỉnh ngưỡng}
+  \label{alg:tongquat}
+  \begin{algorithmic}[1]
+    \Require Tập huấn luyện $\{(d_i,y_i)\}_{i=1}^{n}$; họ bộ phân loại và
+      siêu tham số ($C$ hoặc $\alpha$); số fold bên trong $k=3$; lưới $G$
+      gồm 61 điểm
+    \Ensure Biểu diễn $\phi$, tham số $\hat{W}$, độ lệch $\hat{\mathbf{b}}$
+    \State $x_i \gets \nu(d_i)$ với mọi $i$
+      \Comment{chuẩn hóa văn bản}
+    \State Học từ vựng và $\mathrm{df}$ của TF-IDF trên
+      $\{x_i\}$; $\mathbf{X}\gets\mathrm{TFIDF}(\{x_i\})$
+    \State Chia $\{1,\dots,n\}$ thành $k$ fold phân tầng
+      $I_1,\dots,I_k$
+    \For{$j = 1,\dots,k$}
+      \State Giải~\eqref{eq:bt-con1} trên các dòng
+        $\{1,\dots,n\}\setminus I_j$ của $\mathbf{X}$, được $W^{(j)}$
+      \State $\tilde{s}(d_i)\gets s^{(j)}(\mathbf{X}_i)$ với mọi
+        $i\in I_j$ \Comment{điểm ngoài fold}
+    \EndFor
+    \State $\sigma\gets$ độ lệch chuẩn của mọi $\tilde{s}_c(d_i)$;
+      $G\gets$ 61 điểm cách đều trên $[-1{,}5\sigma;\,1{,}5\sigma]$
+    \State $\mathbf{b}\gets(0,0,0)$;
+      $m\gets\mathrm{MF1}$ của $\arg\max_c\tilde{s}_c$
+    \For{vòng $=1,2,3$}
+      \For{$c = 1,2$}
+        \For{mỗi $g\in G$}
+          \State $\mathbf{b}'\gets\mathbf{b}$; $b'_c\gets g$
+          \If{$\mathrm{MF1}$ của $\arg\max_c(\tilde{s}_c+b'_c) > m$}
+            \State $\mathbf{b}\gets\mathbf{b}'$; cập nhật $m$
+          \EndIf
+        \EndFor
+      \EndFor
+      \If{vòng này không cải thiện $m$}
+        \State dừng vòng lặp
+      \EndIf
+    \EndFor
+    \State Giải~\eqref{eq:bt-con1} trên toàn bộ $\mathbf{X}$, được
+      $\hat{W}$
+    \State \Return quy tắc $f(d)=\arg\max_c\bigl(\hat{s}_c(\phi(d))+b_c\bigr)$
+  \end{algorithmic}
+\end{algorithm}
+
+Ở bước dự đoán, bình luận mới chỉ đi qua $\nu$, $\mathrm{TFIDF}$ đã học và
+quy tắc ở dòng cuối của thuật toán. Toàn bộ thuật toán được bọc trong vòng
+kiểm định chéo có nhóm ở mức ngoài (mục~\ref{sec:danhgia}) khi so sánh các
+cấu hình, nên mỗi fold ngoài có biểu diễn, tham số và ngưỡng riêng.
 
 \section{Mục tiêu và chỉ số đánh giá}
 \label{sec:muctieu}
@@ -61,36 +236,54 @@ và chỉ số dùng để đo.
     \textbf{Mục tiêu thực tế} & \textbf{Mục tiêu học máy} &
     \textbf{Chỉ số chính} & \textbf{Mức tham chiếu} \\
     \midrule
-    Hỗ trợ người kiểm duyệt sàng lọc bình luận độc hại &
+    Hỗ trợ người kiểm duyệt sàng lọc bình luận độc hại (Y1) &
     Gán đúng nhãn cho bình luận mới, đặc biệt không bỏ sót hai lớp độc hại &
     \textbf{Macro F1} trên tập kiểm tra chính thức &
     Dummy (luôn đoán \nhan{CLEAN}): $0{,}30$. Mục tiêu: vượt rõ mức này và
     đạt ít nhất $0{,}60$ \\
     \addlinespace
-    Hiểu mô hình sai ở đâu &
-    Precision/Recall từng lớp, ma trận nhầm lẫn &
+    Tin được con số báo cáo (Y2) &
+    Ước lượng không rò rỉ, không bị thổi phồng bởi văn bản trùng &
+    Macro F1 trên tập kiểm tra không trùng; độ lệch chuẩn qua fold &
+    Chênh lệch nhỏ so với toàn bộ tập kiểm tra \\
+    \addlinespace
+    Hiểu mô hình sai ở đâu (Y3) &
+    Precision/Recall từng lớp, ma trận nhầm lẫn, phân loại lỗi &
     F1 \nhan{OFFENSIVE}, F1 \nhan{HATE} & --- \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-Lý do chọn Macro F1 (công thức~\eqref{eq:f1} và~\eqref{eq:macrof1}):
-\begin{itemize}
-  \item Dữ liệu lệch mạnh: \nhan{CLEAN} chiếm 83\%. Một mô hình luôn đoán
-        \nhan{CLEAN} có Accuracy 82--83\% nhưng không phát hiện được câu độc
-        hại nào.
-  \item Macro F1 lấy trung bình đều F1 của ba lớp, nên lớp \nhan{OFFENSIVE}
-        ($6{,}7\%$) được tính ngang với \nhan{CLEAN}.
-  \item F1 cân bằng giữa precision (không chặn nhầm bình luận sạch) và recall
-        (không bỏ sót bình luận độc hại).
-\end{itemize}
-ROC-AUC không được chọn vì nó đo khả năng xếp hạng chứ không đo chất lượng
-của quyết định cuối cùng tại ngưỡng được dùng.
+Macro F1 (công thức~\eqref{eq:f1} và~\eqref{eq:macrof1}) được chọn làm chỉ
+số chính vì ba lý do. Dữ liệu lệch mạnh về \nhan{CLEAN}, nên một mô hình luôn
+đoán \nhan{CLEAN} đạt Accuracy 82--83\% mà không phát hiện được bình luận độc
+hại nào; Accuracy vì thế không phân biệt được mô hình tốt với mô hình vô
+dụng. Macro F1 lấy trung bình đều F1 của ba lớp, nên lớp \nhan{OFFENSIVE}
+dù chỉ chiếm 6,7\% vẫn có trọng số ngang với \nhan{CLEAN} trong chỉ số. Cuối
+cùng, F1 của mỗi lớp cân bằng hai loại sai mà người kiểm duyệt quan tâm:
+precision thấp nghĩa là chặn nhầm bình luận sạch, recall thấp nghĩa là bỏ sót
+bình luận độc hại. ROC-AUC không được dùng làm chỉ số chính vì nó đo khả năng
+xếp hạng trên mọi ngưỡng, trong khi hệ thống cuối cùng phải ra quyết định tại
+một ngưỡng cụ thể.
 
-\section{Lựa chọn thuật toán}
+\section{Giải pháp đề xuất và lý do lựa chọn}
 \label{sec:luachon}
 
-\subsection{Lý do lựa chọn}
+\subsection{Tổng quan giải pháp}
+
+Giải pháp gồm ba thành phần, mỗi thành phần nhắm vào một khó khăn đã nêu ở
+mục~\ref{sec:phatbieu}. Thành phần thứ nhất là chuẩn hóa văn bản theo luật
+(teencode, từ né kiểm duyệt, ký tự lặp) kết hợp biểu diễn TF-IDF ghép n-gram
+từ và n-gram ký tự, nhằm xử lý văn bản không chuẩn. Thành phần thứ hai là bộ
+phân loại tuyến tính có trọng số lớp, giải bài toán con~\eqref{eq:bt-con1}
+và bù cho mất cân bằng ngay trong hàm mất mát. Thành phần thứ ba là điều chỉnh
+ngưỡng trên điểm ngoài fold, giải bài toán con~\eqref{eq:bt-con2} và đưa quy
+tắc quyết định về gần mục tiêu Macro F1. Quy trình đánh giá có nhóm theo văn
+bản trùng và tập kiểm tra chỉ chấm một lần (mục~\ref{sec:quytrinh}
+và~\ref{sec:danhgia}) đáp ứng yêu cầu (Y2); phân tích lỗi ở Chương~3 đáp ứng
+yêu cầu (Y3).
+
+\subsection{Lý do chọn biểu diễn và thuật toán}
 
 Bảng~\ref{tab:luachon} liên hệ đặc điểm dữ liệu với hệ quả và thuật toán
 phù hợp. Cơ sở lý thuyết của từng thuật toán đã trình bày ở
@@ -119,9 +312,20 @@ và~\eqref{eq:svm}).
   \end{tabularx}
 \end{table}
 
-Ba biến thể Naive Bayes được so sánh như Bảng~\ref{tab:nb}. Multinomial NB
-được nhóm tự cài đặt bằng NumPy để kiểm chứng công
-thức~\eqref{eq:nb-smooth}.
+Biểu diễn TF-IDF được chọn vì với khoảng 24 nghìn bình luận ngắn, các từ và
+cụm từ thô tục mang phần lớn tín hiệu phân loại, và TF-IDF giữ được tín hiệu
+đó dưới dạng đặc trưng thưa mà mô hình tuyến tính học nhanh. N-gram ký tự
+được ghép thêm vì teencode và cách viết né bộ lọc làm một từ có nhiều dạng
+chữ: các dạng này khác nhau ở mức từ nhưng vẫn chia sẻ nhiều chuỗi ký tự con.
+Chuẩn hóa theo luật được đặt trước TF-IDF để gộp những biến thể phổ biến nhất
+về một dạng, giảm số chiều bị phân tán.
+
+Mô hình tuyến tính được ưu tiên hơn mô hình sâu vì ba lý do: số mẫu vừa phải,
+đặc trưng đã rất nhiều chiều nên dữ liệu gần như tách được bằng siêu phẳng,
+và trọng số $\mathbf{w}_c$ đọc được trực tiếp để kiểm tra mô hình dựa vào
+từ nào. Ba biến thể Naive Bayes được so sánh như Bảng~\ref{tab:nb}; Multinomial
+NB được nhóm tự cài đặt bằng NumPy để kiểm chứng
+công thức~\eqref{eq:nb-smooth}.
 
 \begin{table}[H]
   \centering
@@ -147,25 +351,64 @@ thức~\eqref{eq:nb-smooth}.
 
 Logistic Regression và Linear SVM dùng \texttt{class\_weight="balanced"}
 (công thức~\eqref{eq:classweight}). Biến thể điều chỉnh ngưỡng
-(công thức~\eqref{eq:threshold}) được áp dụng cho cả bốn họ MNB, CNB, LR và
-SVC. Tổ hợp \texttt{VotingClassifier} bỏ phiếu đa số giữa ba mô hình đã tinh
-chỉnh: Logistic Regression, Linear SVC và Multinomial NB.
+(công thức~\eqref{eq:threshold}, Thuật toán~\ref{alg:tongquat}) được áp dụng
+cho cả bốn họ MNB, CNB, LR và SVC. Tổ hợp \texttt{VotingClassifier} bỏ phiếu
+đa số giữa ba mô hình đã tinh chỉnh (Logistic Regression, Linear SVC và
+Multinomial NB) được thêm vào để kiểm tra xem kết hợp các mô hình có cải
+thiện so với mô hình tốt nhất đơn lẻ hay không.
+
+\subsection{Lý do dùng cả trọng số lớp và điều chỉnh ngưỡng}
+
+Trọng số lớp và điều chỉnh ngưỡng cùng xử lý mất cân bằng nhưng tác động ở
+hai chỗ khác nhau. Trọng số lớp thay đổi hàm mất mát, nên ảnh hưởng tới hướng
+của siêu phẳng $\mathbf{w}_c$ mà mô hình học được. Tuy vậy, cực tiểu hàm mất
+mát có trọng số không đồng nghĩa với cực đại Macro F1, vì Macro F1 phụ thuộc
+vào cả precision lẫn recall của từng lớp tại ngưỡng được dùng. Điều chỉnh
+ngưỡng giữ nguyên siêu phẳng và chỉ dịch điểm cắt giữa các lớp, nên có thể
+bù phần chênh còn lại giữa mất mát và chỉ số đánh giá. Độ lệch được học trên
+điểm ngoài fold của tập huấn luyện, nên không lấy thông tin từ tập kiểm định
+hay tập kiểm tra. Đóng góp riêng của từng thành phần được đo bằng thí nghiệm
+ablation ở mục~\ref{sec:ablation}.
 
 \subsection{Mô hình cơ sở}
 
 Mô hình cơ sở là \texttt{DummyClassifier(strategy="most\_frequent")}, luôn
 dự đoán lớp đa số \nhan{CLEAN}. Mô hình này có Accuracy cao nhưng Macro F1
-chỉ khoảng $0{,}30$ (F1 của \nhan{CLEAN} chia cho 3), là mốc dưới mà mọi mô
-hình phải vượt rõ.
+chỉ khoảng $0{,}30$ (F1 của \nhan{CLEAN} chia cho 3). Mọi mô hình phải vượt
+rõ mốc này mới được coi là học được tín hiệu phân loại.
+
+\subsection{Tính phù hợp của giải pháp với bài toán}
+
+Xét theo phát biểu hình thức, giải pháp tìm lời giải trong đúng lớp hàm
+$\mathcal{F}$ ở công thức~\eqref{eq:dangf} và giải xấp xỉ
+bài toán~\eqref{eq:baitoan} qua hai bài toán con: bài toán
+con~\eqref{eq:bt-con1} có nghiệm tối ưu toàn cục vì hàm mất mát lồi, còn bài
+toán con~\eqref{eq:bt-con2} được giải trên lưới hữu hạn nên chỉ cho nghiệm
+tốt nhất trong lưới. Ràng buộc không dùng $\mathcal{D}_{\mathrm{te}}$ được bảo
+đảm bằng cách khóa cấu hình trước khi chấm tập kiểm tra.
+
+Xét theo ba khó khăn đã nêu, giải pháp có cơ chế tương ứng cho từng khó khăn:
+chuẩn hóa và n-gram ký tự cho văn bản không chuẩn, trọng số lớp và điều chỉnh
+ngưỡng cho mất cân bằng. Với khó khăn thứ ba, mô hình chỉ thấy các n-gram
+trong một bình luận, nên phân biệt được \nhan{OFFENSIVE} với \nhan{HATE} khi
+bình luận có từ chỉ đối tượng rõ ràng (tên nhóm người, đại từ nhắm vào người
+khác), nhưng khó xử lý các trường hợp cần ngữ cảnh ngoài bình luận, nói mỉa
+hoặc công kích ngầm không dùng từ thô tục. Giới hạn này thuộc về lớp hàm
+$\mathcal{F}$, nên tinh chỉnh siêu tham số không khắc phục được.
+
+Từ lập luận trên, nhóm kỳ vọng giải pháp đáp ứng được yêu cầu (Y1) và (Y2)
+ở mức tổng thể, trong khi F1 của lớp \nhan{OFFENSIVE} sẽ thấp hơn rõ so với
+hai lớp còn lại. Các kỳ vọng này là giả thuyết; Chương~3 kiểm chứng chúng bằng
+số liệu, và phần Kết luận đối chiếu kết quả với từng yêu cầu.
 
 \section{Quy trình huấn luyện}
 \label{sec:quytrinh}
 
 Quy trình huấn luyện và chọn mô hình được mô tả trong
-Hình~\ref{fig:pipeline}. Ba tập chia chính thức của ViHSD được giữ nguyên;
-mọi quyết định về đặc trưng và siêu tham số được ra trên tập huấn luyện
-bằng kiểm định chéo có nhóm, tập kiểm định chỉ dùng để chọn mô hình cuối, và
-tập kiểm tra chỉ được chấm một lần sau khi đã khóa cấu hình.
+Hình~\ref{fig:pipeline}. Ba tập chia chính thức của ViHSD được giữ nguyên.
+Mọi quyết định về đặc trưng và siêu tham số được đưa ra trên tập huấn luyện
+bằng kiểm định chéo có nhóm; tập kiểm định chỉ dùng để chọn mô hình cuối; tập
+kiểm tra chỉ được chấm một lần sau khi đã khóa cấu hình.
 
 \begin{figure}[H]
   \centering
@@ -204,9 +447,11 @@ tập kiểm tra chỉ được chấm một lần sau khi đã khóa cấu hìn
 khóa, nên kết quả trên tập kiểm tra không bị ảnh hưởng bởi việc thử nhiều
 cấu hình.
 
-Để tránh rò rỉ thông tin, chuẩn hóa, TF-IDF (công thức~\eqref{eq:tfidf}) và bộ phân loại được nối thành
-một \texttt{Pipeline} duy nhất (Đoạn mã~\ref{lst:pipeline}); từ vựng và
-$\mathrm{df}$ vì vậy được học lại riêng trong mỗi fold.
+Để tránh rò rỉ thông tin, chuẩn hóa, TF-IDF (công thức~\eqref{eq:tfidf}) và
+bộ phân loại được nối thành một \texttt{Pipeline} duy nhất (Đoạn
+mã~\ref{lst:pipeline}). Khi kiểm định chéo, từ vựng và $\mathrm{df}$ vì vậy
+được học lại riêng trong mỗi fold, chỉ từ phần dữ liệu huấn luyện của fold
+đó.
 
 \needspace{8\baselineskip}
 \begin{lstlisting}[caption={Biểu diễn TF-IDF và Pipeline huấn luyện (\texttt{src/vihsd/models.py})},label={lst:pipeline}]
@@ -238,12 +483,14 @@ def build_text_pipeline(estimator, feature_mode="combined"):
     return Pipeline(transformer.steps + [("classifier", estimator)])
 \end{lstlisting}
 
-Bộ điều chỉnh ngưỡng (Đoạn mã~\ref{lst:threshold}) hoạt động theo ba bước:
-(1) chạy kiểm định chéo 3 fold bên trong dữ liệu huấn luyện để lấy điểm
-quyết định ngoài fold; (2) tìm độ lệch $\mathbf{b}$ cộng vào điểm của
-\nhan{OFFENSIVE} và \nhan{HATE} (độ lệch của \nhan{CLEAN} giữ bằng 0) để
-Macro F1 lớn nhất; (3) fit lại mô hình trên toàn bộ dữ liệu huấn luyện. Khi
-dự đoán, lấy $\arg\max$ của điểm cộng độ lệch.
+Lớp \texttt{ThresholdAdjustedClassifier} (Đoạn mã~\ref{lst:threshold}) cài
+đặt các dòng 3--18 của Thuật toán~\ref{alg:tongquat} và được đặt vào bước
+\texttt{classifier} của \texttt{Pipeline}. Hàm \texttt{fit} chạy kiểm định
+chéo phân tầng 3 fold trên ma trận đặc trưng để lấy điểm ngoài fold, gọi
+\texttt{fit\_class\_offsets} để tìm độ lệch theo
+bài toán con~\eqref{eq:bt-con2}, rồi huấn luyện lại bộ phân loại trên toàn bộ
+dữ liệu. Hàm \texttt{predict} lấy $\arg\max$ của điểm quyết định đã cộng độ
+lệch.
 
 \needspace{8\baselineskip}
 \begin{lstlisting}[caption={Lớp \texttt{ThresholdAdjustedClassifier} (\texttt{src/vihsd/models.py})},label={lst:threshold}]
@@ -277,29 +524,22 @@ class ThresholdAdjustedClassifier(ClassifierMixin, BaseEstimator):
 \section{Phương pháp đánh giá}
 \label{sec:danhgia}
 
-\begin{enumerate}
-  \item \textbf{Hold-out theo tập chia chính thức:} tập huấn luyện dùng để
-        huấn luyện, kiểm định chéo và tinh chỉnh; tập kiểm định dùng để chọn
-        mô hình cuối; tập kiểm tra chỉ chấm \emph{một lần} sau khi đã khóa
-        cấu hình (tệp \texttt{reports/results/selection.json} ghi
-        \texttt{locked\_before\_test: true}).
-  \item \textbf{Kiểm định chéo 3 fold trên tập huấn luyện, theo hai cách}
-        (Đoạn mã~\ref{lst:cv}):
-        \begin{itemize}
-          \item \texttt{StratifiedKFold}: giữ tỷ lệ lớp ở mỗi fold.
-          \item \texttt{StratifiedGroupKFold}: các bình luận trùng nội dung
-                (sau chuẩn hóa) luôn nằm cùng một fold, tránh mô hình được
-                ``nhắc bài''. Số nhóm trùng bị tách qua fold được kiểm tra và
-                bằng 0 ở mọi fold. \textbf{Mọi quyết định dùng grouped CV.}
-          \item Báo cáo trung bình $\pm$ độ lệch chuẩn qua các fold.
-        \end{itemize}
-  \item \textbf{Quy tắc chọn:} biểu diễn đặc trưng và siêu tham số theo
-        Macro F1 grouped CV trên tập huấn luyện; mô hình cuối theo Macro F1
-        trên tập kiểm định.
-  \item \textbf{Đánh giá cuối:} fit lại cấu hình đã khóa trên Train +
-        Validation (26.720 dòng), chấm tập kiểm tra. Báo cáo thêm điểm trên
-        5.766 dòng của tập kiểm tra không trùng với dữ liệu huấn luyện.
-\end{enumerate}
+Nhóm giữ nguyên ba tập chia chính thức của ViHSD và gán cho mỗi tập một vai
+trò cố định. Tập huấn luyện dùng để huấn luyện, kiểm định chéo và tinh chỉnh.
+Tập kiểm định dùng để chọn mô hình cuối giữa các ứng viên tốt nhất. Tập kiểm
+tra chỉ được chấm \emph{một lần} sau khi cấu hình đã khóa; tệp
+\texttt{reports/results/selection.json} ghi
+\texttt{locked\_before\_test: true} làm bằng chứng cho thứ tự này.
+
+Trên tập huấn luyện, kiểm định chéo 3 fold được chạy theo hai cách (Đoạn
+mã~\ref{lst:cv}). Cách thứ nhất, \texttt{StratifiedKFold}, giữ tỷ lệ lớp ở
+mỗi fold. Cách thứ hai, \texttt{StratifiedGroupKFold}, gom các bình luận trùng
+nội dung sau chuẩn hóa vào cùng một nhóm và đặt cả nhóm vào một fold, để mô
+hình không được đánh giá trên câu mà nó đã thấy nguyên văn khi huấn luyện.
+Nhóm đã kiểm tra số nhóm trùng bị tách qua các fold và con số này bằng 0 ở
+mọi fold. Mọi quyết định về đặc trưng và siêu tham số đều dựa trên Macro F1
+của cách chia có nhóm; kết quả được báo cáo dưới dạng trung bình $\pm$ độ
+lệch chuẩn qua các fold.
 
 \needspace{8\baselineskip}
 \begin{lstlisting}[caption={Hai cách chia kiểm định chéo (\texttt{src/vihsd/model\_evaluation.py})},label={lst:cv}]
@@ -314,22 +554,30 @@ def make_cv_schemes(n_splits=3, random_state=42):
     }
 \end{lstlisting}
 
-Lý do dùng K-Fold có nhóm thay vì chỉ hold-out:
-\begin{itemize}
-  \item Tập kiểm định chỉ có 212 câu \nhan{OFFENSIVE}, nên một con số trên
-        tập kiểm định có phương sai lớn. Kiểm định chéo cho trung bình
-        $\pm$ độ lệch chuẩn ổn định hơn.
-  \item $6{,}6\%$ tập huấn luyện là văn bản trùng. Nếu không gom nhóm, kiểm
-        định chéo sẽ lạc quan; điều này đo được ở mục~\ref{sec:somohinh},
-        nơi grouped CV thấp hơn stratified CV.
-\end{itemize}
+Kiểm định chéo có nhóm được dùng thay cho việc chỉ dựa vào tập kiểm định vì
+hai lý do. Tập kiểm định chỉ có 212 câu \nhan{OFFENSIVE}, nên một con số đo
+trên tập này dao động lớn giữa các lần chạy; trung bình qua nhiều fold ổn định
+hơn và kèm theo độ lệch chuẩn để đánh giá mức dao động. Ngoài ra, $6{,}6\%$
+tập huấn luyện là văn bản trùng; nếu không gom nhóm, kiểm định chéo sẽ cho kết
+quả lạc quan. Mức lạc quan này đo được ở mục~\ref{sec:somohinh}, nơi grouped
+CV thấp hơn stratified CV.
+
+Đánh giá cuối cùng fit lại cấu hình đã khóa trên Train + Validation (26.720
+dòng) rồi chấm tập kiểm tra. Ngoài điểm trên toàn bộ 6.680 dòng, nhóm báo cáo
+thêm điểm trên 5.766 dòng của tập kiểm tra không trùng nội dung với dữ liệu
+huấn luyện, để trả lời yêu cầu (Y2) về việc kết quả có bị thổi phồng bởi văn
+bản trùng hay không.
 
 \section{Kết luận chương 2}
 
-Chương 2 đã phát biểu bài toán phân loại ba lớp trên ViHSD, chọn Macro F1
-làm chỉ số chính với mốc cơ sở $0{,}30$ và mục tiêu tối thiểu $0{,}60$, lựa
-chọn các thuật toán Naive Bayes, Logistic Regression, Linear SVM cùng các
-biến thể điều chỉnh ngưỡng và bỏ phiếu. Quy trình huấn luyện dùng
-\texttt{Pipeline} chống rò rỉ, kiểm định chéo theo nhóm văn bản trùng, chọn
-mô hình trên tập kiểm định và chấm tập kiểm tra đúng một lần. Chương 3 trình
-bày dữ liệu thực nghiệm và kết quả.
+Chương 2 đã phát biểu bài toán bằng lời, với ba khó khăn và ba yêu cầu
+(Y1)--(Y3), và bằng ngôn ngữ toán học dưới dạng bài toán
+tối ưu~\eqref{eq:baitoan} trên lớp hàm tuyến tính có độ lệch
+ngưỡng~\eqref{eq:dangf}. Vì Macro F1 không tối ưu trực tiếp được, bài toán
+được tách thành hai bài toán con: học bộ phân loại có trọng số lớp và tìm độ
+lệch ngưỡng trên điểm ngoài fold, ghép lại trong Thuật
+toán~\ref{alg:tongquat}. Giải pháp gồm chuẩn hóa văn bản với TF-IDF ghép từ
+và ký tự, bộ phân loại tuyến tính có trọng số lớp và điều chỉnh ngưỡng; mỗi
+thành phần tương ứng với một khó khăn của dữ liệu. Quy trình đánh giá dùng
+kiểm định chéo có nhóm và chấm tập kiểm tra đúng một lần. Chương 3 trình bày
+dữ liệu thực nghiệm và kiểm chứng giải pháp bằng số liệu.

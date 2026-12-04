@@ -61,7 +61,8 @@ trưng, mô hình và siêu tham số đều dựa trên grouped CV và tập ki
 \nhan{CLEAN}/\nhan{OFFENSIVE}/\nhan{HATE}, chia sẵn thành ba tập huấn luyện,
 kiểm định và kiểm tra. Trên tập kiểm tra, các mô hình học sâu được báo cáo
 đạt Macro F1 $62{,}69\%$ (BERT đa ngôn ngữ), $61{,}11\%$ (Text-CNN) và
-$60{,}47\%$ (GRU). Đây là mốc tham khảo cho kết quả của nhóm.
+$60{,}47\%$ (GRU). Nhóm dùng các con số này làm mốc tham khảo khi đánh giá
+kết quả của mình.
 
 \textbf{Naive Bayes cho phân loại văn bản.} Manning và cộng
 sự~\cite{manning2008} trình bày Naive Bayes như mô hình nền tảng cho phân
@@ -83,8 +84,8 @@ viện này.
 
 \textbf{Ngưỡng quyết định tối ưu F1.} Lipton và cộng sự~\cite{lipton2014}
 phân tích lý thuyết ngưỡng tối đa hóa F1 và chỉ ra rằng ngưỡng này nhìn
-chung khác ngưỡng mặc định, đặc biệt với lớp hiếm. Đây là cơ sở cho bước
-điều chỉnh ngưỡng của nhóm.
+chung khác ngưỡng mặc định, đặc biệt với lớp hiếm. Bước điều chỉnh ngưỡng
+của nhóm dựa trên kết quả này.
 
 \textbf{Mô hình ngôn ngữ tiền huấn luyện.} PhoBERT~\cite{nguyen2020} là mô
 hình ngôn ngữ tiền huấn luyện cho tiếng Việt, đạt kết quả tốt trên nhiều
@@ -92,12 +93,13 @@ bài toán xử lý ngôn ngữ tiếng Việt. Do giới hạn về tài nguyê
 phạm vi học phần, nhóm chỉ nêu hướng này trong phần phát triển.
 
 \textbf{Điểm khác biệt của nhóm.} So với bài báo gốc dùng mô hình học sâu,
-nhóm tập trung vào các mô hình học máy cổ điển và làm rõ quy trình đánh giá:
-(1) chuẩn hóa teencode và biến thể né kiểm duyệt bằng quy tắc; (2) kiểm
-định chéo theo nhóm văn bản trùng để tránh đánh giá lạc quan; (3) điều chỉnh
-ngưỡng học từ dự đoán ngoài fold; (4) đo đóng góp từng thay đổi bằng
-ablation; (5) đọc thủ công toàn bộ lỗi trên tập kiểm tra và kiểm tra độ tin
-cậy của cách phân loại lỗi.
+nhóm tập trung vào các mô hình học máy cổ điển và làm rõ quy trình đánh giá.
+Văn bản được chuẩn hóa teencode và biến thể né kiểm duyệt bằng quy tắc trước
+khi biểu diễn. Kiểm định chéo được chia theo nhóm văn bản trùng để tránh đánh
+giá lạc quan, và ngưỡng quyết định được học từ dự đoán ngoài fold. Đóng góp
+của từng thay đổi được đo riêng bằng ablation. Cuối cùng, nhóm đọc thủ công
+toàn bộ lỗi trên tập kiểm tra và kiểm tra độ tin cậy của cách phân loại lỗi
+bằng hệ số kappa.
 
 \section{Cơ sở lý thuyết các thuật toán sử dụng}
 \label{sec:lythuyet}

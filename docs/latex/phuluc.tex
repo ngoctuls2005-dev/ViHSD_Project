@@ -85,47 +85,80 @@ Kết quả được ghi vào \texttt{reports/results/} (Bảng~\ref{tab:tepketq
 
 \section{Nhật ký công việc}
 
-Ngày lấy từ lịch sử commit Git (giờ Việt Nam). Bảng~\ref{tab:nhatky} ghi
-công việc theo từng mốc kiểm tra.
+Học phần kéo dài 9 tuần, từ 05/10/2026 đến 06/12/2026; Bài kiểm tra 1, 2, 3
+rơi vào tuần 4, 6, 8 và bài thi kết thúc vào tuần 9. Bảng~\ref{tab:nhatky}
+ghi công việc theo từng tuần. Dòng có ngày cụ thể đối chiếu được với lịch sử
+commit Git (giờ Việt Nam); dòng chỉ ghi khoảng ngày là phần việc làm trên
+máy cá nhân hoặc đọc tài liệu, chưa đưa lên kho mã trong tuần đó.
 
-\begin{table}[H]
-  \centering
-  \caption{Nhật ký công việc}
-  \label{tab:nhatky}
-  \footnotesize
-  \begin{tabularx}{\linewidth}{@{}p{1.6cm}p{1.4cm}Xp{2.4cm}@{}}
-    \toprule
-    \textbf{Ngày} & \textbf{Mốc} & \textbf{Công việc} &
-    \textbf{Người thực hiện} \\
-    \midrule
-    23/10/2026 & BKT1 & Khởi tạo dự án, kế hoạch; công cụ EDA, xác minh
-      nguồn ViHSD & \svAten \\
-    23/10/2026 & BKT1 & Kiểm tra chất lượng, tiền xử lý văn bản; chuẩn bị
-      tập chia và TF-IDF; notebook thực hành & \svAten \\
-    29/10/2026 & BKT1 & Phân tích ViHSD thật; kiểm tra văn bản trùng giữa
-      các tập chia; hoàn thiện báo cáo BKT1 & \svAten \\
-    29/10/2026 & BKT1 & Phân công thành viên, hướng dẫn thực hành &
-      \svAten \\
-    29/10/2026 & BKT1 & Thực hành cá nhân BKT1 & \svAten, \svBten \\
-    10/11/2026 & BKT2 & Mô hình tuần 6: Dummy, Naive Bayes NumPy, Logistic
-      Regression, Linear SVM; CV stratified và grouped & \svAten \\
-    10/11/2026 & BKT2 & Tách quy trình phát triển và đánh giá Test cuối &
-      \svAten \\
-    11/11/2026 & BKT2 & Thực hành cá nhân tuần 6: Tú với NB $\alpha$, mô
-      hình cơ sở, ma trận nhầm lẫn; Tài với Pipeline, grouped CV, $C$ và
-      \texttt{class\_weight} & \svAten, \svBten \\
-    12/11/2026 & BKT2 & Viết lại README & \svAten \\
-    27/11/2026 & BKT3 / Cuối kỳ & Làm lại tiền xử lý (teencode, từ né kiểm
-      duyệt); thêm Complement/Bernoulli NB, n-gram ký tự, điều chỉnh ngưỡng,
-      Voting; tìm kiếm lưới; ablation, đường cong học tập, độ ổn định 5 seed;
-      đánh giá Test; demo; đọc và phân loại 923 lỗi Test; viết lại báo cáo &
-      \svAten\ (có AI hỗ trợ) \\
-    27/11/2026 & BKT3 / Cuối kỳ & Mở rộng từ điển chuẩn hóa theo kết quả
-      đọc lỗi và viết kiểm thử; chạy lại thực nghiệm; gán nhãn độc lập 100
-      lỗi mẫu 2 (khớp 83/100, $\kappa = 0{,}801$) & \svBten \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+{\footnotesize
+\begin{longtable}{@{}p{0.8cm}p{1.75cm}p{10.1cm}>{\raggedright\arraybackslash}p{2.3cm}@{}}
+  \caption{Nhật ký công việc theo tuần}
+  \label{tab:nhatky} \\
+  \toprule
+  \textbf{Tuần} & \textbf{Ngày} & \textbf{Công việc} &
+  \textbf{Người thực hiện} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{4}{@{}l}{\textit{Bảng~\ref{tab:nhatky} (tiếp theo)}} \\
+  \toprule
+  \textbf{Tuần} & \textbf{Ngày} & \textbf{Công việc} &
+  \textbf{Người thực hiện} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  1 & 05--11/10 & Chọn đề tài phát hiện ngôn từ thù ghét; tìm hiểu bộ ViHSD
+    và bài báo gốc~\cite{luu2021}; thống nhất phân công &
+    \svAten, \svBten \\
+  2 & 12--18/10 & Tìm hiểu lý thuyết Naive Bayes và các độ đo cho dữ liệu
+    mất cân bằng & \svAten \\
+    & 12--18/10 & Tìm hiểu TF-IDF, tiền xử lý văn bản tiếng Việt; cài đặt
+    môi trường Python & \svBten \\
+  \midrule
+  3 & 23/10 & Khởi tạo kho mã và kế hoạch; công cụ EDA, xác minh nguồn
+    ViHSD; kiểm tra chất lượng dữ liệu & \svAten \\
+    & 23/10 & Tiền xử lý văn bản, chuẩn bị tập chia và đặc trưng TF-IDF;
+    notebook thực hành & \svAten, \svBten \\
+  \midrule
+  4 & 29/10 & \textbf{BKT1:} phân tích ViHSD thật; kiểm tra văn bản trùng
+    giữa các tập chia; hoàn thiện báo cáo BKT1 & \svAten \\
+    & 29/10 & Thực hành cá nhân BKT1 & \svAten, \svBten \\
+  \midrule
+  5 & 02--08/11 & Cài đặt Multinomial NB bằng NumPy, mô hình cơ sở & \svAten \\
+    & 02--08/11 & Xây dựng Pipeline TF-IDF + Logistic Regression, Linear SVM;
+    chuẩn bị kiểm định chéo stratified và grouped & \svBten \\
+  \midrule
+  6 & 10/11 & \textbf{BKT2:} đánh giá các mô hình tuần 6; tách quy trình
+    phát triển khỏi đánh giá Test cuối & \svAten \\
+    & 11/11 & Thực hành cá nhân: Tú với NB $\alpha$, mô hình cơ sở, ma trận
+    nhầm lẫn; Tài với Pipeline, grouped CV, $C$ và
+    \texttt{class\_weight} & \svAten, \svBten \\
+    & 12/11 & Viết lại README & \svAten \\
+  \midrule
+  7 & 16--22/11 & Phân tích hạn chế sau BKT2: chênh lệch Train--CV, nhóm lỗi
+    tập trung ở \nhan{OFFENSIVE}; lập kế hoạch cải tiến & \svAten \\
+    & 16--22/11 & Thử chuẩn hóa teencode, n-gram ký tự; viết script tìm
+    kiếm siêu tham số trên CV & \svBten \\
+  \midrule
+  8 & 27/11 & \textbf{BKT3:} làm lại tiền xử lý (teencode, từ né kiểm duyệt);
+    thêm Complement/Bernoulli NB, n-gram ký tự, điều chỉnh ngưỡng, Voting;
+    tìm kiếm lưới; ablation, đường cong học tập, độ ổn định 5 seed; đánh
+    giá Test; demo; đọc và phân loại 923 lỗi Test &
+    \svAten\ (có AI hỗ trợ) \\
+    & 27/11 & Mở rộng từ điển chuẩn hóa theo kết quả đọc lỗi và viết kiểm
+    thử; chạy lại thực nghiệm; gán nhãn độc lập 100 lỗi mẫu 2 (khớp
+    83/100, $\kappa = 0{,}801$) & \svBten \\
+  \midrule
+  9 & 30/11--02/12 & Rà soát kết quả, chuẩn bị vấn đáp theo phần việc của
+    mình & \svAten, \svBten \\
+    & 03/12 & \textbf{Cuối kỳ:} chuyển báo cáo sang LaTeX theo mẫu của khoa,
+    điền thông tin nhóm; dọn ghi chú và tệp thừa &
+    \svAten\ (có AI hỗ trợ) \\
+    & 04/12 & Chỉnh quy cách: dẫn nhập bảng/hình, tham chiếu công thức &
+    \svAten\ (có AI hỗ trợ) \\
+\end{longtable}
+}
 
 \section{Thực hành cá nhân}
 

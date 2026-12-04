@@ -413,24 +413,25 @@ kiểm tra chỉ được chấm một lần sau khi đã khóa cấu hình.
 \begin{figure}[H]
   \centering
   \begin{tikzpicture}[
-      node distance=0.5cm and 0.6cm,
-      hop/.style={draw,rounded corners=3pt,fill=black!5,minimum height=1cm,
-                  text width=3.3cm,align=center,font=\small},
-      du/.style={draw,fill=white,minimum height=0.8cm,text width=2.4cm,
+      hop/.style={draw,rounded corners=3pt,fill=black!5,minimum height=1.3cm,
+                  text width=3.6cm,align=center,font=\small},
+      du/.style={draw,fill=white,minimum height=1.3cm,text width=2.4cm,
                  align=center,font=\small},
       mui/.style={-{Stealth[length=2.5mm]},thick}]
-    \node[du] (tr) {Train\\24.048 dòng};
-    \node[du,below=of tr] (va) {Validation\\2.672 dòng};
-    \node[du,below=of va] (te) {Test\\6.680 dòng};
-    \node[hop,right=1cm of tr] (cv) {Grouped CV 3 fold:\\chọn đặc trưng,
+    % Ba cot: du lieu (x=0), chon mo hinh (x=4.6), cau hinh cuoi (x=9.6);
+    % ba hang cach nhau 2,6 cm de cac hop khong chong len nhau.
+    \node[du]  (tr)    at (0,0)     {Train\\24.048 dòng};
+    \node[du]  (va)    at (0,-2.6)  {Validation\\2.672 dòng};
+    \node[du]  (te)    at (0,-5.2)  {Test\\6.680 dòng};
+    \node[hop] (cv)    at (4.6,0)   {Grouped CV 3 fold:\\chọn đặc trưng,
       siêu tham số};
-    \node[hop,right=1cm of va] (sel) {Chọn mô hình cuối\\theo Macro F1
+    \node[hop] (sel)   at (4.6,-2.6) {Chọn mô hình cuối\\theo Macro F1
       Validation};
-    \node[hop,right=of sel] (lock) {Khóa cấu hình\\(\texttt{selection.json})};
-    \node[hop,above=of lock] (refit) {Fit lại trên\\Train + Validation\\
+    \node[hop] (refit) at (9.6,0)   {Fit lại trên Train\\+ Validation\\
       (26.720 dòng)};
-    \node[hop,right=1cm of te,xshift=4.5cm] (eval) {Chấm Test một lần;\\
-      Test không trùng (5.766)};
+    \node[hop] (lock)  at (9.6,-2.6) {Khóa cấu hình\\(\texttt{selection.json})};
+    \node[hop] (eval)  at (9.6,-5.2) {Chấm Test một lần;\\Test không trùng
+      (5.766 dòng)};
     \draw[mui] (tr) -- (cv);
     \draw[mui] (cv) -- (sel);
     \draw[mui] (va) -- (sel);

@@ -19,9 +19,9 @@ vai trò bộ lọc ưu tiên: bình luận bị nghi là độc hại được 
 đợi, giúp giảm thời gian đọc các bình luận sạch vốn chiếm hơn 80\% dữ liệu.
 
 Quy trình thực hiện dự án của nhóm được mô tả tổng quát trong
-Hình~\ref{fig:quytrinh}. Vòng lặp giữa đánh giá và tối ưu được thực hiện
-hoàn toàn trên tập huấn luyện và tập kiểm định; tập kiểm tra chỉ dùng một
-lần sau khi đã khóa cấu hình.
+Hình~\ref{fig:quytrinh}. Trong mỗi lượt thực nghiệm, vòng lặp giữa đánh giá
+và tối ưu được thực hiện trên tập huấn luyện và tập kiểm định; tập kiểm tra
+chỉ được chấm ở cuối lượt, sau khi đã khóa cấu hình.
 
 \begin{figure}[H]
   \centering
@@ -36,7 +36,7 @@ lần sau khi đã khóa cấu hình.
     \node[buoc,right=of b3] (b4) {Huấn luyện\\(TF-IDF + mô hình)};
     \node[buoc,right=of b4] (b5) {Đánh giá\\(grouped CV)};
     \node[buoc,below=0.9cm of b4] (b6) {Tối ưu \&\\cải tiến};
-    \node[buoc,below=0.9cm of b2] (b7) {Chấm Test\\một lần, demo};
+    \node[buoc,below=0.9cm of b2] (b7) {Chấm Test,\\demo};
     \draw[mui] (b1) -- (b2);
     \draw[mui] (b2) -- (b3);
     \draw[mui] (b3) -- (b4);
@@ -50,9 +50,11 @@ lần sau khi đã khóa cấu hình.
 \end{figure}
 
 \nhanxet Quy trình có một vòng lặp duy nhất giữa huấn luyện, đánh giá và
-tối ưu, và vòng lặp này không chạm vào tập kiểm tra. Mọi quyết định chọn đặc
-trưng, mô hình và siêu tham số đều dựa trên grouped CV và tập kiểm định, nên
-điểm trên tập kiểm tra là ước lượng khách quan cho dữ liệu mới.
+tối ưu. Việc chọn đặc trưng, mô hình và siêu tham số trong vòng lặp này đều
+dựa trên grouped CV và tập kiểm định, không dựa trên điểm của tập kiểm tra.
+Có một ngoại lệ ở khâu tiền xử lý: từ điển chuẩn hóa được mở rộng sau khi
+đọc lỗi trên tập kiểm tra. Ảnh hưởng của ngoại lệ này được trình bày ở
+mục~\ref{sec:danhgia} và mục~\ref{sec:test}.
 
 \section{Các công trình nghiên cứu liên quan}
 
@@ -63,6 +65,60 @@ kiểm định và kiểm tra. Trên tập kiểm tra, các mô hình học sâu
 đạt Macro F1 $62{,}69\%$ (BERT đa ngôn ngữ), $61{,}11\%$ (Text-CNN) và
 $60{,}47\%$ (GRU). Nhóm dùng các con số này làm mốc tham khảo khi đánh giá
 kết quả của mình.
+
+\textbf{Các nghiên cứu cùng bài toán trên tiếng Việt.} Trước ViHSD, cuộc thi
+VLSP 2019~\cite{vu2020} đã dùng cùng bộ ba nhãn và cùng chỉ số Macro F1 trên
+25.431 mục dữ liệu Facebook. Đội đứng đầu trên tập kiểm tra kín dùng tổ hợp
+các mô hình hồi quy Logistic trên đặc trưng n-gram; ban tổ chức cũng ghi nhận
+việc chuẩn hóa từ viết tắt và lỗi chính tả có ảnh hưởng lớn đến kết quả. Trên
+dữ liệu của cuộc thi này, Luu và cộng sự~\cite{luu2020} so sánh SVM và hồi quy
+Logistic dùng TF-IDF với Text-CNN và GRU, trong đó SVM đoán nhầm $63{,}7\%$ số
+bình luận \nhan{OFFENSIVE} thành \nhan{CLEAN}. Trên ViHSD, Tran và cộng
+sự~\cite{tran2023} công bố cả kết quả của các mô hình cổ điển lẫn mô hình
+PhoBERT-CNN có tăng cường dữ liệu. Bảng~\ref{tab:congtrinh} tóm tắt kết quả
+của các công trình này.
+
+\begin{table}[!tb]
+  \centering
+  \caption{Kết quả của một số công trình cùng bài toán trên tiếng Việt}
+  \label{tab:congtrinh}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.5cm}Xr@{}}
+    \toprule
+    \textbf{Công trình} & \textbf{Dữ liệu, cách đo} & \textbf{Phương pháp} &
+    \textbf{Macro F1 (\%)} \\
+    \midrule
+    Vu và cộng sự (2020)~\cite{vu2020} & VLSP 2019, tập kiểm tra kín &
+      Hạng 1: tổ hợp hồi quy Logistic trên n-gram & $61{,}97$ \\
+    & & Hạng 2: xếp chồng LR, Extra Trees, Random Forest & $58{,}88$ \\
+    & & Hạng 3: tổ hợp mô hình học sâu & $58{,}46$ \\
+    \midrule
+    Luu và cộng sự (2020)~\cite{luu2020} & VLSP 2019, 5 fold & Hồi quy Logistic, TF-IDF
+      n-gram từ và ký tự & $64{,}58$ \\
+    & & SVM tuyến tính, cùng đặc trưng & $65{,}10$ \\
+    & & Text-CNN & $83{,}04$ \\
+    \midrule
+    Luu và cộng sự (2021)~\cite{luu2021} & ViHSD, tập kiểm tra & Text-CNN &
+      $61{,}11$ \\
+    & & BERT đa ngôn ngữ & $62{,}69$ \\
+    \midrule
+    Tran và cộng sự (2023)~\cite{tran2023} & ViHSD, tập kiểm tra &
+      Multinomial NB, TF-IDF & $50{,}33$ \\
+    & & Hồi quy Logistic, TF-IDF & $56{,}77$ \\
+    & & Random Forest, có tăng cường dữ liệu & $61{,}89$ \\
+    & & PhoBERT-CNN & $62{,}66$ \\
+    & & PhoBERT-CNN, có tăng cường dữ liệu & $67{,}46$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Các con số trong bảng chỉ so sánh trực tiếp được khi cùng dữ liệu và cùng cách
+đo. Mô hình học sâu có thể đạt điểm cao hơn, nhưng không phải lúc nào cũng vậy:
+trên tập kiểm tra kín của VLSP 2019, tổ hợp hồi quy Logistic đứng trên đội dùng
+tổ hợp mô hình học sâu. Mô hình tuyến tính trên n-gram vì thế là lựa chọn có cơ
+sở cho dữ liệu cỡ này và phù hợp phạm vi học phần. Lớp \nhan{OFFENSIVE} dễ bị
+đoán thành \nhan{CLEAN}, nên phải xử lý mất cân bằng và xem F1 của từng lớp
+thay vì chỉ nhìn một con số chung.
 
 \textbf{Naive Bayes cho phân loại văn bản.} Manning và cộng
 sự~\cite{manning2008} trình bày Naive Bayes như mô hình nền tảng cho phân
@@ -92,8 +148,8 @@ hình ngôn ngữ tiền huấn luyện cho tiếng Việt, đạt kết quả t
 bài toán xử lý ngôn ngữ tiếng Việt. Do giới hạn về tài nguyên tính toán và
 phạm vi học phần, nhóm chỉ nêu hướng này trong phần phát triển.
 
-\textbf{Điểm khác biệt của nhóm.} So với bài báo gốc dùng mô hình học sâu,
-nhóm tập trung vào các mô hình học máy cổ điển và làm rõ quy trình đánh giá.
+\textbf{Điểm khác biệt của nhóm.} So với các công trình trên, nhóm tập trung
+vào các mô hình học máy cổ điển và làm rõ quy trình đánh giá.
 Văn bản được chuẩn hóa teencode và biến thể né kiểm duyệt bằng quy tắc trước
 khi biểu diễn. Kiểm định chéo được chia theo nhóm văn bản trùng để tránh đánh
 giá lạc quan, và ngưỡng quyết định được học từ dự đoán ngoài fold. Đóng góp
@@ -104,22 +160,49 @@ bằng hệ số kappa.
 \section{Cơ sở lý thuyết các thuật toán sử dụng}
 \label{sec:lythuyet}
 
+Các công thức trong mục này theo bài giảng của học phần~\cite{baigiang} và các
+tài liệu gốc được dẫn ở từng mục, viết lại cho trường hợp ba lớp của đề tài.
+
 \subsection{Biểu diễn văn bản bằng TF-IDF}
 
 Văn bản sau chuẩn hóa được tách thành các đơn vị (token): n-gram từ sau khi
 tách từ bằng PyVi~\cite{tran_pyvi}, hoặc n-gram ký tự trong ranh giới từ.
-Mỗi bình luận $d$ được biểu diễn bằng vectơ có một chiều cho mỗi n-gram $t$
-trong từ vựng học được từ tập huấn luyện:
+Theo mô hình túi từ (bag of words), mỗi bình luận $d$ trở thành một vectơ có
+một chiều cho mỗi n-gram $t$ trong từ vựng $V$ học được từ tập huấn luyện. Mô
+hình này bỏ qua thứ tự từ; n-gram dài hơn một từ giữ lại được một phần thứ tự
+ở phạm vi gần.
+
+Nếu chỉ đếm số lần xuất hiện, các từ phổ biến ở mọi bình luận sẽ có giá trị
+lớn dù không giúp phân biệt lớp. TF-IDF khắc phục điều này bằng cách nhân tần
+suất của $t$ trong $d$ với độ hiếm của $t$ trong toàn bộ dữ
+liệu~\cite{manning2008}:
+\begin{equation}
+  \mathrm{TFIDF}(t,d)=\mathrm{TF}(t,d)\cdot\mathrm{IDF}(t)
+  =\frac{\mathrm{tf}(t,d)}{\sum_{t'}\mathrm{tf}(t',d)}\cdot\ln\frac{n}{\mathrm{df}(t)},
+  \label{eq:tfidf-goc}
+\end{equation}
+trong đó $\mathrm{tf}(t,d)$ là số lần $t$ xuất hiện trong $d$, $n$ là số văn
+bản huấn luyện và $\mathrm{df}(t)$ là số văn bản chứa $t$. Đề tài dùng biến
+thể của Scikit-learn~\cite{pedregosa2011}, lấy logarit của tần suất và làm
+trơn IDF:
 \begin{equation}
   x_{d,t} = \bigl(1+\ln \mathrm{tf}(t,d)\bigr)\cdot
   \Bigl(\ln\frac{1+n}{1+\mathrm{df}(t)}+1\Bigr),
   \label{eq:tfidf}
 \end{equation}
-trong đó $\mathrm{tf}(t,d)$ là số lần $t$ xuất hiện trong $d$ (dạng
-\textit{sublinear}, lấy logarit để giảm ảnh hưởng của từ lặp), $n$ là số
-văn bản huấn luyện, $\mathrm{df}(t)$ là số văn bản chứa $t$. Vectơ sau đó
-được chuẩn hóa theo chuẩn $L_2$, nên độ dài bình luận không lấn át. Từ vựng
-và $\mathrm{df}$ chỉ được học trên dữ liệu huấn luyện.
+với $x_{d,t}=0$ nếu $t$ không có trong $d$. Thành phần $1+\ln\mathrm{tf}$ làm
+giảm ảnh hưởng của từ bị lặp nhiều lần trong một bình luận. Với $n=24.048$, một
+n-gram có mặt ở mọi bình luận có IDF bằng 1, còn n-gram từ chỉ có ở một bình luận
+có IDF bằng $\ln(24.049/2)+1\approx 10{,}4$, tức từ hiếm được nhấn mạnh gấp
+khoảng 10 lần. Vectơ sau đó được chia cho chuẩn $L_2$ của nó,
+\begin{equation}
+  \mathbf{x}_d \leftarrow \frac{\mathbf{x}_d}{\lVert\mathbf{x}_d\rVert_2},
+  \qquad \lVert\mathbf{x}_d\rVert_2=\sqrt{\textstyle\sum_t x_{d,t}^2},
+  \label{eq:l2}
+\end{equation}
+nên bình luận dài không lấn át bình luận ngắn. Khi ghép n-gram từ với n-gram
+ký tự, mỗi khối được chuẩn hóa riêng rồi mới nối lại. Từ vựng và
+$\mathrm{df}$ chỉ được học trên dữ liệu huấn luyện.
 
 \subsection{Naive Bayes}
 
@@ -150,32 +233,90 @@ với phần bù thấp nhất, giúp ổn định hơn khi dữ liệu lệch l
 
 \subsection{Hồi quy Logistic}
 
-Hồi quy Logistic đa lớp mô hình hóa xác suất bằng hàm softmax và tối thiểu
-hóa log-loss có điều chuẩn $L_2$:
+Với hai lớp $y\in\{0,1\}$, hồi quy Logistic đưa điểm tuyến tính qua hàm sigmoid
+để được xác suất:
 \begin{equation}
-  P(c\mid\mathbf{x}) = \frac{\exp(\mathbf{w}_c^{\top}\mathbf{x}+b_c)}
-       {\sum_{k}\exp(\mathbf{w}_k^{\top}\mathbf{x}+b_k)},\qquad
-  \min_{W,\mathbf{b}}\ \frac{1}{2C}\lVert W\rVert^2
-       - \sum_{i=1}^{n} s_i \log P(y_i\mid\mathbf{x}_i),
+  P(y=1\mid\mathbf{x}) = \sigma(\mathbf{w}^{\top}\mathbf{x}+\beta),\qquad
+  \sigma(s)=\frac{1}{1+e^{-s}}.
+  \label{eq:sigmoid}
+\end{equation}
+Gọi $a_i=P(y=1\mid\mathbf{x}_i)$. Các mẫu được coi là độc lập nên hàm hợp lý
+của dữ liệu là $\prod_i a_i^{y_i}(1-a_i)^{1-y_i}$. Lấy logarit, đổi dấu và chia
+trung bình thu được hàm mất mát cross-entropy, là hàm lồi theo $\mathbf{w}$:
+\begin{equation}
+  \mathcal{L}(\mathbf{w}) = -\frac{1}{n}\sum_{i=1}^{n}
+  \bigl[y_i\ln a_i+(1-y_i)\ln(1-a_i)\bigr],\qquad
+  \nabla_{\mathbf{w}}\mathcal{L}=\frac{1}{n}\sum_{i=1}^{n}(a_i-y_i)\,\mathbf{x}_i.
+  \label{eq:bce}
+\end{equation}
+Nghiệm được tìm bằng phương pháp lặp dựa trên gradient; dạng cơ bản nhất là
+$\mathbf{w}\leftarrow\mathbf{w}-\eta\,\nabla_{\mathbf{w}}\mathcal{L}$ với tốc
+độ học $\eta$.
+
+Với ba lớp của đề tài, sigmoid được thay bằng softmax, đồng thời hàm mất mát
+có thêm trọng số mẫu và điều chuẩn $L_2$:
+\begin{equation}
+  P(c\mid\mathbf{x}) = \frac{\exp(\mathbf{w}_c^{\top}\mathbf{x}+\beta_c)}
+       {\sum_{k}\exp(\mathbf{w}_k^{\top}\mathbf{x}+\beta_k)},\qquad
+  \min_{W,\symbf{\beta}}\ J=\frac{1}{2C}\lVert W\rVert^2
+       - \sum_{i=1}^{n} s_i \ln P(y_i\mid\mathbf{x}_i),
   \label{eq:lr}
 \end{equation}
 trong đó $s_i$ là trọng số mẫu (xem mục~\ref{sec:classweight}) và $C$ là
 nghịch đảo độ mạnh điều chuẩn: $C$ lớn thì điều chuẩn yếu, mô hình dễ quá
-khớp.
+khớp. Gradient theo trọng số của lớp $c$ là
+\begin{equation}
+  \nabla_{\mathbf{w}_c}J=\frac{1}{C}\,\mathbf{w}_c
+  +\sum_{i=1}^{n}s_i\bigl(P(c\mid\mathbf{x}_i)-[\,y_i=c\,]\bigr)\,\mathbf{x}_i,
+  \label{eq:lr-grad}
+\end{equation}
+với $[\,y_i=c\,]$ bằng 1 nếu mẫu $i$ thuộc lớp $c$ và bằng 0 nếu ngược lại.
+Công thức này cho thấy vai trò của trọng số lớp: mẫu thuộc lớp hiếm có $s_i$
+lớn nên kéo $\mathbf{w}_c$ mạnh hơn ở mỗi bước cập nhật.
+\texttt{LogisticRegression} của Scikit-learn giải bài toán này bằng L-BFGS,
+một phương pháp cũng dùng gradient nhưng ước lượng thêm độ cong nên cần ít
+vòng lặp hơn.
 
 \subsection{Máy vectơ hỗ trợ tuyến tính}
 
-Với mỗi lớp $c$ (chiến lược một-chống-phần-còn-lại), \texttt{LinearSVC} tìm
-siêu phẳng có lề lớn nhất bằng cách tối thiểu hóa hàm mất mát hinge bình
-phương~\cite{fan2008}:
+Xét bài toán hai lớp với $y_i\in\{-1,+1\}$. Siêu phẳng
+$\mathbf{w}^{\top}\mathbf{x}+\beta=0$ chia không gian đặc trưng làm hai phía,
+và khoảng cách có dấu từ mẫu $i$ đến siêu phẳng là
 \begin{equation}
-  \min_{\mathbf{w}_c}\ \frac{1}{2}\lVert\mathbf{w}_c\rVert^2
-  + C\sum_{i=1}^{n} s_i\,\max\bigl(0,\ 1-y_{ic}\,\mathbf{w}_c^{\top}\mathbf{x}_i\bigr)^2,
+  \delta_i=\frac{y_i(\mathbf{w}^{\top}\mathbf{x}_i+\beta)}{\lVert\mathbf{w}\rVert_2}.
+  \label{eq:khoangcach}
+\end{equation}
+SVM chọn siêu phẳng có khoảng cách đến mẫu gần nhất lớn nhất. Khi co giãn
+$\mathbf{w}$ và $\beta$ để các mẫu gần nhất thỏa
+$y_i(\mathbf{w}^{\top}\mathbf{x}_i+\beta)=1$, bề rộng lề bằng
+$2/\lVert\mathbf{w}\rVert_2$, nên làm lề rộng nhất tương đương với làm
+$\lVert\mathbf{w}\rVert$ nhỏ nhất. Bình luận thực tế có nhiễu nhãn và các lớp
+chồng lấn, vì vậy cần dạng lề mềm với biến nới lỏng $\xi_i$~\cite{cortes1995}:
+\begin{equation}
+  \min_{\mathbf{w},\beta,\symbf{\xi}}\ \frac{1}{2}\lVert\mathbf{w}\rVert^2
+  +C\sum_{i=1}^{n}\xi_i
+  \quad\text{với}\quad
+  y_i(\mathbf{w}^{\top}\mathbf{x}_i+\beta)\ge 1-\xi_i,\quad \xi_i\ge 0.
+  \label{eq:lemem}
+\end{equation}
+Mẫu có $\xi_i=0$ nằm đúng phía và ngoài lề, $0<\xi_i\le 1$ là nằm trong lề
+nhưng vẫn đúng phía, còn $\xi_i>1$ là bị phân loại sai. Ở nghiệm tối ưu
+$\xi_i=\max\bigl(0,\,1-y_i(\mathbf{w}^{\top}\mathbf{x}_i+\beta)\bigr)$, tức
+chính là mất mát hinge, nên bài toán viết lại được thành dạng không ràng buộc.
+
+\texttt{LinearSVC} giải dạng không ràng buộc này với hinge bình
+phương~\cite{fan2008}, mỗi lớp $c$ một siêu phẳng theo chiến lược
+một-chống-phần-còn-lại:
+\begin{equation}
+  \min_{\mathbf{w}_c,\beta_c}\ \frac{1}{2}\lVert\mathbf{w}_c\rVert^2
+  + C\sum_{i=1}^{n} s_i\,\max\bigl(0,\ 1-y_{ic}(\mathbf{w}_c^{\top}\mathbf{x}_i+\beta_c)\bigr)^2,
   \label{eq:svm}
 \end{equation}
-với $y_{ic}=+1$ nếu mẫu $i$ thuộc lớp $c$ và $-1$ nếu ngược lại. $C$ cân
-bằng giữa lề rộng và lỗi trên tập huấn luyện. Lớp được dự đoán là lớp có
-điểm quyết định $s_c(\mathbf{x})=\mathbf{w}_c^{\top}\mathbf{x}$ lớn nhất.
+với $y_{ic}=+1$ nếu mẫu $i$ thuộc lớp $c$ và $-1$ nếu ngược lại. $C$ nhỏ cho
+lề rộng, chấp nhận nhiều mẫu vi phạm và có thể chưa khớp; $C$ lớn cho lề hẹp
+và dễ quá khớp. Bảng~\ref{tab:le} ở Chương~3 đo trực tiếp quan hệ này trên
+ViHSD. Lớp được dự đoán là lớp có điểm quyết định
+$s_c(\mathbf{x})=\mathbf{w}_c^{\top}\mathbf{x}+\beta_c$ lớn nhất.
 
 \subsection{Trọng số lớp}
 \label{sec:classweight}
@@ -206,27 +347,98 @@ không bao giờ được học từ tập kiểm định hay tập kiểm tra.
 
 \subsection{Phương pháp tổ hợp bỏ phiếu}
 
-\texttt{VotingClassifier} với \texttt{voting="hard"} lấy nhãn được nhiều mô
-hình thành viên dự đoán nhất. Tổ hợp giảm phương sai khi các thành viên mắc
-lỗi khác nhau; nếu các thành viên tương quan mạnh thì lợi ích nhỏ.
+Bỏ phiếu đa số lấy nhãn được nhiều mô hình thành viên $h_1,\dots,h_T$ dự đoán
+nhất:
+\begin{equation}
+  \hat{y}(\mathbf{x})=\mathrm{mode}\{h_1(\mathbf{x}),\dots,h_T(\mathbf{x})\}.
+  \label{eq:vote}
+\end{equation}
+Nếu các thành viên cùng có xác suất đúng $p$ và mắc lỗi \emph{độc lập}, xác
+suất để quá nửa số thành viên đúng là
+\begin{equation}
+  P_{\text{đa số}}=\sum_{k>T/2}^{T}\binom{T}{k}\,p^{k}(1-p)^{T-k}.
+  \label{eq:vote-p}
+\end{equation}
+Với $T=3$ và $p=0{,}85$, công thức cho $P_{\text{đa số}}\approx 0{,}94$. Mức
+tăng này cần hai điều kiện: mỗi thành viên tốt hơn đoán ngẫu nhiên và các
+thành viên mắc lỗi khác nhau~\cite{dietterich2000}. Các mô hình học trên cùng
+đặc trưng thường sai ở cùng những câu, nên lợi ích thực tế nhỏ hơn nhiều; mục
+\ref{sec:khac} kiểm tra điều kiện này bằng số liệu.
+
+\subsection{Quá khớp, điều chuẩn và kiểm định chéo}
+\label{sec:quakhop}
+
+Với mất mát bình phương, sai số kỳ vọng trên dữ liệu mới tách được thành ba
+phần:
+\begin{equation}
+  \mathbb{E}\bigl[(y-\hat{f}(\mathbf{x}))^2\bigr]
+  =\mathrm{Bias}^2\bigl[\hat{f}(\mathbf{x})\bigr]
+  +\mathrm{Var}\bigl[\hat{f}(\mathbf{x})\bigr]+\sigma_{\varepsilon}^{2},
+  \label{eq:biasvar}
+\end{equation}
+trong đó $\sigma_{\varepsilon}^{2}$ là nhiễu không giảm được, chẳng hạn do
+nhãn gán không nhất quán. Bài toán phân loại không có phân rã đúng như vậy,
+nhưng cách chẩn đoán vẫn dùng được: điểm trên tập huấn luyện và kiểm định cùng
+thấp là dấu hiệu chưa khớp (thiên lệch cao), còn điểm huấn luyện cao mà điểm
+kiểm định thấp hơn nhiều là dấu hiệu quá khớp (phương sai cao). Đề tài có
+khoảng 200 nghìn đặc trưng cho 24 nghìn mẫu nên nguy cơ quá khớp lớn. Các siêu
+tham số $C$ và $\alpha$ kiểm soát nguy cơ này và được thử trên thang gần
+logarit.
+
+Để ước lượng điểm trên dữ liệu mới mà không dùng tập kiểm tra, kiểm định chéo
+$k$ fold chia tập huấn luyện thành $k$ phần, lần lượt giữ lại phần $I_j$ để
+chấm mô hình $f^{(-j)}$ được huấn luyện trên các phần còn lại:
+\begin{equation}
+  \mathrm{CV}_k=\frac{1}{k}\sum_{j=1}^{k}
+  \mathrm{MF1}\bigl(f^{(-j)};\,I_j\bigr),
+  \label{eq:cv}
+\end{equation}
+với $\mathrm{MF1}$ là Macro F1 theo công thức~\eqref{eq:macrof1}. Ước lượng này
+chỉ đáng tin khi không rò rỉ dữ liệu. Hai nguồn rò rỉ dễ gặp với dữ liệu bình
+luận là học từ vựng và IDF trên toàn bộ dữ liệu trước khi chia fold, và để hai
+bình luận trùng nội dung nằm ở hai phía của phép chia. Nhóm tránh nguồn thứ
+nhất bằng cách học lại TF-IDF trong từng fold, tránh nguồn thứ hai bằng cách
+chia fold theo nhóm văn bản trùng (mục~\ref{sec:danhgia}).
 
 \section{Các chỉ số đánh giá mô hình}
 
-Với mỗi lớp $c$, các chỉ số được tính từ ma trận nhầm lẫn theo cách một lớp
-chống phần còn lại:
+Mọi chỉ số phân loại trong báo cáo đều tính từ ma trận nhầm lẫn
+$M\in\mathbb{N}^{K\times K}$, trong đó $M_{ij}$ là số mẫu có nhãn thật $i$ được
+dự đoán là $j$. Xét từng lớp $c$ theo cách một lớp chống phần còn lại:
 \begin{equation}
-  \text{P}_c = \frac{TP_c}{TP_c+FP_c},\qquad
-  \text{R}_c = \frac{TP_c}{TP_c+FN_c},\qquad
-  F_{1,c} = \frac{2\,\text{P}_c\,\text{R}_c}{\text{P}_c+\text{R}_c}.
-  \label{eq:f1}
+  TP_c=M_{cc},\qquad
+  FP_c=\sum_{i\neq c}M_{ic},\qquad
+  FN_c=\sum_{j\neq c}M_{cj}.
+  \label{eq:cm}
 \end{equation}
+Accuracy là tỷ lệ dự đoán đúng trên toàn bộ mẫu:
+\begin{equation}
+  \text{Accuracy}=\frac{\sum_{c}M_{cc}}{\sum_{i,j}M_{ij}}.
+  \label{eq:acc}
+\end{equation}
+Chỉ số này dễ gây hiểu nhầm khi dữ liệu lệch lớp: trên tập kiểm định, mô hình
+luôn đoán \nhan{CLEAN} đã đạt Accuracy $0{,}820$ dù không phát hiện được bình
+luận độc hại nào. Vì vậy cần xét precision, recall và F1 của từng lớp:
+\begin{equation}\label{eq:f1}
+  \begin{gathered}
+  \text{P}_c=\frac{TP_c}{TP_c+FP_c},\qquad
+  \text{R}_c=\frac{TP_c}{TP_c+FN_c},\\
+  F_{1,c}=\frac{2\,\text{P}_c\,\text{R}_c}{\text{P}_c+\text{R}_c}
+  =\frac{2\,TP_c}{2\,TP_c+FP_c+FN_c}.
+  \end{gathered}
+\end{equation}
+Precision cho biết trong các bình luận được dự đoán là lớp $c$ có bao nhiêu phần
+đúng; recall cho biết trong các bình luận thật sự thuộc lớp $c$ tìm được bao
+nhiêu phần.
+
 Chỉ số chính của báo cáo là Macro F1, trung bình đều F1 của $K$ lớp:
 \begin{equation}
   \text{Macro } F_1 = \frac{1}{K}\sum_{c=1}^{K} F_{1,c}.
   \label{eq:macrof1}
 \end{equation}
 Vì mỗi lớp có trọng số ngang nhau, Macro F1 không bị lớp đa số \nhan{CLEAN}
-chi phối như Accuracy.
+chi phối như Accuracy: mô hình luôn đoán \nhan{CLEAN} ở trên chỉ đạt Macro F1
+$0{,}300$.
 
 Để đo độ tin cậy của việc gán loại nguyên nhân lỗi giữa hai lần hoặc hai
 người gán, nhóm dùng hệ số Cohen's kappa:
@@ -241,10 +453,6 @@ Koch~\cite{landis1977}: $0{,}61$--$0{,}80$ là ``đáng kể'', trên $0{,}80$ l
 
 \section{Kết luận chương 1}
 
-Chương 1 đã giới thiệu bài toán phát hiện ngôn từ thù ghét trên bộ dữ liệu
-ViHSD, các công trình liên quan về Naive Bayes, mô hình tuyến tính trên
-n-gram, ngưỡng tối ưu F1 và mô hình ngôn ngữ tiền huấn luyện. Phần cơ sở lý
-thuyết trình bày biểu diễn TF-IDF, ba biến thể Naive Bayes, hồi quy
-Logistic, SVM tuyến tính, trọng số lớp, điều chỉnh ngưỡng và bỏ phiếu, cùng
-các chỉ số Macro F1 và Cohen's kappa. Chương 2 sẽ phát biểu cụ thể bài toán
-và mô tả quy trình huấn luyện, đánh giá mà nhóm sử dụng.
+Chương 1 đã giới thiệu bài toán, các công trình liên quan và cơ sở lý thuyết của
+các phương pháp, chỉ số được dùng. Chương 2 sẽ phát biểu cụ thể bài toán và mô
+tả quy trình huấn luyện, đánh giá mà nhóm sử dụng.

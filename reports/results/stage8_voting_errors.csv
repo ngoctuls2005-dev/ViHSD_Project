@@ -1,0 +1,9 @@
+﻿kind,name,accuracy,macro_f1,both_wrong,both_wrong_if_independent
+thanh_vien,logistic_regression,0.8547904191616766,0.6534141729271999,,
+thanh_vien,linear_svc,0.8660179640718563,0.6467787239236326,,
+thanh_vien,multinomial_nb_numpy,0.8413173652694611,0.6136556489478908,,
+bo_phieu,do_duoc,0.8648952095808383,0.6560279365303289,,
+bo_phieu,neu_doc_lap,0.9424161555336028,,,
+cung_sai,logistic_regression & linear_svc,,,0.12050898203592815,0.019455475276990927
+cung_sai,logistic_regression & multinomial_nb_numpy,,,0.10853293413173652,0.02304223887554233
+cung_sai,linear_svc & multinomial_nb_numpy,,,0.10666167664670659,0.02126062246763957

@@ -16,7 +16,12 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
-from vihsd.eda import comment_lengths, length_summary
+from vihsd.eda import (
+    comment_lengths,
+    feature_label_correlation,
+    length_distribution,
+    length_summary,
+)
 from vihsd.preparation import fit_tfidf_on_train
 from vihsd.preprocessing import normalize_series, normalize_text, preprocessing_summary
 from vihsd.quality import (
@@ -128,6 +133,27 @@ def build_label_counts(frames: dict[str, pd.DataFrame]) -> pd.DataFrame:
                 }
             )
     return pd.DataFrame(rows)
+
+
+def build_train_correlation(train: pd.DataFrame) -> pd.DataFrame:
+    """Tuong quan giua dac trung be mat va nhan, chi tinh tren Train."""
+    text = train[TEXT_COLUMN].fillna("").astype(str)
+    upper = text.map(lambda value: sum(char.isupper() for char in value))
+    alpha = text.map(lambda value: sum(char.isalpha() for char in value)).clip(lower=1)
+    features = pd.DataFrame(
+        {
+            "character_count": text.str.len(),
+            "whitespace_token_count": text.map(lambda value: len(value.split())),
+            "uppercase_ratio": upper / alpha,
+            "has_negation": text.map(lambda value: bool(NEGATION_PATTERN.search(value))),
+            "has_emoji": text.map(lambda value: bool(EMOJI_PATTERN.search(value))),
+            "has_repeated_character": text.map(
+                lambda value: bool(REPEATED_CHARACTER_PATTERN.search(value))
+            ),
+            "has_digit": text.map(lambda value: any(char.isdigit() for char in value)),
+        }
+    )
+    return feature_label_correlation(features, train[LABEL_COLUMN], LABEL_NAMES)
 
 
 def build_signal_summary(frames: dict[str, pd.DataFrame]) -> pd.DataFrame:
@@ -303,6 +329,10 @@ def write_outputs(
             ["label", "character_count", "whitespace_token_count"]
         ]
     )
+    distribution_all = length_distribution(
+        all_lengths[["label", "character_count", "whitespace_token_count"]]
+    )
+    train_correlation = build_train_correlation(frames["train"])
     quality = pd.concat(quality_parts, ignore_index=True)
     raw_overlaps = cross_split_duplicate_summary(frames, TEXT_COLUMN)
     raw_overlaps.insert(0, "stage", "before_preprocessing")
@@ -395,6 +425,10 @@ def write_outputs(
     labels.to_csv(ARTIFACTS_PATH / "label_counts.csv", index=False, encoding="utf-8-sig")
     summary.to_csv(ARTIFACTS_PATH / "length_summary_by_split_label.csv", index=False, encoding="utf-8-sig")
     summary_all.to_csv(ARTIFACTS_PATH / "length_summary_all_splits.csv", index=False, encoding="utf-8-sig")
+    distribution_all.to_csv(ARTIFACTS_PATH / "length_distribution_all_splits.csv", index=False, encoding="utf-8-sig")
+    train_correlation.to_csv(
+        ARTIFACTS_PATH / "feature_label_correlation_train.csv", index=False, encoding="utf-8-sig"
+    )
     quality.to_csv(ARTIFACTS_PATH / "quality_issues_by_split.csv", index=False, encoding="utf-8-sig")
     overlaps.to_csv(ARTIFACTS_PATH / "cross_split_duplicates.csv", index=False, encoding="utf-8-sig")
     detailed_overlaps.to_csv(

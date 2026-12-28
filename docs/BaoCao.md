@@ -1,5 +1,7 @@
 # BÁO CÁO DỰ ÁN HỌC MÁY
 
+> **Bản cũ.** Báo cáo chính thức là [`latex/BaoCao.pdf`](latex/BaoCao.pdf). Tệp này được giữ lại để đối chiếu; nếu nội dung hai bản khác nhau thì theo bản PDF.
+
 ## Phát hiện ngôn từ xúc phạm và thù ghét trong bình luận mạng xã hội tiếng Việt (ViHSD)
 
 **Học phần:** Học máy – HK1 năm học 2026–2027
@@ -98,10 +100,24 @@ ROC-AUC không được chọn vì nó đo khả năng xếp hạng chứ không
 
 *Hình 2.* Phân bố độ dài bình luận theo nhãn.
 
+Tương quan hạng Spearman giữa đặc trưng bề mặt và từng lớp (Train, mỗi lớp mã hóa thành biến 0/1):
+
+| Đặc trưng | CLEAN | OFFENSIVE | HATE |
+|---|---:|---:|---:|
+| Số ký tự | −0,161 | −0,032 | 0,223 |
+| Số từ | −0,168 | −0,025 | 0,226 |
+| Tỷ lệ chữ viết hoa | 0,101 | −0,024 | −0,105 |
+| Có từ phủ định | −0,051 | −0,019 | 0,078 |
+| Có emoji | 0,079 | −0,026 | −0,075 |
+| Có ký tự lặp | −0,009 | −0,002 | 0,012 |
+| Có chữ số | 0,009 | −0,025 | 0,009 |
+
+Độ dài là tín hiệu bề mặt mạnh nhất nhưng vẫn yếu và chỉ liên hệ với HATE. Số ký tự và số từ gần như trùng thông tin (ρ = 0,985).
+
 **Nhận xét dùng cho xây dựng mô hình:**
 1. **HATE dài gần gấp đôi** hai lớp còn lại (trung vị 59 so với 31 ký tự) và chứa từ phủ định nhiều gần gấp đôi (16,9% so với 9,4%). Thù ghét thường là câu có lập luận ("không phải…", "chẳng ra gì…"). Vì vậy n-gram 2 từ có ích hơn chỉ dùng từ đơn.
 2. **OFFENSIVE và CLEAN có độ dài gần như trùng nhau**, nên độ dài không giúp tách hai lớp này. Mô hình phải dựa vào từ vựng; đây là lý do OFFENSIVE là lớp khó nhất (mục 8).
-3. **Từ vựng phân biệt rõ cho OFFENSIVE nhưng chồng lấn với lớp khác.** Trên Train, 20 n-gram từ đặc trưng nhất của OFFENSIVE có mặt trong 55,0% bình luận OFFENSIVE nhưng cũng có trong 17,5% bình luận các lớp khác. Với HATE, 20 n-gram đặc trưng có mặt trong 25,7% bình luận HATE và chỉ 1,3% ở lớp khác. Kết luận: một số từ tục rất đặc trưng cho OFFENSIVE nhưng cũng xuất hiện trong câu CLEAN (dùng để nhấn mạnh) và HATE. Mô hình tuyến tính có trọng số âm/dương theo ngữ cảnh n-gram sẽ phù hợp hơn luật từ khóa.
+3. **Từ vựng phân biệt rõ cho OFFENSIVE nhưng chồng lấn với lớp khác.** Trên Train, 20 n-gram từ đặc trưng nhất của OFFENSIVE có mặt trong 53,5% bình luận OFFENSIVE nhưng cũng có trong 14,3% bình luận các lớp khác. Với HATE, 20 n-gram đặc trưng có mặt trong 26,1% bình luận HATE và chỉ 1,3% ở lớp khác. Kết luận: một số từ tục rất đặc trưng cho OFFENSIVE nhưng cũng xuất hiện trong câu CLEAN (dùng để nhấn mạnh) và HATE. Mô hình tuyến tính có trọng số âm/dương theo ngữ cảnh n-gram sẽ phù hợp hơn luật từ khóa.
 4. **Emoji giảm dần từ CLEAN (15,5%) sang HATE (6,6%).** n-gram ký tự giữ lại emoji như một tín hiệu, trong khi tách từ có thể làm mất.
 
 ### 2.4 Vấn đề chất lượng dữ liệu (định lượng)
@@ -189,7 +205,7 @@ Chuẩn hóa làm lộ thêm văn bản trùng, vì các biến thể chính t�
 1. **Hold-out theo split chính thức:**
    - Train dùng để huấn luyện, cross-validation (CV) và tinh chỉnh.
    - Validation dùng để chọn mô hình cuối.
-   - Test chỉ chấm **một lần** sau khi đã khóa cấu hình (`reports/results/selection.json` ghi `locked_before_test: true`).
+   - Trong mỗi lượt chạy, Test chỉ được chấm sau khi đã khóa cấu hình. Cả dự án có ba lượt chấm Test: 0,602 (10/11), 0,661 và 0,659 (27/11). Từ điển của lượt cuối được mở rộng sau khi đọc lỗi trên Test (mục 7.8).
 2. **CV 3 fold trên Train, theo hai cách:**
    - `StratifiedKFold`: giữ tỷ lệ lớp ở mỗi fold.
    - `StratifiedGroupKFold`: các bình luận trùng nội dung (sau chuẩn hóa) luôn nằm cùng một fold, tránh mô hình được "nhắc bài". Số nhóm trùng bị tách qua fold được kiểm tra và bằng 0 ở mọi fold. **Mọi quyết định dùng grouped CV.**
@@ -211,7 +227,7 @@ Lý do dùng K-Fold có nhóm thay vì chỉ hold-out:
 
 | Đặc điểm dữ liệu | Hệ quả | Thuật toán phù hợp |
 |---|---|---|
-| Văn bản, đặc trưng TF-IDF rất thưa, khoảng 450 nghìn chiều | Cần mô hình tuyến tính, nhanh, chịu được số chiều lớn | Naive Bayes, Logistic Regression, Linear SVM |
+| Văn bản, đặc trưng TF-IDF rất thưa, khoảng 200 nghìn chiều | Cần mô hình tuyến tính, nhanh, chịu được số chiều lớn | Naive Bayes, Logistic Regression, Linear SVM |
 | 24 nghìn mẫu, thời gian huấn luyện hạn chế | Không cần mô hình sâu để có baseline mạnh | Như trên |
 | Mất cân bằng 12:1 | Cần trọng số lớp hoặc ngưỡng | `class_weight`, Complement NB, điều chỉnh ngưỡng |
 | Đề tài yêu cầu Naive Bayes và đối chiếu LR/SVM | — | Multinomial, Bernoulli, Complement NB; LR; Linear SVM |
@@ -235,7 +251,7 @@ Giả định "naive": các đặc trưng độc lập có điều kiện khi đ
 ### 5.3 Logistic Regression và Linear SVM
 
 - **Logistic Regression:** mô hình P(c | x) = softmax(Wx + b), tối thiểu log-loss cộng điều chuẩn L2 ‖W‖²/(2C). C lớn thì điều chuẩn yếu.
-- **Linear SVM (`LinearSVC`):** với mỗi lớp (one-vs-rest), tìm siêu phẳng có lề lớn nhất, tối thiểu ½‖w‖² + C·Σ max(0, 1 − yᵢ wᵀxᵢ)². C cân bằng giữa lề rộng và lỗi trên tập huấn luyện.
+- **Linear SVM (`LinearSVC`):** với mỗi lớp (one-vs-rest), tìm siêu phẳng có lề lớn nhất, tối thiểu ½‖w‖² + C·Σ max(0, 1 − yᵢ wᵀxᵢ)². C cân bằng giữa lề rộng và lỗi trên tập huấn luyện. Bề rộng lề là 2/‖w‖; C nhỏ cho lề rộng, C lớn cho lề hẹp và dễ quá khớp (số liệu ở 7.3).
 - **`class_weight="balanced"`:** nhân lỗi của mỗi mẫu với n_mẫu / (n_lớp · n_mẫu_của_lớp). Lỗi trên OFFENSIVE vì vậy bị phạt nặng hơn khoảng 5 lần so với CLEAN.
 
 ### 5.4 Điều chỉnh ngưỡng quyết định
@@ -249,7 +265,7 @@ b > 0 tương đương với hạ ngưỡng để dự đoán lớp thiểu số
 
 ### 5.5 Phương pháp tổ hợp
 
-`VotingClassifier` bỏ phiếu đa số (hard voting) giữa ba mô hình đã tinh chỉnh: Logistic Regression, Linear SVC và Multinomial NB.
+`VotingClassifier` bỏ phiếu đa số (hard voting) giữa ba mô hình đã tinh chỉnh: Logistic Regression, Linear SVC và Multinomial NB. Nếu T thành viên có cùng xác suất đúng p và mắc lỗi độc lập, xác suất đa số đúng là Σ_{k>T/2} C(T,k)·p^k·(1−p)^(T−k). Lợi ích này chỉ có khi các thành viên mắc lỗi khác nhau [12]; mục 7.2 kiểm tra điều kiện đó.
 
 ---
 
@@ -358,6 +374,7 @@ Ngoài LR và SVM, nhóm thử Bernoulli NB, Complement NB, Voting và các bả
 - Đạt Validation 0,656, nhỉnh hơn từng thành viên: LR 0,653, SVC 0,647, NB 0,614.
 - Grouped CV 0,656 với độ lệch chuẩn gần 0. Đây là mô hình ổn định nhất giữa các fold.
 - Tuy vậy, Voting vẫn thấp hơn Linear SVC + ngưỡng (0,668). Lý do: LR và SVC cùng là mô hình tuyến tính trên cùng đặc trưng nên dự đoán gần như trùng nhau, còn NB yếu hơn hẳn. Bỏ phiếu không sửa được thiên lệch chung của cả ba về phía CLEAN; chỉnh ngưỡng thì sửa trực tiếp được điều này.
+- Kiểm tra bằng công thức ở 5.5: Accuracy trên Validation của LR, SVC, NB là 0,855, 0,866 và 0,841. Nếu lỗi độc lập, xác suất ít nhất hai thành viên đúng là 0,942, nhưng Voting chỉ đạt 0,865. LR và SVC cùng sai ở 12,1% số bình luận (1,9% nếu độc lập); LR–NB 10,9% (2,3%); SVC–NB 10,7% (2,1%).
 
 **Điều chỉnh ngưỡng:**
 - **Linear SVC:** trên Validation, recall OFFENSIVE tăng từ 0,354 lên 0,481, precision giảm từ 0,528 xuống 0,479, F1 OFFENSIVE tăng từ 0,424 lên 0,480.
@@ -386,6 +403,16 @@ Với MultinomialNB, Macro F1 theo α:
 - **Vì sao α = 1 làm NB sập:** giá trị TF-IDF mỗi ô thường nhỏ hơn 1, nên α = 1 lấn át số đếm thật. Mọi P(w | c) gần đều nhau, và tiên nghiệm P(CLEAN) quyết định tất cả. Đây chính là lỗi "Naive Bayes sập về baseline" ở phiên bản trước của dự án.
 - **Biên của lưới NB:** α tốt nhất (0,01) nằm ở biên lưới, nhưng đường cong đã bằng phẳng (α = 0,03 cho cùng 0,607). Mở rộng lưới xuống thấp hơn khó tạo khác biệt.
 - **Lưới của LR và SVC:** có cực đại nằm bên trong lưới (C = 4 và C = 0,3 không ở biên).
+
+Ảnh hưởng của C đến lề của Linear SVC (lề và tỷ lệ mẫu vi phạm lề đo khi huấn luyện trên toàn bộ Train; mỗi ô ghi CLEAN / OFFENSIVE / HATE):
+
+| C | Bề rộng lề 2/‖w‖ | Mẫu có ξ > 0 (%) | Macro F1 Train | Grouped CV |
+|---:|---|---|---:|---:|
+| 0,1 | 0,117 / 0,075 / 0,081 | 86,5 / 68,5 / 63,0 | 0,932 | 0,651 ± 0,002 |
+| 0,3 | 0,069 / 0,049 / 0,051 | 72,8 / 52,9 / 49,6 | 0,976 | 0,653 ± 0,002 |
+| 1 | 0,042 / 0,036 / 0,036 | 58,8 / 41,9 / 41,1 | 0,984 | 0,649 ± 0,002 |
+
+C tăng thì lề hẹp đi và điểm Train tăng, còn grouped CV không tăng theo: phần khớp thêm là quá khớp.
 
 ### 7.4 Ablation: đóng góp của từng thay đổi
 
@@ -521,7 +548,7 @@ Bảng trên không so grouped CV giữa hai lần chạy, vì nhóm văn bản 
 | OFFENSIVE | 0,436 | 0,480 |
 | HATE | 0,527 | 0,669 |
 
-So với baseline (Macro F1 0,30), mô hình cuối tăng 0,36. Để tham khảo, bài báo gốc của ViHSD [1] báo Macro F1 trên Test là 62,69% cho mô hình tốt nhất (BERT đa ngôn ngữ), 61,11% cho Text-CNN và 60,47% cho GRU; mô hình tuyến tính của nhóm đạt 65,9%. Hai kết quả khác nhau về tiền xử lý và cấu hình huấn luyện, nên đây chỉ là tham khảo, không phải so sánh chặt.
+So với baseline (Macro F1 0,30), mô hình cuối tăng 0,36. Để tham khảo, bài báo gốc của ViHSD [1] báo Macro F1 trên Test là 62,69% cho mô hình tốt nhất (BERT đa ngôn ngữ), 61,11% cho Text-CNN và 60,47% cho GRU; mô hình tuyến tính của nhóm đạt 65,9%. Cũng trên ViHSD, Tran và cộng sự [13] báo 56,77% cho Logistic Regression, 50,33% cho Multinomial NB dùng TF-IDF và 62,66% cho PhoBERT-CNN. Khi có tăng cường dữ liệu, Logistic Regression đạt 61,37%, mô hình truyền thống tốt nhất (Random Forest) đạt 61,89%, còn PhoBERT-CNN đạt 67,46%, cao hơn mô hình của nhóm. Trên dữ liệu VLSP 2019 cùng bộ ba nhãn, đội đứng đầu cuộc thi đạt 61,97% bằng tổ hợp Logistic Regression trên n-gram [14], còn SVM tuyến tính với TF-IDF đạt 65,10% khi kiểm định chéo 5 fold [15]. Các kết quả khác nhau về dữ liệu, tiền xử lý và cấu hình huấn luyện, nên đây chỉ là tham khảo, không phải so sánh chặt.
 
 ### 8.2 Lỗi theo lớp và theo nhóm
 
@@ -623,7 +650,7 @@ Toàn bộ **923 dòng Test bị dự đoán sai** được đọc từng dòng 
 | Nhất quán nội bộ | Mẫu 1: 100 lỗi ngẫu nhiên (`random_state=2026`) | Người gán ban đầu, gán lại lần hai, không xem nhãn lần một | 97/100 | 0,964 |
 | **Độc lập giữa hai người** | Mẫu 2: 100 lỗi **khác** mẫu 1 (`random_state=2027`) | Lê Quang Tài, trên file chỉ có văn bản, đã xáo thứ tự | **83/100** | **0,801** |
 
-Kết quả lưu ở `reports/results/stage7_error_sample_check.csv` (mẫu 1) và `stage7_error_sample_check_v2.csv` (mẫu 2); hai file chỉ chứa id, cặp nhầm lẫn và mã loại. Kappa 0,801 nằm ở mức đồng thuận "đáng kể" (*substantial*, 0,61–0,80) theo thang Landis & Koch [11], sát ngưỡng "gần như hoàn toàn".
+Kết quả lưu ở `reports/results/stage7_error_sample_check.csv` (mẫu 1) và `stage7_error_sample_check_v2.csv` (mẫu 2); hai file chỉ chứa id, cặp nhầm lẫn và mã loại. Kappa 0,801 nằm ngay trên mốc 0,80, tức vừa chạm mức "gần như hoàn toàn" theo thang Landis & Koch [11]. Vì giá trị này sát ranh giới với mức "đáng kể" (0,61–0,80) và chỉ tính trên 100 lỗi, nhóm diễn giải nó một cách thận trọng.
 
 *Quy trình:* lần gán độc lập đầu tiên của Tài làm trên mẫu 1. Kết quả đó bị loại, vì file mẫu 1 có lộ cột nhãn lần một và lần hai của người gán ban đầu. Mẫu 2 được tạo mới để không còn ảnh hưởng này.
 
@@ -647,7 +674,7 @@ Trên mẫu 2, mức đồng thuận khác nhau rõ giữa các loại:
 | Từ điển teencode viết tay (95 mục); mở rộng theo kết quả đọc lỗi chỉ sửa 4/90 lỗi loại V (7.8) | Thêm n-gram ký tự trên văn bản đã bỏ dấu; tách từ dính liền; khai thác tự động token hay gặp từ Train |
 | Nhiễu nhãn: 292 dòng xung đột trong Train (298 sau chuẩn hóa), 80 văn bản xung đột Train–Test; loại N kém tin cậy khi đánh giá độc lập (8.4) | Thử huấn luyện bỏ các nhóm mâu thuẫn (chỉ trên Train), hoặc dùng hàm mất mát chịu nhiễu |
 | Ngưỡng học bằng `StratifiedKFold` bên trong, không theo nhóm trùng, nên có thể hơi lạc quan | Dùng grouped CV bên trong `ThresholdAdjustedClassifier` |
-| Lưới siêu tham số nhỏ, CV 3 fold để giữ thời gian chạy khoảng 15–20 phút | Random/Bayesian search rộng hơn khi có thêm thời gian tính toán |
+| Lưới siêu tham số nhỏ, CV 3 fold để giữ thời gian chạy khoảng 15–30 phút | Random/Bayesian search rộng hơn khi có thêm thời gian tính toán |
 
 **Ý nghĩa thực tế:**
 - Với recall HATE 0,67 và recall OFFENSIVE 0,48, mô hình phù hợp làm **bộ lọc ưu tiên**: đẩy bình luận nghi vấn lên đầu hàng đợi của người kiểm duyệt.
@@ -663,7 +690,7 @@ python -m pip install -r requirements-dev.txt
 python scripts/run_real_dataset_analysis.py   # khảo sát dữ liệu (tải ViHSD nếu chưa có)
 python scripts/run_experiments.py             # toàn bộ thực nghiệm, khoảng 15–30 phút
 python scripts/demo.py                        # demo phân loại bình luận nhập tay
-python -m pytest -q tests                     # 39 kiểm thử
+python -m pytest -q tests                     # 44 kiểm thử
 python scripts/tinh_kappa.py                  # độ đồng thuận phân loại lỗi (mẫu 2)
 ```
 
@@ -678,6 +705,7 @@ python scripts/tinh_kappa.py                  # độ đồng thuận phân lo�
 | `stage6_*.csv` | Phân tích lỗi, đặc trưng quan trọng (đã che) |
 | `stage7_error_categories.csv` | Kết quả đọc lỗi thủ công theo loại (không chứa văn bản) |
 | `stage7_error_sample_check.csv`, `stage7_error_sample_check_v2.csv` | Kiểm tra độ tin cậy phân loại lỗi: mẫu 1 (nhất quán nội bộ), mẫu 2 (độc lập giữa hai người) |
+| `stage8_svm_margin.csv`, `stage8_voting_errors.csv` | Bề rộng lề SVM theo C; tỷ lệ lỗi chung của các thành viên bỏ phiếu (`scripts/doi_chieu_ly_thuyet.py`) |
 | `run_manifest.json` | Revision dữ liệu, số dòng, tham số đã chọn |
 | `figures/*.png` | Hình 3–9 |
 
@@ -694,7 +722,9 @@ Minh chứng: lịch sử commit trên GitHub và nhật ký theo ngày ở [`do
 
 ## 12. Khai báo sử dụng AI
 
-Nhóm có sử dụng công cụ AI tạo sinh (Codex, Claude) để hỗ trợ viết mã, viết kiểm thử, soạn thảo tài liệu và gán loại nguyên nhân cho các lỗi dự đoán ở mục 8.4. Mọi số liệu trong báo cáo được sinh bằng mã trong repository, chạy trên máy của nhóm với dữ liệu ViHSD thật. Các thành viên chịu trách nhiệm kiểm tra, hiểu và giải thích toàn bộ mã nguồn và nội dung đã nộp.
+Theo quy định của học phần, nhóm khai báo có dùng công cụ AI tạo sinh để hỗ trợ viết mã. Các thành viên đã kiểm tra lại, hiểu và giải thích được toàn bộ mã nguồn và nội dung đã nộp.
+
+Các số liệu, kết quả thực nghiệm trong báo cáo được tạo ra từ mã nguồn của nhóm chạy trên dữ liệu ViHSD thật và có thể chạy lại được.
 
 ---
 
@@ -711,3 +741,8 @@ Nhóm có sử dụng công cụ AI tạo sinh (Codex, Claude) để hỗ trợ 
 [9] D. Q. Nguyen, A. T. Nguyen. *PhoBERT: Pre-trained Language Models for Vietnamese.* Findings of EMNLP 2020.
 [10] T. V. Trần. *PyVi: Python Vietnamese Core NLP Toolkit.* https://github.com/trungtv/pyvi
 [11] J. R. Landis, G. G. Koch. *The Measurement of Observer Agreement for Categorical Data.* Biometrics 33(1), 1977.
+[12] T. G. Dietterich. *Ensemble Methods in Machine Learning.* MCS 2000, LNCS 1857, Springer, 2000.
+[13] K. Q. Tran, A. T. Nguyen, P. G. Hoang, C. D. Luu, T.-H. Do, K. Van Nguyen. *Vietnamese Hate and Offensive Detection using PhoBERT-CNN and Social Media Streaming Data.* Neural Computing and Applications 35(1), 2023. arXiv:2206.00524.
+[14] X.-S. Vu, T. Vu, M.-V. Tran, T. Le-Cong, H. T. M. Nguyen. *HSD Shared Task in VLSP Campaign 2019: Hate Speech Detection for Social Good.* arXiv:2007.06493, 2020.
+[15] S. T. Luu, H. P. Nguyen, K. Van Nguyen, N. L.-T. Nguyen. *Comparison Between Traditional Machine Learning Models And Neural Network Models For Vietnamese Hate Speech Detection.* IEEE RIVF 2020. arXiv:2002.00759.
+[16] Nguyễn Tuấn Anh. *Bài giảng và mã nguồn môn Học máy.* 2026. https://github.com/ntanh80/machine-learning

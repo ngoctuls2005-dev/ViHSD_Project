@@ -11,7 +11,7 @@ pháp, và lập luận vì sao giải pháp đó tương ứng với bài toán
 kiểm chứng bằng số liệu được trình bày ở Chương~3 và tổng kết ở phần Kết
 luận.
 
-\section{Phát biểu bài toán}
+\section{Phát biểu bài toán học máy}
 \label{sec:phatbieu}
 
 \subsection{Phát biểu bằng lời}
@@ -220,7 +220,7 @@ quy tắc ở dòng cuối của thuật toán. Toàn bộ thuật toán đượ
 kiểm định chéo có nhóm ở mức ngoài (mục~\ref{sec:danhgia}) khi so sánh các
 cấu hình, nên mỗi fold ngoài có biểu diễn, tham số và ngưỡng riêng.
 
-\section{Mục tiêu và chỉ số đánh giá}
+\section{Mục tiêu và tiêu chí thành công}
 \label{sec:muctieu}
 
 Bảng~\ref{tab:muctieu} chuyển từng mục tiêu thực tế thành mục tiêu học máy
@@ -266,10 +266,10 @@ bình luận độc hại. ROC-AUC không được dùng làm chỉ số chính 
 xếp hạng trên mọi ngưỡng, trong khi hệ thống cuối cùng phải ra quyết định tại
 một ngưỡng cụ thể.
 
-\section{Giải pháp đề xuất và lý do lựa chọn}
+\section{Lựa chọn thuật toán và mô hình cơ sở}
 \label{sec:luachon}
 
-\subsection{Tổng quan giải pháp}
+\subsection{Giải pháp sử dụng}
 
 Giải pháp gồm ba thành phần, mỗi thành phần nhắm vào một khó khăn đã nêu ở
 mục~\ref{sec:phatbieu}. Thành phần thứ nhất là chuẩn hóa văn bản theo luật
@@ -279,11 +279,11 @@ phân loại tuyến tính có trọng số lớp, giải bài toán con~\eqref{
 và bù cho mất cân bằng ngay trong hàm mất mát. Thành phần thứ ba là điều chỉnh
 ngưỡng trên điểm ngoài fold, giải bài toán con~\eqref{eq:bt-con2} và đưa quy
 tắc quyết định về gần mục tiêu Macro F1. Quy trình đánh giá có nhóm theo văn
-bản trùng và tập kiểm tra chỉ chấm một lần (mục~\ref{sec:quytrinh}
-và~\ref{sec:danhgia}) đáp ứng yêu cầu (Y2); phân tích lỗi ở Chương~3 đáp ứng
+bản trùng và chỉ chấm tập kiểm tra sau khi khóa cấu hình
+(mục~\ref{sec:quytrinh} và~\ref{sec:danhgia}) nhằm đáp ứng yêu cầu (Y2); phân tích lỗi ở Chương~3 đáp ứng
 yêu cầu (Y3).
 
-\subsection{Lý do chọn biểu diễn và thuật toán}
+\subsection{Lựa chọn thuật toán và lý do}
 
 Bảng~\ref{tab:luachon} liên hệ đặc điểm dữ liệu với hệ quả và thuật toán
 phù hợp. Cơ sở lý thuyết của từng thuật toán đã trình bày ở
@@ -299,7 +299,7 @@ và~\eqref{eq:svm}).
     \toprule
     \textbf{Đặc điểm dữ liệu} & \textbf{Hệ quả} & \textbf{Thuật toán phù hợp} \\
     \midrule
-    Văn bản, đặc trưng TF-IDF rất thưa, khoảng 450 nghìn chiều &
+    Văn bản, đặc trưng TF-IDF rất thưa, khoảng 200 nghìn chiều &
     Cần mô hình tuyến tính, nhanh, chịu được số chiều lớn &
     Naive Bayes, Logistic Regression, Linear SVM \\
     24 nghìn mẫu, thời gian huấn luyện hạn chế &
@@ -384,8 +384,10 @@ $\mathcal{F}$ ở công thức~\eqref{eq:dangf} và giải xấp xỉ
 bài toán~\eqref{eq:baitoan} qua hai bài toán con: bài toán
 con~\eqref{eq:bt-con1} có nghiệm tối ưu toàn cục vì hàm mất mát lồi, còn bài
 toán con~\eqref{eq:bt-con2} được giải trên lưới hữu hạn nên chỉ cho nghiệm
-tốt nhất trong lưới. Ràng buộc không dùng $\mathcal{D}_{\mathrm{te}}$ được bảo
-đảm bằng cách khóa cấu hình trước khi chấm tập kiểm tra.
+tốt nhất trong lưới. Ràng buộc không dùng $\mathcal{D}_{\mathrm{te}}$ được giữ
+với đặc trưng, siêu tham số, ngưỡng và mô hình bằng cách khóa cấu hình trước
+khi chấm tập kiểm tra. Riêng từ điển chuẩn hóa ở bản cuối có dùng thông tin
+từ lỗi trên tập kiểm tra; mục~\ref{sec:danhgia} nêu rõ ngoại lệ này.
 
 Xét theo ba khó khăn đã nêu, giải pháp có cơ chế tương ứng cho từng khó khăn:
 chuẩn hóa và n-gram ký tự cho văn bản không chuẩn, trọng số lớp và điều chỉnh
@@ -408,7 +410,7 @@ Quy trình huấn luyện và chọn mô hình được mô tả trong
 Hình~\ref{fig:pipeline}. Ba tập chia chính thức của ViHSD được giữ nguyên.
 Mọi quyết định về đặc trưng và siêu tham số được đưa ra trên tập huấn luyện
 bằng kiểm định chéo có nhóm; tập kiểm định chỉ dùng để chọn mô hình cuối; tập
-kiểm tra chỉ được chấm một lần sau khi đã khóa cấu hình.
+kiểm tra chỉ được chấm ở cuối mỗi lượt chạy, sau khi đã khóa cấu hình.
 
 \begin{figure}[H]
   \centering
@@ -427,26 +429,26 @@ kiểm tra chỉ được chấm một lần sau khi đã khóa cấu hình.
       siêu tham số};
     \node[hop] (sel)   at (4.6,-2.6) {Chọn mô hình cuối\\theo Macro F1
       Validation};
-    \node[hop] (refit) at (9.6,0)   {Fit lại trên Train\\+ Validation\\
+    \node[hop] (lock)  at (9.6,0)   {Khóa cấu hình\\(\texttt{selection.json})};
+    \node[hop] (refit) at (9.6,-2.6) {Fit lại trên Train\\+ Validation\\
       (26.720 dòng)};
-    \node[hop] (lock)  at (9.6,-2.6) {Khóa cấu hình\\(\texttt{selection.json})};
-    \node[hop] (eval)  at (9.6,-5.2) {Chấm Test một lần;\\Test không trùng
+    \node[hop] (eval)  at (9.6,-5.2) {Chấm Test;\\Test không trùng
       (5.766 dòng)};
     \draw[mui] (tr) -- (cv);
     \draw[mui] (cv) -- (sel);
     \draw[mui] (va) -- (sel);
-    \draw[mui] (sel) -- (lock);
+    \draw[mui] (sel.east) -- ++(0.55,0) |- (lock.west);
     \draw[mui] (lock) -- (refit);
-    \draw[mui] (lock) -- (eval);
+    \draw[mui] (refit) -- (eval);
     \draw[mui] (te) -- (eval);
   \end{tikzpicture}
   \caption{Quy trình huấn luyện, chọn mô hình và đánh giá}
   \label{fig:pipeline}
 \end{figure}
 
-\nhanxet Tập kiểm tra chỉ đi vào ở bước cuối cùng, sau khi cấu hình đã được
-khóa, nên kết quả trên tập kiểm tra không bị ảnh hưởng bởi việc thử nhiều
-cấu hình.
+\nhanxet Trong một lượt chạy, tập kiểm tra chỉ đi vào ở bước cuối cùng, sau
+khi cấu hình đã được khóa, nên việc thử nhiều cấu hình trong lượt đó không
+ảnh hưởng đến điểm trên tập kiểm tra.
 
 Để tránh rò rỉ thông tin, chuẩn hóa, TF-IDF (công thức~\eqref{eq:tfidf}) và
 bộ phân loại được nối thành một \texttt{Pipeline} duy nhất (Đoạn
@@ -454,7 +456,7 @@ mã~\ref{lst:pipeline}). Khi kiểm định chéo, từ vựng và $\mathrm{df}$
 được học lại riêng trong mỗi fold, chỉ từ phần dữ liệu huấn luyện của fold
 đó.
 
-\needspace{8\baselineskip}
+\Needspace{8\baselineskip}
 \begin{lstlisting}[caption={Biểu diễn TF-IDF và Pipeline huấn luyện (\texttt{src/vihsd/models.py})},label={lst:pipeline}]
 def _word_vectorizer():
     return TfidfVectorizer(tokenizer=_tokenize, token_pattern=None,
@@ -493,7 +495,7 @@ bài toán con~\eqref{eq:bt-con2}, rồi huấn luyện lại bộ phân loại 
 dữ liệu. Hàm \texttt{predict} lấy $\arg\max$ của điểm quyết định đã cộng độ
 lệch.
 
-\needspace{8\baselineskip}
+\Needspace{8\baselineskip}
 \begin{lstlisting}[caption={Lớp \texttt{ThresholdAdjustedClassifier} (\texttt{src/vihsd/models.py})},label={lst:threshold}]
 class ThresholdAdjustedClassifier(ClassifierMixin, BaseEstimator):
     def __init__(self, estimator=None, inner_cv=3, random_state=42):
@@ -522,15 +524,23 @@ class ThresholdAdjustedClassifier(ClassifierMixin, BaseEstimator):
         return self.classes_[np.argmax(self.decision_function(X), axis=1)]
 \end{lstlisting}
 
-\section{Phương pháp đánh giá}
+\section{Phương pháp và chỉ số đánh giá}
 \label{sec:danhgia}
 
 Nhóm giữ nguyên ba tập chia chính thức của ViHSD và gán cho mỗi tập một vai
 trò cố định. Tập huấn luyện dùng để huấn luyện, kiểm định chéo và tinh chỉnh.
 Tập kiểm định dùng để chọn mô hình cuối giữa các ứng viên tốt nhất. Tập kiểm
-tra chỉ được chấm \emph{một lần} sau khi cấu hình đã khóa; tệp
-\texttt{reports/results/selection.json} ghi
-\texttt{locked\_before\_test: true} làm bằng chứng cho thứ tự này.
+tra chỉ được chấm ở cuối mỗi lượt chạy: chương trình chọn cấu hình, ghi vào
+tệp \texttt{reports/results/selection.json} rồi mới tính điểm trên tập kiểm
+tra.
+
+Trong cả quá trình làm dự án, tập kiểm tra đã được chấm ở ba lượt
+(Bảng~\ref{tab:lancham}, mục~\ref{sec:test}): một lượt với mô hình của tuần 6
+và hai lượt ở tuần 8, trước và sau khi mở rộng từ điển chuẩn hóa. Không lượt
+nào dùng điểm trên tập kiểm tra để chọn đặc trưng, siêu tham số hay mô hình.
+Tuy vậy, các mục mới của từ điển được rút ra từ lỗi đọc trên tập kiểm tra,
+nên điểm của lượt cuối không còn là ước lượng độc lập hoàn toàn. Vì lý do
+này, báo cáo nêu cả điểm trước và sau khi mở rộng từ điển.
 
 Trên tập huấn luyện, kiểm định chéo 3 fold được chạy theo hai cách (Đoạn
 mã~\ref{lst:cv}). Cách thứ nhất, \texttt{StratifiedKFold}, giữ tỷ lệ lớp ở
@@ -542,7 +552,7 @@ mọi fold. Mọi quyết định về đặc trưng và siêu tham số đều 
 của cách chia có nhóm; kết quả được báo cáo dưới dạng trung bình $\pm$ độ
 lệch chuẩn qua các fold.
 
-\needspace{8\baselineskip}
+\Needspace{8\baselineskip}
 \begin{lstlisting}[caption={Hai cách chia kiểm định chéo (\texttt{src/vihsd/model\_evaluation.py})},label={lst:cv}]
 def make_cv_schemes(n_splits=3, random_state=42):
     if n_splits < 2:
@@ -558,8 +568,8 @@ def make_cv_schemes(n_splits=3, random_state=42):
 Kiểm định chéo có nhóm được dùng thay cho việc chỉ dựa vào tập kiểm định vì
 hai lý do. Tập kiểm định chỉ có 212 câu \nhan{OFFENSIVE}, nên một con số đo
 trên tập này dao động lớn giữa các lần chạy; trung bình qua nhiều fold ổn định
-hơn và kèm theo độ lệch chuẩn để đánh giá mức dao động. Ngoài ra, $6{,}6\%$
-tập huấn luyện là văn bản trùng; nếu không gom nhóm, kiểm định chéo sẽ cho kết
+hơn và kèm theo độ lệch chuẩn để đánh giá mức dao động. Ngoài ra, sau chuẩn
+hóa có 1.594 dòng ($6{,}6\%$ tập huấn luyện) là văn bản trùng thừa; nếu không gom nhóm, kiểm định chéo sẽ cho kết
 quả lạc quan. Mức lạc quan này đo được ở mục~\ref{sec:somohinh}, nơi grouped
 CV thấp hơn stratified CV.
 
@@ -568,6 +578,11 @@ dòng) rồi chấm tập kiểm tra. Ngoài điểm trên toàn bộ 6.680 dòn
 thêm điểm trên 5.766 dòng của tập kiểm tra không trùng nội dung với dữ liệu
 huấn luyện, để trả lời yêu cầu (Y2) về việc kết quả có bị thổi phồng bởi văn
 bản trùng hay không.
+
+Chỉ số chính ở mọi bước là Macro F1, với lý do chọn đã nêu ở
+mục~\ref{sec:muctieu}. Đi kèm là Precision, Recall và F1 của từng lớp cùng ma
+trận nhầm lẫn để thấy lớp nào bị nhầm sang lớp nào, và Accuracy để đối chiếu
+với mô hình cơ sở.
 
 \section{Kết luận chương 2}
 
@@ -580,5 +595,5 @@ lệch ngưỡng trên điểm ngoài fold, ghép lại trong Thuật
 toán~\ref{alg:tongquat}. Giải pháp gồm chuẩn hóa văn bản với TF-IDF ghép từ
 và ký tự, bộ phân loại tuyến tính có trọng số lớp và điều chỉnh ngưỡng; mỗi
 thành phần tương ứng với một khó khăn của dữ liệu. Quy trình đánh giá dùng
-kiểm định chéo có nhóm và chấm tập kiểm tra đúng một lần. Chương 3 trình bày
-dữ liệu thực nghiệm và kiểm chứng giải pháp bằng số liệu.
+kiểm định chéo có nhóm và chỉ chấm tập kiểm tra sau khi khóa cấu hình; ngoại
+lệ ở khâu mở rộng từ điển đã được nêu rõ. Chương 3 trình bày dữ liệu thực nghiệm và kiểm chứng giải pháp bằng số liệu.

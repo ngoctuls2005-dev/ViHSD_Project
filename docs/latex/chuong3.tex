@@ -25,7 +25,7 @@
   \centering
   \caption{Từ điển dữ liệu}
   \label{tab:tudien}
-  \begin{tabularx}{\linewidth}{@{}llXX@{}}
+  \begin{tabularx}{\linewidth}{@{}llYY@{}}
     \toprule
     \textbf{Cột} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Giá trị} \\
     \midrule
@@ -175,7 +175,7 @@ $\rho$ với từng đặc trưng. Kết quả nằm trong Bảng~\ref{tab:tuong
 Bốn nhận xét sau được dùng khi xây dựng mô hình:
 
 \begin{enumerate}
-  \item \textbf{Độ dài chỉ liên hệ với \nhan{HATE}, và liên hệ yếu.} Hệ số lớn
+  \item \textbf{Độ dài chủ yếu liên hệ với \nhan{HATE}, và liên hệ yếu.} Hệ số lớn
         nhất trong bảng là $0{,}226$ (số từ với \nhan{HATE}). Số ký tự và số từ
         gần như trùng thông tin ($\rho = 0{,}985$). Vì vậy nhóm không thêm độ
         dài làm đặc trưng riêng.
@@ -219,7 +219,10 @@ không giống nhau:
   \item \textbf{Rò rỉ Train--Test} ảnh hưởng trực tiếp đến việc đánh giá: 809
         dòng Test ($12{,}1\%$) có nội dung đã xuất hiện trong Train. Điểm trên
         toàn bộ Test vì vậy có thể cao hơn khả năng thật, nên
-        mục~\ref{sec:test} báo thêm điểm trên phần không trùng.
+        mục~\ref{sec:test} báo thêm điểm trên phần không trùng. Con số 809 chỉ
+        bỏ qua khác biệt về khoảng trắng và chữ hoa. Nếu so sau chuẩn hóa ở
+        mục~\ref{sec:tienxuly} và tính cả Validation thì có 914 dòng trùng, còn
+        lại 5.766 dòng không trùng.
   \item \textbf{Mất cân bằng} ảnh hưởng đến cách huấn luyện và cách chọn chỉ số,
         như đã nêu ở mục~\ref{sec:muctieu}.
 \end{itemize}
@@ -229,7 +232,7 @@ không giống nhau:
   \caption{Các vấn đề chất lượng dữ liệu}
   \label{tab:chatluong}
   \small
-  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrr>{\raggedright\arraybackslash}p{3.6cm}@{}}
+  \begin{tabularx}{\linewidth}{@{}Yrrr>{\raggedright\arraybackslash}p{3.1cm}@{}}
     \toprule
     \textbf{Vấn đề} & \textbf{Train} & \textbf{Val} & \textbf{Test} &
     \textbf{Ghi chú} \\
@@ -238,16 +241,18 @@ không giống nhau:
     Văn bản rỗng & 0 & 0 & 0 & --- \\
     Nhãn thiếu hoặc ngoài $\{0,1,2\}$ & 0 & 0 & 0 & --- \\
     Dòng trùng thừa (chuẩn hóa khoảng trắng, hoa/thường) &
-      1.535 ($6{,}4\%$) & 22 ($0{,}8\%$) & --- &
+      1.535 ($6{,}4\%$) & 22 ($0{,}8\%$) & 107 ($1{,}6\%$) &
       Sau chuẩn hóa: 1.594 dòng, 22.454 nhóm, 134 nhóm nhãn mâu thuẫn \\
-    Dòng thuộc nhóm trùng có nhãn mâu thuẫn & 292 ($1{,}2\%$) & 2 & --- &
+    Dòng thuộc nhóm trùng có nhãn mâu thuẫn & 292 ($1{,}2\%$) & 2 ($0{,}1\%$) &
+      12 ($0{,}2\%$) &
       Nhiễu nhãn \\
-    Chuỗi có ký tự lặp $\geq 3$ lần & 3.731 ($15{,}5\%$) & 423 & --- &
+    Chuỗi có ký tự lặp $\geq 3$ lần & 3.731 ($15{,}5\%$) & 423 ($15{,}8\%$) &
+      997 ($14{,}9\%$) &
       Kéo dài chữ, né kiểm duyệt \\
-    Dòng chứa teencode trong danh sách kiểm tra & 2.180 ($9{,}1\%$) & 237 &
-      --- & Sai định dạng chính tả \\
-    Ngoại lai độ dài (quy tắc Tukey) & 1.837 ($7{,}6\%$) & 217 & --- &
-      Dài nhất 20.816 ký tự \\
+    Dòng chứa teencode trong danh sách kiểm tra & 2.180 ($9{,}1\%$) &
+      237 ($8{,}9\%$) & 585 ($8{,}8\%$) & Sai định dạng chính tả \\
+    Ngoại lai độ dài (quy tắc Tukey) & 1.837 ($7{,}6\%$) & 217 ($8{,}1\%$) &
+      543 ($8{,}1\%$) & Dài nhất 20.816 ký tự \\
     Mất cân bằng (\nhan{CLEAN} : \nhan{OFFENSIVE}) & $12{,}4:1$ &
       $10{,}3:1$ & $12{,}5:1$ & --- \\
     \textbf{Rò rỉ: văn bản dùng chung Train--Test} &
@@ -258,12 +263,12 @@ không giống nhau:
   \end{tabularx}
 \end{table}
 
-\begin{table}[H]
-  \centering
+\begin{table}[t]
+  \centering\setstretch{1.3}
   \caption{Phương pháp xử lý từng vấn đề dữ liệu}
   \label{tab:xuly}
   \small
-  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}XX@{}}
+  \begin{tabularx}{\linewidth}{@{}L{3.3cm}YY@{}}
     \toprule
     \textbf{Vấn đề} & \textbf{Xử lý} & \textbf{Lý do} \\
     \midrule
@@ -292,8 +297,10 @@ không giống nhau:
 \label{sec:tienxuly}
 
 Quy tắc chuẩn hóa nằm trong \texttt{src/vihsd/preprocessing.py}
-(Bảng~\ref{tab:chuanhoa}). Mọi quy tắc đều xác định sẵn, không học từ dữ
-liệu, nên áp dụng ở bước nào cũng không gây rò rỉ. Các token đa nghĩa như
+(Bảng~\ref{tab:chuanhoa}). Các quy tắc là cố định, không có tham số ước lượng
+từ dữ liệu, nên giống nhau ở mọi fold. Riêng từ điển ở bản cuối có thêm một số
+mục rút ra từ lỗi trên tập kiểm tra (mục~\ref{sec:tudien}), nên phần này không
+độc lập hoàn toàn với tập kiểm tra. Các token đa nghĩa như
 \texttt{t}, \texttt{m}, \texttt{a}, \texttt{e}, \texttt{bt} được cố ý giữ
 nguyên để tránh hiểu sai.
 
@@ -368,7 +375,7 @@ văn bản; bước này không học tham số nào từ dữ liệu nên khôn
   \caption{Bốn biểu diễn đặc trưng được so sánh}
   \label{tab:bieudien}
   \small
-  \begin{tabularx}{\linewidth}{@{}lp{4cm}X@{}}
+  \begin{tabularx}{\linewidth}{@{}lL{4cm}Y@{}}
     \toprule
     \textbf{Tên} & \textbf{Chuẩn hóa} & \textbf{Vectorizer} \\
     \midrule
@@ -405,8 +412,8 @@ không dùng Accuracy làm chỉ số chính.
 \subsection{So sánh biểu diễn đặc trưng}
 
 Bảng~\ref{tab:dactrung} và Hình~\ref{fig:dactrung} so sánh bốn biểu diễn
-bằng grouped CV trên Train, với tham số mặc định NB $\alpha=0{,}1$, LR
-$C=4$, SVC $C=0{,}5$. Mô hình lớp đa số đạt $0{,}302$ ở mọi cấu hình.
+bằng grouped CV trên Train, với tham số ban đầu do nhóm chọn: NB
+$\alpha=0{,}1$, LR $C=4$, SVC $C=0{,}5$. Mô hình lớp đa số đạt $0{,}302$ ở mọi cấu hình.
 
 \begin{table}[H]
   \centering
@@ -417,7 +424,7 @@ $C=4$, SVC $C=0{,}5$. Mô hình lớp đa số đạt $0{,}302$ ở mọi cấu 
     \textbf{Đặc trưng} & \textbf{MultinomialNB} &
     \textbf{Logistic Regression} & \textbf{Linear SVC} \\
     \midrule
-    \texttt{word\_basic} & \cv{0{,}448}{0{,}005} & \cv{0{,}613}{0{,}007} & \cv{0{,}615}{0{,}005} \\
+    \texttt{word\_basic} & \cv{0{,}447}{0{,}005} & \cv{0{,}613}{0{,}007} & \cv{0{,}615}{0{,}005} \\
     \texttt{word}        & \cv{0{,}456}{0{,}007} & \cv{0{,}641}{0{,}003} & \cv{0{,}639}{0{,}002} \\
     \texttt{char}        & \cv{0{,}577}{0{,}008} & \cv{0{,}621}{0{,}008} & \cv{0{,}642}{0{,}001} \\
     \textbf{\texttt{combined}} & \cv{0{,}554}{0{,}011} &
@@ -488,7 +495,7 @@ Hình~\ref{fig:mohinh} so sánh grouped CV và Validation của các mô hình.
 \end{figure}
 
 \nhanxet Mọi mô hình đều vượt rõ mô hình cơ sở $0{,}30$. Các mô hình tuyến
-tính cao hơn Naive Bayes khoảng $0{,}05$--$0{,}08$ Macro F1 trên grouped CV
+tính cao hơn Naive Bayes khoảng $0{,}05$--$0{,}09$ Macro F1 trên grouped CV
 ($0{,}653$--$0{,}661$ so với $0{,}575$--$0{,}607$). Nguyên nhân chính là giả
 định độc lập của NB bị vi phạm nặng: một từ sinh ra nhiều n-gram ký tự chồng
 lấn, nên NB cộng dồn cùng một bằng chứng nhiều lần và cho xác suất quá tự
@@ -575,7 +582,7 @@ có trọng số SVC lớn nhất cho mỗi lớp; từ thuộc \nhan{OFFENSIVE}
 
 \subsection{Phân tích hạn chế của mô hình ban đầu}
 
-Mô hình ban đầu là Linear SVC trên \texttt{word\_basic} với tham số mặc định:
+Mô hình ban đầu là Linear SVC trên \texttt{word\_basic} với $C=0{,}5$:
 Validation Macro F1 $0{,}620$, F1 \nhan{OFFENSIVE} $0{,}348$.
 Bảng~\ref{tab:hanche} liệt kê các hạn chế, giải pháp và kết quả đo được.
 
@@ -607,11 +614,12 @@ Bảng~\ref{tab:hanche} liệt kê các hạn chế, giải pháp và kết qu�
         $\alpha$ phải tương xứng với độ lớn giá trị TF-IDF &
         $0{,}323 \to 0{,}607$ \\
     6 & Mỗi mô hình riêng lẻ có lỗi khác nhau & Voting LR + SVC + NB &
-        Tổ hợp giảm phương sai nếu các thành viên ít tương quan & Nhỉnh hơn
-        từng thành viên, thấp hơn các bản có chỉnh ngưỡng \\
+        Tổ hợp giảm phương sai nếu các thành viên ít tương quan & Validation
+        nhỉnh hơn từng thành viên; grouped CV $0{,}656$, thấp hơn LR
+        ($0{,}658$) \\
     7 & 90 lỗi Test do biến thể né kiểm duyệt chưa chuẩn hóa
         (mục~\ref{sec:doc-loi}) & Mở rộng từ điển theo kết quả đọc lỗi &
-        Như giải pháp 1 & Không cải thiện có ý nghĩa
+        Như giải pháp 1 & Không cải thiện rõ rệt
         (mục~\ref{sec:tudien}) \\
     \bottomrule
   \end{tabularx}
@@ -699,8 +707,8 @@ Hai lần chạy dùng cùng mã, chỉ khác từ điển (Bảng~\ref{tab:tudi
 
 Đối chiếu 923 lỗi cũ với dự đoán mới cho thấy chỉ \textbf{4 trong 90 lỗi
 loại V} được sửa; tính chung, 15 lỗi cũ hết sai nhưng phát sinh 40 lỗi mới.
-Cải tiến này \textbf{không có hiệu quả có ý nghĩa}: thay đổi trên Validation
-và Test đều nhỏ hơn độ lệch giữa các fold (khoảng $0{,}006$--$0{,}009$) và
+Cải tiến này \textbf{không có hiệu quả rõ rệt}: thay đổi trên Validation và
+Test đều không lớn hơn độ lệch giữa các fold (khoảng $0{,}006$--$0{,}009$) và
 ngược chiều nhau. Có ba nguyên nhân: (1) phần lớn lỗi V là cả câu viết không
 dấu hoặc từ dính liền nhau, từ điển theo từng token không xử lý được;
 (2) mỗi biến thể chỉ xuất hiện vài lần, gộp lại không tạo được đặc trưng đủ
@@ -719,9 +727,10 @@ sau chuẩn hóa: đổi từ điển thì cách chia fold cũng đổi theo.
 \label{sec:khac}
 
 \textbf{Voting} đạt Validation $0{,}656$, nhỉnh hơn từng thành viên (LR
-$0{,}653$, SVC $0{,}647$, NB $0{,}614$), và grouped CV $0{,}656$ với độ lệch
-chuẩn gần 0 --- ổn định nhất giữa các fold. Tuy vậy, Voting vẫn thấp hơn
-Linear SVC + ngưỡng ($0{,}668$): LR và SVC cùng là mô hình tuyến tính trên
+$0{,}653$, SVC $0{,}647$, NB $0{,}614$). Trên grouped CV, Voting đạt $0{,}656$
+với độ lệch chuẩn gần 0, tức ổn định nhất giữa các fold, nhưng không hơn LR
+($0{,}658$). Voting cũng thấp hơn Linear SVC + ngưỡng ở cả hai phép đo
+($0{,}668$ và $0{,}661$): LR và SVC cùng là mô hình tuyến tính trên
 cùng đặc trưng nên dự đoán gần như trùng nhau, còn NB yếu hơn hẳn. Bỏ phiếu
 không sửa được thiên lệch chung của cả ba về phía \nhan{CLEAN}; chỉnh ngưỡng
 thì sửa trực tiếp được điều này.
@@ -855,7 +864,7 @@ rộng. Hình~\ref{fig:ablation} biểu diễn cùng kết quả dưới dạng 
   \label{tab:ablation}
   \small
   \setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xcccccc@{}}
+  \begin{tabularx}{\linewidth}{@{}Yccccc@{}}
     \toprule
     \textbf{Bước} & \textbf{Grouped CV} & \textbf{Val} & $\symbf{\Delta}$\textbf{Val} &
     \textbf{F1 OFF} & \textbf{F1 HATE} \\
@@ -872,7 +881,7 @@ rộng. Hình~\ref{fig:ablation} biểu diễn cùng kết quả dưới dạng 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\linewidth]{ablation.png}
+  \includegraphics[width=0.72\linewidth]{ablation.png}
   \caption{Đóng góp của từng thay đổi vào Macro F1}
   \label{fig:ablation}
 \end{figure}
@@ -885,6 +894,54 @@ tự ($+0{,}020$). Tinh chỉnh $C$ gần như không đổi kết quả, vì v�
 $C\in[0{,}1;\,1]$ khá phẳng. Phần tăng tập trung ở lớp khó nhất là
 \nhan{OFFENSIVE} (F1 từ $0{,}348$ lên $0{,}480$, $+0{,}132$); \nhan{HATE} gần
 như không đổi.
+
+Bảng~\ref{tab:ablation} bắt đầu từ mô hình đã có trọng số lớp nên chưa cho biết
+đóng góp riêng của kỹ thuật này. Để tách riêng, nhóm huấn luyện Linear SVC
+($C=0{,}3$, đặc trưng \texttt{combined}) ở đủ bốn tổ hợp có và không có trọng
+số lớp, có và không có điều chỉnh ngưỡng, trên cùng 15 lần đánh giá của
+mục~\ref{sec:cuoicung} (Bảng~\ref{tab:trongso}). Phép đo này được bổ sung sau
+khi mô hình cuối đã khóa, không dùng tập kiểm tra và không làm thay đổi lựa
+chọn mô hình.
+
+\begin{table}[H]
+  \centering
+  \caption{Đóng góp riêng của trọng số lớp và điều chỉnh ngưỡng (Linear SVC)}
+  \label{tab:trongso}
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    & \multicolumn{4}{c}{\textbf{Grouped CV (5 seed $\times$ 3 fold)}} &
+      \multicolumn{2}{c}{\textbf{Validation}} \\
+    \cmidrule(lr){2-5}\cmidrule(l){6-7}
+    \textbf{Cấu hình} & \textbf{Macro F1} & \textbf{F1 OFF} &
+      \textbf{Recall OFF} & \textbf{F1 HATE} & \textbf{Macro F1} &
+      \textbf{F1 OFF} \\
+    \midrule
+    Không dùng kỹ thuật nào & \cv{0{,}611}{0{,}010} & $0{,}316$ & $0{,}214$ &
+      $0{,}578$ & $0{,}621$ & $0{,}356$ \\
+    Chỉ trọng số lớp & \cv{0{,}654}{0{,}008} & $0{,}415$ & $0{,}346$ &
+      $0{,}608$ & $0{,}647$ & $0{,}424$ \\
+    Chỉ điều chỉnh ngưỡng & $\mathbf{0{,}661 \pm 0{,}011}$ &
+      $\mathbf{0{,}440}$ & $0{,}428$ & $0{,}607$ & $0{,}665$ & $0{,}464$ \\
+    Cả hai (mô hình cuối) & \cv{0{,}658}{0{,}009} & $0{,}438$ &
+      $\mathbf{0{,}449}$ & $0{,}601$ & $\mathbf{0{,}668}$ &
+      $\mathbf{0{,}480}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\nhanxet Dùng riêng từng kỹ thuật đều có lợi rõ: so với mô hình không xử lý mất
+cân bằng, Macro F1 tăng $0{,}043$ với trọng số lớp và $0{,}050$ với điều chỉnh
+ngưỡng, tăng ở cả 15 lần đánh giá ($p<0{,}001$ theo kiểm
+định~\eqref{eq:ttest}). Hai kỹ thuật lại không cộng dồn: dùng cả hai cho
+grouped CV thấp hơn chỉ dùng ngưỡng $0{,}003$, mức chênh không có ý nghĩa thống
+kê ($p=0{,}45$). Lý do là cả hai cùng đẩy điểm cắt về phía có lợi cho lớp hiếm,
+nên khi đã chỉnh ngưỡng thì trọng số lớp gần như không còn gì để bù. Điểm khác
+nhau là recall \nhan{OFFENSIVE}: dùng cả hai đạt $0{,}449$, cao nhất trong bốn
+tổ hợp, đổi lại precision giảm từ $0{,}455$ xuống $0{,}432$. Như vậy điều chỉnh
+ngưỡng là thành phần quyết định, còn trọng số lớp có thể bỏ đi mà Macro F1
+không giảm đáng kể.
 
 \section{Khả năng tổng quát hóa và lựa chọn mô hình cuối}
 \label{sec:cuoicung}
@@ -912,14 +969,17 @@ mô hình (Bảng~\ref{tab:ondinh}, Hình~\ref{fig:ondinh}).
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.8\linewidth]{stability.png}
+  \includegraphics[width=0.7\linewidth]{stability.png}
   \caption{Phân bố Macro F1 qua 15 lần đánh giá của ba mô hình tuyến tính}
   \label{fig:ondinh}
 \end{figure}
 
 \nhanxet Ba mô hình tuyến tính mạnh nhất \textbf{ngang nhau} về Macro F1
 trung bình: chênh tối đa $0{,}004$, nhỏ hơn độ lệch chuẩn khoảng $0{,}009$.
-Khác biệt giữa chúng không có ý nghĩa thống kê.
+Theo kiểm định $t$ bắt cặp có hiệu chỉnh ở công thức~\eqref{eq:ttest}, Linear
+SVC + ngưỡng hơn Linear SVC $0{,}0039$ (thắng 10/15 lần, $p=0{,}36$) và hơn
+Logistic Regression $0{,}0008$ (thắng 9/15 lần, $p=0{,}86$). Cả hai mức chênh
+đều không có ý nghĩa thống kê.
 
 Bảng~\ref{tab:tang} đặt kết quả của mô hình cuối qua các tầng đánh giá cạnh
 nhau, từ kiểm định chéo trên tập huấn luyện đến tập kiểm tra.
@@ -944,7 +1004,8 @@ nhau, từ kiểm định chéo trên tập huấn luyện đến tập kiểm t
 Test nằm trong khoảng 1 độ lệch chuẩn của CV và
 thấp hơn Validation $0{,}009$. Validation đã được dùng để chọn trong 12 cấu
 hình, nên con số trên Validation có phần lạc quan; mức chênh này phù hợp với
-kỳ vọng. Bỏ các dòng trùng chỉ làm giảm $0{,}002$, nghĩa là kết quả không
+kỳ vọng. Bỏ 914 dòng trùng với dữ liệu huấn luyện (814 dòng cùng nhãn, 100 dòng
+khác nhãn, Bảng~\ref{tab:nhom}) chỉ làm giảm $0{,}002$, nghĩa là kết quả không
 dựa vào việc nhớ văn bản đã thấy.
 
 \subsection{Kết quả trên tập kiểm tra}
@@ -957,7 +1018,7 @@ Bảng~\ref{tab:lancham} liệt kê các lượt chấm tập kiểm tra trong c
   \caption{Các lượt chấm tập kiểm tra}
   \label{tab:lancham}
   \small
-  \begin{tabularx}{\linewidth}{@{}clXccc@{}}
+  \begin{tabularx}{\linewidth}{@{}clYccc@{}}
     \toprule
     \textbf{Lượt} & \textbf{Ngày} & \textbf{Mô hình} & \textbf{Macro F1} &
     \textbf{F1 OFF} & \textbf{F1 HATE} \\
@@ -1178,13 +1239,14 @@ là sạch (\nhan{HATE}$\to$\nhan{CLEAN}, 26 dòng).
 Ở chiều bỏ sót, loại V (90 dòng) gồm các câu viết không dấu cả câu, gộp
 nhiều từ không có khoảng trắng (\texttt{ochco}, \texttt{chếtluondi}), viết
 tắt và che ký tự chưa có trong từ điển; mở rộng từ điển chỉ sửa được 4 trong
-90 lỗi loại này. Loại A (65 dòng) gần như toàn bộ là \nhan{HATE} bị coi là
-sạch: người viết miệt thị bằng so sánh hoặc quy chụp cả nhóm mà không dùng từ
+90 lỗi loại này. Loại A (65 dòng) phần lớn là \nhan{HATE} bị coi là sạch (53
+dòng), còn lại là \nhan{OFFENSIVE} bị coi là sạch (12 dòng): người viết miệt thị bằng so sánh hoặc quy chụp cả nhóm mà không dùng từ
 tục, nên TF-IDF không có đủ tín hiệu.
 
-Loại N (131 dòng, 14\%) là các câu xuất hiện nhiều lần với nhãn khác nhau.
-Kết hợp với Bảng~\ref{tab:nhom}, trong đó nhóm trùng khác nhãn có tỷ lệ sai
-82\%, có thể ước lượng khoảng 1/7 số lỗi bắt nguồn từ nhiễu nhãn. Ranh giới
+Loại N (131 dòng, 14\%) là các câu có nhãn gốc đáng ngờ hoặc không nhất quán
+với những câu tương tự, nên khoảng 1/7 số lỗi có thể bắt nguồn từ nhiễu nhãn.
+Câu trùng nhưng khác nhãn chỉ giải thích được một phần: tập kiểm tra có 100 dòng
+như vậy và mô hình sai 82 dòng (Bảng~\ref{tab:nhom}). Ranh giới
 \nhan{OFFENSIVE}--\nhan{HATE} (B, 180 dòng) là nhóm lỗi lớn thứ hai; việc lời
 lẽ có nhắm vào người hay nhóm người thường chỉ rõ khi biết đối tượng được nói
 tới. Loại C (71 dòng) chủ yếu là câu rất ngắn hoặc câu trả lời cho một bình
@@ -1272,21 +1334,23 @@ với các ứng viên còn lại.
 Lý do chọn: Macro F1 và F1 \nhan{OFFENSIVE} cao nhất trên Validation, đúng
 với mục tiêu không bỏ sót; nhanh hơn LR + ngưỡng khoảng 3 lần; diễn giải
 được qua trọng số (mục~\ref{sec:phantich}). Tuy vậy, trên 5 seed, mức chênh
-so với Logistic Regression không có ý nghĩa thống kê
-(Bảng~\ref{tab:ondinh}). Nếu cần xác suất (ví dụ để xếp hạng bình luận cho
+so với Logistic Regression không có ý nghĩa thống kê ($p=0{,}86$,
+Bảng~\ref{tab:ondinh}). Nếu cần xác suất (ví dụ để xếp hạng bình luận cho
 người kiểm duyệt) thì dùng Logistic Regression cũng cho kết quả tương đương.
 
 \section{Kết luận chương 3}
 
 Chương 3 đã khảo sát bộ dữ liệu ViHSD, định lượng các vấn đề chất lượng và
 xử lý chúng bằng chuẩn hóa quy tắc cùng kiểm định chéo theo nhóm. Mô hình
-tuyến tính vượt Naive Bayes khoảng $0{,}05$--$0{,}08$ Macro F1; chuẩn hóa
+tuyến tính vượt Naive Bayes khoảng $0{,}05$--$0{,}09$ Macro F1; chuẩn hóa
 teencode, n-gram ký tự và điều chỉnh ngưỡng là ba cải tiến có đóng góp rõ
 nhất. Mô hình cuối Linear SVC + ngưỡng đạt Macro F1 $0{,}659$ trên tập kiểm
 tra, vượt mục tiêu $0{,}60$. Phân tích lỗi thủ công, với độ tin cậy được
 kiểm tra bằng Cohen's kappa, chỉ ra rằng phần lớn lỗi còn lại cần biểu diễn
-có ngữ cảnh hoặc dữ liệu nhãn sạch hơn. Các kết quả này xác nhận những kỳ
-vọng nêu ở mục~\ref{sec:luachon}: mỗi thành phần của giải pháp cải thiện được
-khó khăn mà nó nhắm tới, còn các lỗi cần hiểu ngữ cảnh nằm ngoài khả năng của
-lớp mô hình tuyến tính trên n-gram. Phần Kết luận đối chiếu chi tiết kết quả
+có ngữ cảnh hoặc dữ liệu nhãn sạch hơn. So với những kỳ vọng nêu ở
+mục~\ref{sec:luachon}, chuẩn hóa cùng n-gram ký tự và điều chỉnh ngưỡng đều cải
+thiện được khó khăn mà chúng nhắm tới. Trọng số lớp có tác dụng khi dùng riêng
+nhưng gần như không thêm gì khi đã chỉnh ngưỡng. Ranh giới
+\nhan{OFFENSIVE}--\nhan{HATE} và các lỗi cần hiểu ngữ cảnh vẫn nằm ngoài khả
+năng của lớp mô hình tuyến tính trên n-gram. Phần Kết luận đối chiếu chi tiết kết quả
 với từng yêu cầu của bài toán.

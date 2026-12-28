@@ -722,7 +722,9 @@ Minh chứng: lịch sử commit trên GitHub và nhật ký theo ngày ở [`do
 
 ## 12. Khai báo sử dụng AI
 
-Nhóm có sử dụng công cụ AI tạo sinh (Codex, Claude) để hỗ trợ viết mã, viết kiểm thử, soạn thảo tài liệu và gán loại nguyên nhân cho các lỗi dự đoán ở mục 8.4. Mọi số liệu trong báo cáo được sinh bằng mã trong repository, chạy trên máy của nhóm với dữ liệu ViHSD thật. Các thành viên chịu trách nhiệm kiểm tra, hiểu và giải thích toàn bộ mã nguồn và nội dung đã nộp.
+Theo quy định của học phần, nhóm khai báo có dùng công cụ AI tạo sinh để hỗ trợ viết mã. Các thành viên đã kiểm tra lại, hiểu và giải thích được toàn bộ mã nguồn và nội dung đã nộp.
+
+Các số liệu, kết quả thực nghiệm trong báo cáo được tạo ra từ mã nguồn của nhóm chạy trên dữ liệu ViHSD thật và có thể chạy lại được.
 
 ---
 

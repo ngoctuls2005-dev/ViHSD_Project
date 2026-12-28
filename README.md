@@ -1,10 +1,25 @@
 # ViHSD – Phát hiện ngôn từ xúc phạm và thù ghét trong bình luận tiếng Việt
 
-Dự án môn Học máy (HK1 2026–2027). Nhóm: **Hoàng Ngọc Tú**, **Lê Quang Tài**.
+Dự án môn Học máy (HK1 2026–2027). Nhóm 15: **Hoàng Ngọc Tú**, **Lê Quang Tài**.
 
 Bài toán: phân loại mỗi bình luận mạng xã hội tiếng Việt vào một trong ba lớp `CLEAN` (sạch), `OFFENSIVE` (xúc phạm), `HATE` (thù ghét), dùng bộ dữ liệu ViHSD của UIT. Chỉ số chính là **Macro F1**, vì dữ liệu lệch lớp mạnh (khoảng 83% CLEAN).
 
-Báo cáo đầy đủ: [`docs/BaoCao.md`](docs/BaoCao.md). Nhật ký công việc: [`docs/NhatKy.md`](docs/NhatKy.md).
+Báo cáo đầy đủ: [`docs/latex/BaoCao.pdf`](docs/latex/BaoCao.pdf) (mã nguồn LaTeX trong `docs/latex/`). Nhật ký công việc: [`docs/NhatKy.md`](docs/NhatKy.md). Bản Markdown [`docs/BaoCao.md`](docs/BaoCao.md) là bản cũ, giữ lại để đối chiếu.
+
+## Kết quả
+
+Mô hình cuối: Linear SVM trên TF-IDF n-gram từ và ký tự, có trọng số lớp và điều chỉnh ngưỡng. Kết quả trên Test chính thức (6.680 bình luận):
+
+| | Precision | Recall | F1 |
+|---|---:|---:|---:|
+| `CLEAN` | 0,951 | 0,912 | 0,931 |
+| `OFFENSIVE` | 0,436 | 0,480 | 0,457 |
+| `HATE` | 0,527 | 0,669 | 0,589 |
+| **Macro** | 0,638 | 0,687 | **0,659** |
+
+Accuracy 0,858. Mô hình luôn đoán lớp đa số chỉ đạt Macro F1 khoảng 0,30. `OFFENSIVE` là lớp khó nhất, nên mô hình phù hợp để xếp thứ tự ưu tiên cho người kiểm duyệt, chưa phù hợp để tự động xóa bình luận.
+
+![Ma trận nhầm lẫn trên Test](reports/results/figures/confusion_test.png)
 
 ## Cấu trúc
 
@@ -21,11 +36,15 @@ scripts/
   run_real_dataset_analysis.py  EDA và kiểm tra chất lượng trên dữ liệu thật
   run_experiments.py            huấn luyện, đánh giá và vẽ biểu đồ
   demo.py                       phân loại bình luận nhập từ bàn phím bằng mô hình cuối
+  audit_quality.py              thống kê lỗi chất lượng và trùng lặp cho các split dạng CSV
+  tinh_kappa.py                 tính Cohen's kappa cho hai mẫu kiểm tra phân loại lỗi
+  doi_chieu_ly_thuyet.py        đo lề SVM theo C và kiểm tra điều kiện độc lập của bỏ phiếu
 notebooks/
   exam1_practice.ipynb          thực hành khảo sát dữ liệu
   thuc_hanh_mo_hinh.ipynb       thực hành mô hình (chỉ Train/Validation)
 tests/                          kiểm thử đơn vị và tích hợp
 reports/results/                kết quả tổng hợp (CSV, JSON, hình)
+docs/latex/                     báo cáo LaTeX và bản PDF
 ```
 
 ## Cài đặt
@@ -51,6 +70,7 @@ Lần chạy đầu, `scripts/run_real_dataset_analysis.py` tải dữ liệu v�
 python scripts/run_real_dataset_analysis.py   # EDA, bảng chất lượng, hình phân bố
 python scripts/run_experiments.py             # mô hình: khoảng 15–30 phút tùy máy
 python scripts/demo.py                        # demo: gõ bình luận, xem nhãn dự đoán
+python scripts/doi_chieu_ly_thuyet.py         # lề SVM theo C, lỗi chung khi bỏ phiếu (khoảng 30 giây)
 python -m pytest -q tests                     # kiểm thử đơn vị
 $env:VIHSD_RUN_INTEGRATION = "1"; python -m pytest -q tests   # thêm kiểm thử trên dữ liệu thật
 ```
@@ -62,6 +82,6 @@ $env:VIHSD_RUN_INTEGRATION = "1"; python -m pytest -q tests   # thêm kiểm th�
 - Giữ nguyên ba split chính thức: Train 24.048, Validation 2.672, Test 6.680 dòng.
 - Chuẩn hóa và TF-IDF nằm trong Pipeline; TF-IDF được fit lại trong phần train của từng fold.
 - Báo cáo cả `StratifiedKFold` và `StratifiedGroupKFold`. Cách thứ hai gom các bình luận trùng nội dung vào cùng fold, vì ViHSD có văn bản trùng.
-- Chọn đặc trưng và siêu tham số bằng CV trên Train. Chọn mô hình bằng Validation và khóa cấu hình trước khi chạm vào Test.
-- Test chỉ được chấm một lần, sau khi đã khóa cấu hình.
+- Chọn đặc trưng và siêu tham số bằng CV trên Train. Chọn mô hình bằng Validation và khóa cấu hình trước khi chấm Test.
+- Trong mỗi lượt chạy, Test chỉ được chấm ở bước cuối, sau khi đã khóa cấu hình. Cả dự án có ba lượt chấm Test: 0,602 (10/11), 0,661 và 0,659 (27/11). Từ điển chuẩn hóa của lượt cuối được mở rộng sau khi đọc lỗi trên Test, nên điểm 0,659 không độc lập hoàn toàn với Test.
 - Các bảng có văn bản (lỗi dự đoán để đọc tay, đặc trưng chưa che) chỉ lưu trong `artifacts/local_only/`.

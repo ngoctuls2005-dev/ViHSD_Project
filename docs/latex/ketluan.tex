@@ -8,7 +8,7 @@
 Nhóm đã khảo sát toàn bộ bộ dữ liệu ViHSD gồm 33.400 bình luận và xác định
 bốn vấn đề ảnh hưởng tới cách giải: nhãn lệch mạnh (\nhan{CLEAN} gấp khoảng
 12 lần \nhan{OFFENSIVE}), 9,1\% dòng Train có teencode, 6,4\% dòng Train trùng
-lặp, và 792 văn bản xuất hiện ở cả Train lẫn Test. Bài toán được phát biểu
+lặp ngay trên văn bản gốc, và 792 văn bản xuất hiện ở cả Train lẫn Test. Bài toán được phát biểu
 bằng lời và dưới dạng bài toán tối ưu Macro F1 trên lớp hàm tuyến tính có độ
 lệch ngưỡng (công thức~\eqref{eq:baitoan} và~\eqref{eq:dangf}), sau đó tách
 thành hai bài toán con giải được và ghép lại trong
@@ -56,8 +56,10 @@ Chương~3.
     \addlinespace
     (Y2) Ước lượng trung thực, không rò rỉ &
       Cấu hình khóa trước khi chấm Test; Test bỏ dòng trùng đạt $0{,}657$,
-      chỉ thấp hơn $0{,}002$ so với toàn bộ Test (Bảng~\ref{tab:test}) &
-      Đạt \\
+      chỉ thấp hơn $0{,}002$ so với toàn bộ Test (Bảng~\ref{tab:test}). Từ
+      điển của bản cuối được mở rộng từ lỗi trên Test
+      (Bảng~\ref{tab:lancham}) &
+      Đạt, có một ngoại lệ \\
     \addlinespace
     (Y3) Giải thích được lỗi &
       923 lỗi được phân vào 8 nguyên nhân, kiểm tra độ tin cậy bằng
@@ -70,9 +72,12 @@ Chương~3.
 Yêu cầu (Y1) được đáp ứng ở mức tổng thể. Macro F1 trên tập kiểm tra vượt mục
 tiêu $0{,}60$ và gấp hơn hai lần mô hình cơ sở, đồng thời gần với kết quả
 grouped CV trên tập huấn luyện qua 15 lần đánh giá, nên con số này ổn định
-qua các cách chia dữ liệu. Yêu cầu (Y2) được đáp ứng: tập kiểm tra chỉ được chấm sau khi
-cấu hình đã khóa, và điểm trên phần không trùng với dữ liệu huấn luyện gần như
-không đổi, cho thấy 792 văn bản trùng không làm kết quả bị thổi phồng. Yêu cầu
+qua các cách chia dữ liệu. Yêu cầu (Y2) được đáp ứng với một ngoại lệ. Ở mỗi lượt chạy, tập kiểm tra chỉ
+được chấm sau khi cấu hình đã khóa, và điểm trên phần không trùng với dữ liệu
+huấn luyện gần như không đổi, cho thấy 792 văn bản trùng không làm kết quả bị
+thổi phồng. Ngoại lệ là từ điển chuẩn hóa của bản cuối được mở rộng sau khi
+đọc lỗi trên tập kiểm tra. Bản trước khi mở rộng đạt $0{,}661$, bản cuối đạt
+$0{,}659$, nên ngoại lệ này không làm điểm tăng lên. Yêu cầu
 (Y3) được đáp ứng bằng việc đọc và phân loại toàn bộ lỗi.
 
 Giải pháp chưa đạt ở mức chất lượng của lớp \nhan{OFFENSIVE}: F1 chỉ
@@ -103,14 +108,15 @@ Bảng~\ref{tab:huongphattrien} tóm tắt các hạn chế còn lại và hư�
   \caption{Hạn chế và hướng phát triển}
   \label{tab:huongphattrien}
   \small
-  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}XX@{}}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
     \toprule
     \textbf{Hạn chế} & \textbf{Hướng phát triển} \\
     \midrule
     Bag-of-n-gram không thấy đối tượng bị công kích, phủ định xa và mỉa mai
       (các loại lỗi T, M, A, B) &
-      Tinh chỉnh mô hình ngôn ngữ tiền huấn luyện cho tiếng Việt như
-      PhoBERT~\cite{nguyen2020} hoặc ViSoBERT \\
+      Tinh chỉnh mô hình tiền huấn luyện cho tiếng Việt như
+      PhoBERT~\cite{nguyen2020}; PhoBERT-CNN có tăng cường dữ liệu đã đạt
+      $67{,}46\%$~\cite{tran2023} \\
     Đường cong học tập chưa bão hòa; \nhan{OFFENSIVE} chỉ có 1.606 mẫu
       huấn luyện & Thu thập thêm nhãn cho \nhan{OFFENSIVE}; tăng cường dữ
       liệu bằng biến thể teencode \\
@@ -123,7 +129,9 @@ Bảng~\ref{tab:huongphattrien} tóm tắt các hạn chế còn lại và hư�
       chịu nhiễu \\
     Ngưỡng được học bằng \texttt{StratifiedKFold} bên trong, chưa theo nhóm &
       Dùng grouped CV bên trong \texttt{ThresholdAdjustedClassifier} \\
-    Lưới siêu tham số nhỏ, CV 3 fold để giữ thời gian chạy khoảng 15--20
+    Tập kiểm tra đã được chấm ba lượt và được đọc lỗi để mở rộng từ điển &
+      Gán nhãn một tập bình luận mới, chỉ chấm một lần cho mô hình cuối \\
+    Lưới siêu tham số nhỏ, CV 3 fold để giữ thời gian chạy khoảng 15--30
       phút & Tìm kiếm ngẫu nhiên hoặc tối ưu Bayes trên không gian rộng hơn \\
     \bottomrule
   \end{tabularx}
@@ -136,5 +144,4 @@ phù hợp với vai trò bộ lọc ưu tiên: đưa bình luận đáng ngờ 
 để người kiểm duyệt xem trước. Mô hình chưa nên được dùng để tự động xóa bình
 luận, vì $5{,}5\%$ bình luận \nhan{CLEAN} vẫn bị gắn nhãn \nhan{HATE}. Mô hình
 tuyến tính nhỏ, huấn luyện trong vài giây và diễn giải được qua trọng số
-n-gram, nên có thể dùng làm mốc so sánh cho các mô hình học sâu trong những
-nghiên cứu tiếp theo.
+n-gram, nên có thể làm mốc so sánh cho các mô hình học sâu.

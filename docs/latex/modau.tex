@@ -5,20 +5,33 @@
 
 \section*{1. Lý do chọn đề tài}
 
-Bình luận trên Facebook, YouTube và các mạng xã hội tiếng Việt có số lượng
-rất lớn, trong đó không ít bình luận chứa lời lẽ thô tục hoặc công kích,
-miệt thị một người hay một nhóm người theo giới, vùng miền, tôn giáo. Kiểm
-duyệt thủ công toàn bộ lượng bình luận này là không khả thi, nên cần một
-công cụ tự động sàng lọc và đẩy những bình luận đáng ngờ lên trước cho
+Facebook, YouTube và các mạng xã hội khác đã là nơi trao đổi quen thuộc của
+người Việt. Cuối năm 2026, cả nước có khoảng 89,1 triệu người dùng Internet,
+tương đương $87{,}1\%$ dân số~\cite{kemp2026}. Trong lượng bình luận rất lớn
+được đăng lên có không ít lời lẽ xúc phạm và thù ghét; ở bộ dữ liệu
+ViHSD~\cite{luu2021}, tỷ lệ này là khoảng $17\%$.
+
+Những bình luận như vậy gây tổn thương cho người bị nhắm đến và dễ biến cuộc
+trao đổi thành công kích qua lại. Với số người dùng đông như hiện nay, một
+bình luận độc hại có thể đến với rất nhiều người trước khi bị gỡ, nên càng
+cần được phát hiện sớm.
+
+Tuy nhiên, bộ lọc từ khóa dễ bị né bằng cách viết tắt hoặc cố ý viết sai chính
+tả. Nghiên cứu công bố ViHSD chỉ thử các mô hình học sâu, vốn cần nhiều tài
+nguyên tính toán, và kết quả tốt nhất mới đạt Macro F1
+$62{,}69\%$~\cite{luu2021}. Các mô hình học máy truyền thống, nhẹ và dễ giải
+thích hơn, trong một nghiên cứu sau đó cũng chỉ đạt cao nhất
+$61{,}89\%$~\cite{tran2023}.
+
+Trong khi đó, lượng bình luận mới vượt xa khả năng đọc của người kiểm duyệt,
+còn tác hại xảy ra ngay khi bình luận được hiển thị. Vì vậy, cần sớm có một
+công cụ sàng lọc tự động, chạy được trên máy tính thông thường, để hỗ trợ
 người kiểm duyệt.
 
-Bài toán khó ở chỗ tiếng Việt trên mạng xã hội có nhiều teencode, viết tắt,
-viết không dấu và các biến thể cố ý viết sai để né bộ lọc từ khóa. Ranh
-giới giữa ``xúc phạm'' và ``thù ghét'' cũng phụ thuộc vào việc lời lẽ có
-nhắm vào đối tượng cụ thể hay không. Dữ liệu thực tế lại mất cân bằng mạnh:
-phần lớn bình luận là bình thường. Những đặc điểm này làm cho bài toán phù
-hợp để áp dụng và so sánh các thuật toán học máy đã học trong học phần:
-Naive Bayes, Logistic Regression và máy vectơ hỗ trợ.
+Từ những lý do trên, nhóm chọn đề tài ``Phát hiện ngôn từ xúc phạm và thù ghét
+trong bình luận mạng xã hội tiếng Việt''. Đề tài có ý nghĩa thực tiễn, đồng
+thời giúp nhóm vận dụng và so sánh các thuật toán đã học trên dữ liệu tiếng
+Việt thực tế.
 
 \section*{2. Mục tiêu và nhiệm vụ}
 
@@ -36,7 +49,7 @@ phân tích lỗi.
 chất lượng dữ liệu; phát biểu bài toán dưới dạng hình thức và thiết kế thuật
 toán giải; xây dựng quy trình tiền xử lý và biểu diễn TF-IDF không rò rỉ;
 huấn luyện, so sánh các họ mô hình bằng kiểm định chéo có nhóm; tối ưu và đo
-đóng góp của từng cải tiến; đánh giá một lần trên tập kiểm tra, phân tích lỗi
+đóng góp của từng cải tiến; đánh giá trên tập kiểm tra, phân tích lỗi
 và đối chiếu kết quả với từng yêu cầu.
 
 \section*{3. Đối tượng và phạm vi nghiên cứu}
@@ -71,5 +84,5 @@ Chương~2 phát biểu bài toán bằng lời và bằng ngôn ngữ toán h�
 thuật toán giải, giải pháp sử dụng cùng lý do lựa chọn, quy trình huấn luyện
 và phương pháp đánh giá. Chương~3 trình bày dữ liệu thực nghiệm, kết quả huấn
 luyện, phân tích dự đoán, tối ưu và cải tiến, kết quả trên tập kiểm tra và
-lựa chọn mô hình cuối. Phần Kết luận đối chiếu kết quả với các yêu cầu của bài
-toán để trả lời giải pháp đã giải quyết được bài toán đến mức nào.
+lựa chọn mô hình cuối. Phần Kết luận đối chiếu kết quả với các yêu cầu để
+trả lời giải pháp giải quyết được bài toán đến đâu.

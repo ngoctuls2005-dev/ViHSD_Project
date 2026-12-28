@@ -231,7 +231,7 @@ và chỉ số dùng để đo.
   \caption{Mục tiêu thực tế, mục tiêu học máy và chỉ số}
   \label{tab:muctieu}
   \small
-  \begin{tabularx}{\linewidth}{@{}XXp{2.6cm}X@{}}
+  \begin{tabularx}{\linewidth}{@{}YYL{2.6cm}Y@{}}
     \toprule
     \textbf{Mục tiêu thực tế} & \textbf{Mục tiêu học máy} &
     \textbf{Chỉ số chính} & \textbf{Mức tham chiếu} \\
@@ -271,17 +271,21 @@ một ngưỡng cụ thể.
 
 \subsection{Giải pháp sử dụng}
 
-Giải pháp gồm ba thành phần, mỗi thành phần nhắm vào một khó khăn đã nêu ở
-mục~\ref{sec:phatbieu}. Thành phần thứ nhất là chuẩn hóa văn bản theo luật
-(teencode, từ né kiểm duyệt, ký tự lặp) kết hợp biểu diễn TF-IDF ghép n-gram
-từ và n-gram ký tự, nhằm xử lý văn bản không chuẩn. Thành phần thứ hai là bộ
-phân loại tuyến tính có trọng số lớp, giải bài toán con~\eqref{eq:bt-con1}
-và bù cho mất cân bằng ngay trong hàm mất mát. Thành phần thứ ba là điều chỉnh
-ngưỡng trên điểm ngoài fold, giải bài toán con~\eqref{eq:bt-con2} và đưa quy
-tắc quyết định về gần mục tiêu Macro F1. Quy trình đánh giá có nhóm theo văn
-bản trùng và chỉ chấm tập kiểm tra sau khi khóa cấu hình
-(mục~\ref{sec:quytrinh} và~\ref{sec:danhgia}) nhằm đáp ứng yêu cầu (Y2); phân tích lỗi ở Chương~3 đáp ứng
-yêu cầu (Y3).
+Giải pháp gồm ba thành phần. Thành phần thứ nhất là chuẩn hóa văn bản theo
+luật (teencode, từ né kiểm duyệt, ký tự lặp) kết hợp biểu diễn TF-IDF ghép
+n-gram từ và n-gram ký tự, nhắm vào khó khăn thứ nhất ở
+mục~\ref{sec:phatbieu} là văn bản không chuẩn. Hai thành phần còn lại cùng nhắm
+vào khó khăn thứ hai là mất cân bằng. Thành phần thứ hai là bộ phân loại tuyến
+tính có trọng số lớp, giải bài toán con~\eqref{eq:bt-con1} và bù cho mất cân
+bằng ngay trong hàm mất mát. Thành phần thứ ba là điều chỉnh ngưỡng trên điểm
+ngoài fold, giải bài toán con~\eqref{eq:bt-con2} và đưa quy tắc quyết định về
+gần mục tiêu Macro F1. Khó khăn thứ ba, ranh giới giữa \nhan{OFFENSIVE} và
+\nhan{HATE}, không có thành phần xử lý riêng; mục~\ref{sec:phuhop} giải thích
+giới hạn này.
+
+Quy trình đánh giá có nhóm theo văn bản trùng và chỉ chấm tập kiểm tra sau khi
+khóa cấu hình (mục~\ref{sec:quytrinh} và~\ref{sec:danhgia}) nhằm đáp ứng yêu
+cầu (Y2); phân tích lỗi ở Chương~3 đáp ứng yêu cầu (Y3).
 
 \subsection{Lựa chọn thuật toán và lý do}
 
@@ -295,7 +299,7 @@ và~\eqref{eq:svm}).
   \caption{Lựa chọn thuật toán theo đặc điểm dữ liệu}
   \label{tab:luachon}
   \small
-  \begin{tabularx}{\linewidth}{@{}XXX@{}}
+  \begin{tabularx}{\linewidth}{@{}YYY@{}}
     \toprule
     \textbf{Đặc điểm dữ liệu} & \textbf{Hệ quả} & \textbf{Thuật toán phù hợp} \\
     \midrule
@@ -332,7 +336,7 @@ công thức~\eqref{eq:nb-smooth}.
   \caption{Ba biến thể Naive Bayes được sử dụng}
   \label{tab:nb}
   \small
-  \begin{tabularx}{\linewidth}{@{}p{2.3cm}XX@{}}
+  \begin{tabularx}{\linewidth}{@{}p{2.3cm}YY@{}}
     \toprule
     \textbf{Biến thể} & \textbf{Mô hình hóa $P(\mathbf{x}\mid c)$} &
     \textbf{Ghi chú} \\
@@ -364,11 +368,18 @@ hai chỗ khác nhau. Trọng số lớp thay đổi hàm mất mát, nên ảnh
 của siêu phẳng $\mathbf{w}_c$ mà mô hình học được. Tuy vậy, cực tiểu hàm mất
 mát có trọng số không đồng nghĩa với cực đại Macro F1, vì Macro F1 phụ thuộc
 vào cả precision lẫn recall của từng lớp tại ngưỡng được dùng. Điều chỉnh
-ngưỡng giữ nguyên siêu phẳng và chỉ dịch điểm cắt giữa các lớp, nên có thể
-bù phần chênh còn lại giữa mất mát và chỉ số đánh giá. Độ lệch được học trên
-điểm ngoài fold của tập huấn luyện, nên không lấy thông tin từ tập kiểm định
-hay tập kiểm tra. Đóng góp riêng của từng thành phần được đo bằng thí nghiệm
-ablation ở mục~\ref{sec:ablation}.
+ngưỡng giữ nguyên siêu phẳng và chọn điểm cắt giữa các lớp trực tiếp theo
+Macro F1. Độ lệch được học trên điểm ngoài fold của tập huấn luyện, nên không
+lấy thông tin từ tập kiểm định hay tập kiểm tra.
+
+Vì cùng nhắm vào một khó khăn, tác dụng của hai kỹ thuật có thể chồng lên nhau.
+Nhóm đo đủ bốn tổ hợp có và không có từng kỹ thuật
+(Bảng~\ref{tab:trongso}, mục~\ref{sec:ablation}). Dùng riêng kỹ thuật nào cũng
+làm Macro F1 tăng rõ, nhưng dùng cả hai không tốt hơn dùng riêng điều chỉnh
+ngưỡng trên grouped CV. Nhóm giữ cả hai vì cấu hình này có Macro F1 cao nhất
+trên tập kiểm định, đúng quy tắc chọn mô hình ở mục~\ref{sec:danhgia}, và có
+recall \nhan{OFFENSIVE} cao nhất trong bốn tổ hợp, hợp với yêu cầu không bỏ sót
+bình luận độc hại.
 
 \subsection{Mô hình cơ sở}
 
@@ -378,21 +389,23 @@ chỉ khoảng $0{,}30$ (F1 của \nhan{CLEAN} chia cho 3). Mọi mô hình ph�
 rõ mốc này mới được coi là học được tín hiệu phân loại.
 
 \subsection{Tính phù hợp của giải pháp với bài toán}
+\label{sec:phuhop}
 
 Xét theo phát biểu hình thức, giải pháp tìm lời giải trong đúng lớp hàm
 $\mathcal{F}$ ở công thức~\eqref{eq:dangf} và giải xấp xỉ
 bài toán~\eqref{eq:baitoan} qua hai bài toán con: bài toán
 con~\eqref{eq:bt-con1} có nghiệm tối ưu toàn cục vì hàm mất mát lồi, còn bài
-toán con~\eqref{eq:bt-con2} được giải trên lưới hữu hạn nên chỉ cho nghiệm
-tốt nhất trong lưới. Ràng buộc không dùng $\mathcal{D}_{\mathrm{te}}$ được giữ
+toán con~\eqref{eq:bt-con2} được giải bằng tìm kiếm theo từng tọa độ, tối đa 3
+vòng, nên chỉ cho nghiệm tốt trên lưới mà không bảo đảm là nghiệm tốt nhất
+trong mọi cặp $(b_1,b_2)$. Ràng buộc không dùng $\mathcal{D}_{\mathrm{te}}$ được giữ
 với đặc trưng, siêu tham số, ngưỡng và mô hình bằng cách khóa cấu hình trước
 khi chấm tập kiểm tra. Riêng từ điển chuẩn hóa ở bản cuối có dùng thông tin
 từ lỗi trên tập kiểm tra; mục~\ref{sec:danhgia} nêu rõ ngoại lệ này.
 
-Xét theo ba khó khăn đã nêu, giải pháp có cơ chế tương ứng cho từng khó khăn:
+Xét theo ba khó khăn đã nêu, giải pháp có cơ chế xử lý cho hai khó khăn đầu:
 chuẩn hóa và n-gram ký tự cho văn bản không chuẩn, trọng số lớp và điều chỉnh
-ngưỡng cho mất cân bằng. Với khó khăn thứ ba, mô hình chỉ thấy các n-gram
-trong một bình luận, nên phân biệt được \nhan{OFFENSIVE} với \nhan{HATE} khi
+ngưỡng cho mất cân bằng. Khó khăn thứ ba không có cơ chế riêng. Mô hình chỉ
+thấy các n-gram trong một bình luận, nên phân biệt được \nhan{OFFENSIVE} với \nhan{HATE} khi
 bình luận có từ chỉ đối tượng rõ ràng (tên nhóm người, đại từ nhắm vào người
 khác), nhưng khó xử lý các trường hợp cần ngữ cảnh ngoài bình luận, nói mỉa
 hoặc công kích ngầm không dùng từ thô tục. Giới hạn này thuộc về lớp hàm
@@ -569,15 +582,31 @@ Kiểm định chéo có nhóm được dùng thay cho việc chỉ dựa vào t
 hai lý do. Tập kiểm định chỉ có 212 câu \nhan{OFFENSIVE}, nên một con số đo
 trên tập này dao động lớn giữa các lần chạy; trung bình qua nhiều fold ổn định
 hơn và kèm theo độ lệch chuẩn để đánh giá mức dao động. Ngoài ra, sau chuẩn
-hóa có 1.594 dòng ($6{,}6\%$ tập huấn luyện) là văn bản trùng thừa; nếu không gom nhóm, kiểm định chéo sẽ cho kết
-quả lạc quan. Mức lạc quan này đo được ở mục~\ref{sec:somohinh}, nơi grouped
-CV thấp hơn stratified CV.
+hóa có 1.594 dòng ($6{,}6\%$ tập huấn luyện) là văn bản trùng thừa; nếu không
+gom nhóm, kiểm định chéo sẽ cho kết quả lạc quan. Mức lạc quan này đo được ở
+mục~\ref{sec:somohinh}, nơi grouped CV thấp hơn stratified CV.
+
+Để biết hai mô hình khác nhau thật hay chỉ do cách chia dữ liệu, nhóm chạy
+grouped CV với 5 seed, được $m = 15$ cặp điểm đo trên cùng các fold, rồi dùng
+kiểm định $t$ bắt cặp. Các tập huấn luyện của 15 lần đo có nhiều mẫu chung, nên
+công thức thông thường ước lượng phương sai quá thấp. Nhóm dùng phương sai
+hiệu chỉnh của Nadeau và Bengio~\cite{nadeau2003}:
+\begin{equation}
+  t = \frac{\bar{d}}{\sqrt{\left(\dfrac{1}{m} +
+      \dfrac{n_{\mathrm{dg}}}{n_{\mathrm{hl}}}\right) s_d^{2}}},
+  \label{eq:ttest}
+\end{equation}
+trong đó $\bar{d}$ và $s_d^2$ là trung bình và phương sai của 15 hiệu số Macro
+F1, $n_{\mathrm{dg}}/n_{\mathrm{hl}}$ là tỷ số giữa số mẫu đánh giá và số mẫu
+huấn luyện trong một lần đo, bằng $1/2$ với 3 fold. Giá trị $t$ được so với
+phân phối Student có $m-1=14$ bậc tự do; mức ý nghĩa là $0{,}05$.
 
 Đánh giá cuối cùng fit lại cấu hình đã khóa trên Train + Validation (26.720
 dòng) rồi chấm tập kiểm tra. Ngoài điểm trên toàn bộ 6.680 dòng, nhóm báo cáo
 thêm điểm trên 5.766 dòng của tập kiểm tra không trùng nội dung với dữ liệu
 huấn luyện, để trả lời yêu cầu (Y2) về việc kết quả có bị thổi phồng bởi văn
-bản trùng hay không.
+bản trùng hay không. Ở đây hai văn bản được coi là trùng nếu giống nhau sau
+chuẩn hóa, và dữ liệu huấn luyện gồm cả Train lẫn Validation.
 
 Chỉ số chính ở mọi bước là Macro F1, với lý do chọn đã nêu ở
 mục~\ref{sec:muctieu}. Đi kèm là Precision, Recall và F1 của từng lớp cùng ma
@@ -593,7 +622,8 @@ ngưỡng~\eqref{eq:dangf}. Vì Macro F1 không tối ưu trực tiếp được
 được tách thành hai bài toán con: học bộ phân loại có trọng số lớp và tìm độ
 lệch ngưỡng trên điểm ngoài fold, ghép lại trong Thuật
 toán~\ref{alg:tongquat}. Giải pháp gồm chuẩn hóa văn bản với TF-IDF ghép từ
-và ký tự, bộ phân loại tuyến tính có trọng số lớp và điều chỉnh ngưỡng; mỗi
-thành phần tương ứng với một khó khăn của dữ liệu. Quy trình đánh giá dùng
+và ký tự để xử lý văn bản không chuẩn, bộ phân loại tuyến tính có trọng số lớp
+và điều chỉnh ngưỡng để xử lý mất cân bằng; ranh giới
+\nhan{OFFENSIVE}--\nhan{HATE} là giới hạn của lớp mô hình này. Quy trình đánh giá dùng
 kiểm định chéo có nhóm và chỉ chấm tập kiểm tra sau khi khóa cấu hình; ngoại
 lệ ở khâu mở rộng từ điển đã được nêu rõ. Chương 3 trình bày dữ liệu thực nghiệm và kiểm chứng giải pháp bằng số liệu.

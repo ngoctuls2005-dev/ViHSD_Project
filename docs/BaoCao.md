@@ -112,7 +112,7 @@ Tương quan hạng Spearman giữa đặc trưng bề mặt và từng lớp (T
 | Có ký tự lặp | −0,009 | −0,002 | 0,012 |
 | Có chữ số | 0,009 | −0,025 | 0,009 |
 
-Độ dài là tín hiệu bề mặt mạnh nhất nhưng vẫn yếu và chỉ liên hệ với HATE. Số ký tự và số từ gần như trùng thông tin (ρ = 0,985).
+Độ dài là tín hiệu bề mặt mạnh nhất nhưng vẫn yếu và chủ yếu liên hệ với HATE. Số ký tự và số từ gần như trùng thông tin (ρ = 0,985).
 
 **Nhận xét dùng cho xây dựng mô hình:**
 1. **HATE dài gần gấp đôi** hai lớp còn lại (trung vị 59 so với 31 ký tự) và chứa từ phủ định nhiều gần gấp đôi (16,9% so với 9,4%). Thù ghét thường là câu có lập luận ("không phải…", "chẳng ra gì…"). Vì vậy n-gram 2 từ có ích hơn chỉ dùng từ đơn.
@@ -127,14 +127,16 @@ Tương quan hạng Spearman giữa đặc trưng bề mặt và từng lớp (T
 | Văn bản thiếu (NaN) | 2 | 0 | 0 | — |
 | Văn bản rỗng | 0 | 0 | 0 | — |
 | Nhãn thiếu hoặc ngoài {0, 1, 2} | 0 | 0 | 0 | — |
-| Dòng trùng thừa (chuẩn hóa khoảng trắng, chữ hoa/thường) | 1.535 (6,4%) | 22 (0,8%) | — | Cùng nội dung xuất hiện nhiều lần; sau chuẩn hóa ở 3.2: 1.594 dòng, 22.454 nhóm văn bản, 134 nhóm có nhãn mâu thuẫn |
-| Dòng thuộc nhóm trùng có nhãn mâu thuẫn | 292 (1,2%) | 2 | — | Nhiễu nhãn |
-| Chuỗi có ký tự lặp ≥ 3 lần | 3.731 (15,5%) | 423 | — | Kéo dài chữ, né kiểm duyệt |
-| Dòng chứa teencode trong danh sách kiểm tra | 2.180 (9,1%) | 237 | — | Sai định dạng chính tả |
-| Ngoại lai độ dài (quy tắc Tukey) | 1.837 (7,6%) | 217 | — | Dài nhất 20.816 ký tự |
+| Dòng trùng thừa (chuẩn hóa khoảng trắng, chữ hoa/thường) | 1.535 (6,4%) | 22 (0,8%) | 107 (1,6%) | Cùng nội dung xuất hiện nhiều lần; sau chuẩn hóa ở 3.2: 1.594 dòng, 22.454 nhóm văn bản, 134 nhóm có nhãn mâu thuẫn |
+| Dòng thuộc nhóm trùng có nhãn mâu thuẫn | 292 (1,2%) | 2 (0,1%) | 12 (0,2%) | Nhiễu nhãn |
+| Chuỗi có ký tự lặp ≥ 3 lần | 3.731 (15,5%) | 423 (15,8%) | 997 (14,9%) | Kéo dài chữ, né kiểm duyệt |
+| Dòng chứa teencode trong danh sách kiểm tra | 2.180 (9,1%) | 237 (8,9%) | 585 (8,8%) | Sai định dạng chính tả |
+| Ngoại lai độ dài (quy tắc Tukey) | 1.837 (7,6%) | 217 (8,1%) | 543 (8,1%) | Dài nhất 20.816 ký tự |
 | Mất cân bằng lớp (CLEAN : OFFENSIVE) | 12,4 : 1 | 10,3 : 1 | 12,5 : 1 | — |
 | **Rò rỉ: văn bản dùng chung Train–Test** | 792 văn bản (857 dòng Train, 809 dòng Test) | | | 80 văn bản có nhãn khác nhau |
 | Văn bản dùng chung Train–Validation | 322 | | | — |
+
+Con số 809 dòng Test chỉ bỏ qua khác biệt về khoảng trắng và chữ hoa. Nếu so sau chuẩn hóa ở 3.2 và tính cả Validation thì có 914 dòng trùng, còn lại 5.766 dòng không trùng (dùng ở mục 8.1).
 
 ---
 
@@ -153,7 +155,7 @@ Tương quan hạng Spearman giữa đặc trưng bề mặt và từng lớp (T
 
 ### 3.2 Quy tắc chuẩn hóa (`src/vihsd/preprocessing.py`)
 
-Mọi quy tắc đều xác định sẵn, không học từ dữ liệu, nên áp dụng ở bước nào cũng không gây rò rỉ.
+Các quy tắc là cố định, không có tham số ước lượng từ dữ liệu, nên giống nhau ở mọi fold. Riêng từ điển ở bản cuối có thêm một số mục rút ra từ lỗi trên Test (mục 7.8), nên phần này không độc lập hoàn toàn với Test.
 
 | Bước | Ví dụ | Số bình luận Train bị tác động |
 |---|---|---:|
@@ -214,6 +216,7 @@ Chuẩn hóa làm lộ thêm văn bản trùng, vì các biến thể chính t�
    - Biểu diễn đặc trưng và siêu tham số: Macro F1 grouped CV trên Train.
    - Mô hình cuối: Macro F1 trên Validation.
 4. **Đánh giá cuối:** fit lại cấu hình đã khóa trên Train + Validation (26.720 dòng), chấm Test. Báo thêm điểm trên 5.766 dòng Test không trùng với dữ liệu huấn luyện.
+5. **So sánh hai mô hình:** grouped CV với 5 seed cho 15 cặp điểm đo trên cùng các fold, dùng kiểm định t bắt cặp. Các tập huấn luyện có nhiều mẫu chung nên phương sai được hiệu chỉnh theo Nadeau và Bengio [17]: t = d̄ / √((1/15 + 1/2)·s²), với d̄ và s² là trung bình và phương sai của 15 hiệu số, 1/2 là tỷ số giữa số mẫu đánh giá và số mẫu huấn luyện; 14 bậc tự do, mức ý nghĩa 0,05.
 
 Lý do dùng K-Fold có nhóm thay vì chỉ hold-out:
 - Validation chỉ có 212 câu OFFENSIVE, nên một con số trên Validation có phương sai lớn. CV cho mean ± std ổn định hơn.
@@ -252,7 +255,7 @@ Giả định "naive": các đặc trưng độc lập có điều kiện khi đ
 
 - **Logistic Regression:** mô hình P(c | x) = softmax(Wx + b), tối thiểu log-loss cộng điều chuẩn L2 ‖W‖²/(2C). C lớn thì điều chuẩn yếu.
 - **Linear SVM (`LinearSVC`):** với mỗi lớp (one-vs-rest), tìm siêu phẳng có lề lớn nhất, tối thiểu ½‖w‖² + C·Σ max(0, 1 − yᵢ wᵀxᵢ)². C cân bằng giữa lề rộng và lỗi trên tập huấn luyện. Bề rộng lề là 2/‖w‖; C nhỏ cho lề rộng, C lớn cho lề hẹp và dễ quá khớp (số liệu ở 7.3).
-- **`class_weight="balanced"`:** nhân lỗi của mỗi mẫu với n_mẫu / (n_lớp · n_mẫu_của_lớp). Lỗi trên OFFENSIVE vì vậy bị phạt nặng hơn khoảng 5 lần so với CLEAN.
+- **`class_weight="balanced"`:** nhân lỗi của mỗi mẫu với n_mẫu / (n_lớp · n_mẫu_của_lớp). Lỗi trên OFFENSIVE vì vậy bị phạt nặng hơn khoảng 12 lần so với CLEAN.
 
 ### 5.4 Điều chỉnh ngưỡng quyết định
 
@@ -285,7 +288,7 @@ Tham số mặc định ở bước này: NB α = 0,1; LR C = 4; SVC C = 0,5.
 
 | Đặc trưng | MultinomialNB | Logistic Regression | Linear SVC |
 |---|---:|---:|---:|
-| `word_basic` | 0,448 ± 0,005 | 0,613 ± 0,007 | 0,615 ± 0,005 |
+| `word_basic` | 0,447 ± 0,005 | 0,613 ± 0,007 | 0,615 ± 0,005 |
 | `word` | 0,456 ± 0,007 | 0,641 ± 0,003 | 0,639 ± 0,002 |
 | `char` | 0,577 ± 0,008 | 0,621 ± 0,008 | 0,642 ± 0,001 |
 | **`combined`** | 0,554 ± 0,011 | **0,658 ± 0,001** | **0,652 ± 0,004** |
@@ -323,7 +326,7 @@ Thời gian fit tính trên toàn Train, đã gồm phần chuẩn hóa và TF-I
 *Hình 4.* Grouped CV (xanh, mean ± std) và Validation (cam) của các mô hình. Mọi mô hình đều vượt baseline 0,30 một cách rõ rệt.
 
 **Nhận xét:**
-- **Mô hình tuyến tính vượt Naive Bayes khoảng 0,05–0,08 Macro F1** trên grouped CV (0,653–0,661 so với 0,575–0,607). Giả định độc lập của NB bị vi phạm nặng: một từ sinh ra nhiều n-gram ký tự chồng lấn, nên NB "đếm trùng" bằng chứng và cho xác suất quá tự tin. LR/SVC học trọng số kết hợp nên tự bù cho các đặc trưng tương quan.
+- **Mô hình tuyến tính vượt Naive Bayes khoảng 0,05–0,09 Macro F1** trên grouped CV (0,653–0,661 so với 0,575–0,607). Giả định độc lập của NB bị vi phạm nặng: một từ sinh ra nhiều n-gram ký tự chồng lấn, nên NB "đếm trùng" bằng chứng và cho xác suất quá tự tin. LR/SVC học trọng số kết hợp nên tự bù cho các đặc trưng tương quan.
 - **Trong ba biến thể NB:**
   - Multinomial tốt nhất.
   - Bernoulli có recall OFFENSIVE cao nhất (0,50) nhưng precision thấp (0,35), vì nó coi mọi từ tục xuất hiện là bằng chứng ngang nhau, bất kể tần suất.
@@ -354,7 +357,7 @@ So với Linear SVC chưa chỉnh ngưỡng, số câu OFFENSIVE đoán đúng t
 
 ### 7.1 Hạn chế của mô hình ban đầu và giải pháp
 
-Mô hình ban đầu là Linear SVC trên `word_basic` với tham số mặc định: Validation Macro F1 0,620, F1 OFFENSIVE 0,348.
+Mô hình ban đầu là Linear SVC trên `word_basic` với C = 0,5: Validation Macro F1 0,620, F1 OFFENSIVE 0,348.
 
 | # | Hạn chế (bằng chứng) | Giải pháp | Cơ sở lý thuyết | Kết quả (7.4, 7.8) |
 |---|---|---|---|---|
@@ -363,8 +366,8 @@ Mô hình ban đầu là Linear SVC trên `word_basic` với tham số mặc đ�
 | 3 | Recall OFFENSIVE chỉ 0,35; lỗi dồn vào OFFENSIVE → CLEAN | Hạ ngưỡng cho lớp thiểu số, học từ out-of-fold | Ngưỡng tối ưu F1 khác ngưỡng 0 mặc định [7] | Recall OFF 0,354 → 0,481; F1 OFF +0,056 |
 | 4 | Quá khớp (Train 0,98, CV 0,62) | Tinh chỉnh độ mạnh điều chuẩn C | C nhỏ thì điều chuẩn mạnh hơn | Grouped CV +0,001 (không đáng kể) |
 | 5 | NB với α = 1 sập về mức baseline (0,32) | Tinh chỉnh α | α phải tương xứng với độ lớn giá trị TF-IDF | 0,323 → 0,607 |
-| 6 | Mỗi mô hình riêng lẻ có lỗi khác nhau | Voting LR + SVC + NB | Tổ hợp giảm phương sai nếu các thành viên ít tương quan | Nhỉnh hơn từng thành viên, nhưng thấp hơn các bản có chỉnh ngưỡng (7.2) |
-| 7 | 90 lỗi Test do biến thể né kiểm duyệt chưa chuẩn hóa (8.4) | Mở rộng từ điển theo kết quả đọc lỗi | Như giải pháp 1 | Không cải thiện có ý nghĩa (7.8) |
+| 6 | Mỗi mô hình riêng lẻ có lỗi khác nhau | Voting LR + SVC + NB | Tổ hợp giảm phương sai nếu các thành viên ít tương quan | Validation nhỉnh hơn từng thành viên; grouped CV 0,656, thấp hơn LR 0,658 (7.2) |
+| 7 | 90 lỗi Test do biến thể né kiểm duyệt chưa chuẩn hóa (8.4) | Mở rộng từ điển theo kết quả đọc lỗi | Như giải pháp 1 | Không cải thiện rõ rệt (7.8) |
 
 ### 7.2 Thử nghiệm thuật toán và cấu hình khác
 
@@ -435,6 +438,19 @@ Mọi dòng dùng cùng Train, cùng 3 fold grouped CV (seed 42), cùng Validati
 - Tinh chỉnh C gần như không đổi kết quả, vì vùng C ∈ [0,1; 1] khá phẳng.
 - Phần tăng tập trung ở lớp khó nhất là OFFENSIVE (F1 từ 0,348 lên 0,480, +0,132); HATE gần như không đổi.
 
+**Đóng góp riêng của trọng số lớp và điều chỉnh ngưỡng.** Bảng trên bắt đầu từ mô hình đã có trọng số lớp nên chưa cho biết đóng góp riêng của kỹ thuật này. Bảng dưới đo Linear SVC (C = 0,3, `combined`) ở đủ bốn tổ hợp, trên cùng 15 lần đánh giá của mục 7.6. Phép đo được bổ sung sau khi mô hình cuối đã khóa, không dùng Test và không làm thay đổi lựa chọn mô hình.
+
+| Cấu hình | Grouped CV (5 seed) | F1 OFF (CV) | Recall OFF (CV) | F1 HATE (CV) | Validation | F1 OFF (Val) |
+|---|---:|---:|---:|---:|---:|---:|
+| Không dùng kỹ thuật nào | 0,611 ± 0,010 | 0,316 | 0,214 | 0,578 | 0,621 | 0,356 |
+| Chỉ trọng số lớp | 0,654 ± 0,008 | 0,415 | 0,346 | 0,608 | 0,647 | 0,424 |
+| Chỉ điều chỉnh ngưỡng | **0,661 ± 0,011** | **0,440** | 0,428 | 0,607 | 0,665 | 0,464 |
+| Cả hai (mô hình cuối) | 0,658 ± 0,009 | 0,438 | **0,449** | 0,601 | **0,668** | **0,480** |
+
+- Dùng riêng từng kỹ thuật đều có lợi rõ: Macro F1 tăng 0,043 với trọng số lớp và 0,050 với điều chỉnh ngưỡng, tăng ở cả 15 lần đánh giá (p < 0,001).
+- Hai kỹ thuật không cộng dồn: dùng cả hai thấp hơn chỉ dùng ngưỡng 0,003, không có ý nghĩa thống kê (p = 0,45). Cả hai cùng đẩy điểm cắt về phía có lợi cho lớp hiếm, nên khi đã chỉnh ngưỡng thì trọng số lớp gần như không còn gì để bù.
+- Nhóm giữ cả hai vì cấu hình này có Macro F1 Validation cao nhất, đúng quy tắc chọn ở mục 4, và có recall OFFENSIVE cao nhất, đổi lại precision OFFENSIVE giảm từ 0,455 xuống 0,432.
+
 ### 7.5 Đường cong học tập
 
 ![Hình 7. Đường cong học tập](../reports/results/figures/learning_curve.png)
@@ -462,7 +478,7 @@ Mọi dòng dùng cùng Train, cùng 3 fold grouped CV (seed 42), cùng Validati
 
 ![Hình 8. Độ ổn định](../reports/results/figures/stability.png)
 
-*Hình 8.* Ba mô hình tuyến tính mạnh nhất **ngang nhau** về Macro F1 trung bình: chênh tối đa 0,004, nhỏ hơn std khoảng 0,009. Khác biệt giữa chúng không có ý nghĩa thống kê.
+*Hình 8.* Ba mô hình tuyến tính mạnh nhất **ngang nhau** về Macro F1 trung bình: chênh tối đa 0,004, nhỏ hơn std khoảng 0,009. Theo kiểm định t bắt cặp có hiệu chỉnh (mục 4), Linear SVC + ngưỡng hơn Linear SVC 0,0039 (thắng 10/15 lần, p = 0,36) và hơn Logistic Regression 0,0008 (thắng 9/15 lần, p = 0,86); cả hai mức chênh đều không có ý nghĩa thống kê.
 
 **So sánh các tầng đánh giá của mô hình cuối:**
 
@@ -474,7 +490,7 @@ Mọi dòng dùng cùng Train, cùng 3 fold grouped CV (seed 42), cùng Validati
 | **Test chính thức** | **0,659** |
 | Test bỏ dòng trùng với dữ liệu huấn luyện | 0,657 |
 
-Test nằm trong khoảng 1 std của CV và thấp hơn Validation 0,009. Validation đã được dùng để chọn trong 12 cấu hình, nên con số trên Validation có phần lạc quan; mức chênh này phù hợp với kỳ vọng. Bỏ các dòng trùng chỉ làm giảm 0,002, nghĩa là kết quả không dựa vào việc nhớ văn bản đã thấy.
+Test nằm trong khoảng 1 std của CV và thấp hơn Validation 0,009. Validation đã được dùng để chọn trong 12 cấu hình, nên con số trên Validation có phần lạc quan; mức chênh này phù hợp với kỳ vọng. Bỏ 914 dòng trùng với dữ liệu huấn luyện (814 dòng cùng nhãn, 100 dòng khác nhãn, mục 8.2) chỉ làm giảm 0,002, nghĩa là kết quả không dựa vào việc nhớ văn bản đã thấy.
 
 ### 7.7 Lựa chọn mô hình cuối
 
@@ -495,7 +511,7 @@ Test nằm trong khoảng 1 std của CV và thấp hơn Validation 0,009. Valid
 - Nhanh hơn LR + ngưỡng khoảng 3 lần.
 - Diễn giải được qua trọng số (mục 8.3).
 
-Tuy vậy, trên 5 seed, mức chênh so với Logistic Regression không có ý nghĩa thống kê (mục 7.6). Nếu cần xác suất (ví dụ để xếp hạng bình luận cho người kiểm duyệt) thì dùng Logistic Regression cũng cho kết quả tương đương.
+Tuy vậy, trên 5 seed, mức chênh so với Logistic Regression không có ý nghĩa thống kê (p = 0,86, mục 7.6). Nếu cần xác suất (ví dụ để xếp hạng bình luận cho người kiểm duyệt) thì dùng Logistic Regression cũng cho kết quả tương đương.
 
 ### 7.8 Cải tiến dựa trên phân tích lỗi: mở rộng từ điển (Lê Quang Tài)
 
@@ -522,7 +538,7 @@ Hai lần chạy được so sánh dùng cùng mã, chỉ khác từ điển:
 - Chỉ **4 trong 90 lỗi loại V** được sửa.
 - Tính chung, 15 lỗi cũ hết sai, nhưng phát sinh 40 lỗi mới.
 
-**Kết luận:** cải tiến này **không có hiệu quả có ý nghĩa**. Thay đổi trên Validation và Test đều nhỏ hơn độ lệch giữa các fold (khoảng 0,006–0,009) và ngược chiều nhau. Có ba nguyên nhân:
+**Kết luận:** cải tiến này **không có hiệu quả rõ rệt**. Thay đổi trên Validation và Test đều không lớn hơn độ lệch giữa các fold (khoảng 0,006–0,009) và ngược chiều nhau. Có ba nguyên nhân:
 1. Phần lớn lỗi V là cả câu viết không dấu, hoặc từ dính liền nhau (ví dụ `ochco`, `chếtluondi`). Từ điển theo từng token không xử lý được các dạng này.
 2. Mỗi biến thể chỉ xuất hiện vài lần, nên gộp lại không tạo được đặc trưng đủ mạnh.
 3. n-gram ký tự vốn đã bắt được một phần các biến thể này.
@@ -630,8 +646,8 @@ Toàn bộ **923 dòng Test bị dự đoán sai** được đọc từng dòng 
    - Viết tắt và che ký tự chưa có trong từ điển (`clg`, `vđ`, `dell`, `ml`, `đ**`, `l*n`, mã chỉ người miền Nam "3/").
 
    Nhóm đã thử sửa loại lỗi này bằng cách mở rộng từ điển (mục 7.8), nhưng chỉ sửa được 4/90 lỗi. Phần lớn lỗi V là câu viết không dấu cả câu hoặc từ dính liền, cần cách xử lý khác (bỏ dấu, tách từ dính).
-4. **Độc hại ngầm (A, 65 dòng)** gần như toàn bộ là HATE bị coi là sạch: miệt thị bằng so sánh, chửi bằng hành động ("bốc phân mà ăn"), quy chụp cả nhóm ("không có … nào tốt cả"). Câu không có từ tục nên TF-IDF không đủ tín hiệu.
-5. **Nhãn đáng ngờ (N, 131 dòng – 14%).** Khi đọc, nhóm gặp **cùng một câu xuất hiện nhiều lần với nhãn khác nhau** và cùng một kiểu từ tục nhấn mạnh lúc được gán CLEAN, lúc OFFENSIVE. Kết hợp với số liệu ở 8.2 (nhóm trùng khác nhãn sai 82%), có thể ước lượng khoảng 1/7 số lỗi là do nhiễu nhãn chứ không phải do mô hình.
+4. **Độc hại ngầm (A, 65 dòng)** phần lớn là HATE bị coi là sạch (53 dòng), còn lại là OFFENSIVE bị coi là sạch (12 dòng): miệt thị bằng so sánh, chửi bằng hành động ("bốc phân mà ăn"), quy chụp cả nhóm ("không có … nào tốt cả"). Câu không có từ tục nên TF-IDF không đủ tín hiệu.
+5. **Nhãn đáng ngờ (N, 131 dòng – 14%).** Khi đọc, nhóm gặp **cùng một câu xuất hiện nhiều lần với nhãn khác nhau** và cùng một kiểu từ tục nhấn mạnh lúc được gán CLEAN, lúc OFFENSIVE. Khoảng 1/7 số lỗi vì vậy có thể bắt nguồn từ nhiễu nhãn. Câu trùng nhưng khác nhãn chỉ giải thích được một phần: Test có 100 dòng như vậy và mô hình sai 82 dòng (8.2).
 6. **Ranh giới OFFENSIVE – HATE (B, 180 dòng)** là nhóm lỗi lớn thứ hai. Trong các câu này đều có lời lẽ xúc phạm; việc nó "nhắm vào người hay nhóm người" thường chỉ rõ khi biết đối tượng được nói tới (tên người được gắn thẻ, bài đăng gốc).
 7. **Thiếu ngữ cảnh (C, 71 dòng)** chủ yếu là câu rất ngắn hoặc trả lời một bình luận khác, nên không thể phán đoán chỉ từ văn bản.
 
@@ -677,8 +693,8 @@ Trên mẫu 2, mức đồng thuận khác nhau rõ giữa các loại:
 | Lưới siêu tham số nhỏ, CV 3 fold để giữ thời gian chạy khoảng 15–30 phút | Random/Bayesian search rộng hơn khi có thêm thời gian tính toán |
 
 **Ý nghĩa thực tế:**
-- Với recall HATE 0,67 và recall OFFENSIVE 0,48, mô hình phù hợp làm **bộ lọc ưu tiên**: đẩy bình luận nghi vấn lên đầu hàng đợi của người kiểm duyệt.
-- Mô hình không phù hợp để tự động xóa bình luận, vì khoảng 5,5% bình luận sạch bị gắn nhầm là HATE.
+- Với recall HATE 0,67 và recall OFFENSIVE 0,48, mô hình phù hợp làm **bộ lọc ưu tiên**: đẩy bình luận nghi vấn lên đầu hàng đợi của người kiểm duyệt. Nếu coi cả OFFENSIVE và HATE là cần xem trước, trên Test mô hình chọn ra 1.362 trong 6.680 bình luận (20,4%); phần này chứa 873 trong 1.132 bình luận độc hại (77,1%), và 64,1% số bình luận được chọn là độc hại thật.
+- Mô hình không phù hợp để tự động xóa bình luận, vì 8,8% bình luận sạch bị gắn một trong hai nhãn độc hại, riêng nhãn HATE là 5,5%.
 
 ---
 
@@ -690,8 +706,9 @@ python -m pip install -r requirements-dev.txt
 python scripts/run_real_dataset_analysis.py   # khảo sát dữ liệu (tải ViHSD nếu chưa có)
 python scripts/run_experiments.py             # toàn bộ thực nghiệm, khoảng 15–30 phút
 python scripts/demo.py                        # demo phân loại bình luận nhập tay
-python -m pytest -q tests                     # 44 kiểm thử
+python -m pytest -q tests                     # 47 kiểm thử
 python scripts/tinh_kappa.py                  # độ đồng thuận phân loại lỗi (mẫu 2)
+python scripts/doi_chieu_ly_thuyet.py         # lề SVM, lỗi chung khi bỏ phiếu, trọng số lớp, kiểm định t (khoảng 3 phút)
 ```
 
 | File kết quả (`reports/results/`) | Nội dung |
@@ -706,6 +723,7 @@ python scripts/tinh_kappa.py                  # độ đồng thuận phân lo�
 | `stage7_error_categories.csv` | Kết quả đọc lỗi thủ công theo loại (không chứa văn bản) |
 | `stage7_error_sample_check.csv`, `stage7_error_sample_check_v2.csv` | Kiểm tra độ tin cậy phân loại lỗi: mẫu 1 (nhất quán nội bộ), mẫu 2 (độc lập giữa hai người) |
 | `stage8_svm_margin.csv`, `stage8_voting_errors.csv` | Bề rộng lề SVM theo C; tỷ lệ lỗi chung của các thành viên bỏ phiếu (`scripts/doi_chieu_ly_thuyet.py`) |
+| `stage8_class_weight_*.csv`, `stage8_paired_tests.csv` | Bốn tổ hợp trọng số lớp và ngưỡng; kiểm định t bắt cặp (cùng script) |
 | `run_manifest.json` | Revision dữ liệu, số dòng, tham số đã chọn |
 | `figures/*.png` | Hình 3–9 |
 
@@ -746,3 +764,4 @@ Các số liệu, kết quả thực nghiệm trong báo cáo được tạo ra 
 [14] X.-S. Vu, T. Vu, M.-V. Tran, T. Le-Cong, H. T. M. Nguyen. *HSD Shared Task in VLSP Campaign 2019: Hate Speech Detection for Social Good.* arXiv:2007.06493, 2020.
 [15] S. T. Luu, H. P. Nguyen, K. Van Nguyen, N. L.-T. Nguyen. *Comparison Between Traditional Machine Learning Models And Neural Network Models For Vietnamese Hate Speech Detection.* IEEE RIVF 2020. arXiv:2002.00759.
 [16] Nguyễn Tuấn Anh. *Bài giảng và mã nguồn môn Học máy.* 2026. https://github.com/ntanh80/machine-learning
+[17] C. Nadeau, Y. Bengio. *Inference for the Generalization Error.* Machine Learning 52, 2003, tr. 239–281.

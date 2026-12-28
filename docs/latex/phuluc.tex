@@ -6,7 +6,7 @@
 
 \section{Yêu cầu môi trường}
 
-\begin{itemize}\sloppy
+\begin{itemize}\raggedright
   \item Python $\geq$ 3.10 (nhóm chạy trên Python 3.13.0).
   \item Thư viện: \texttt{numpy>=2.0}, \texttt{pandas>=2.2},
         \texttt{matplotlib>=3.9}, \texttt{scikit-learn>=1.5},
@@ -36,13 +36,13 @@ python scripts/run_experiments.py
 # Demo du doan tren cau nhap tay
 python scripts/demo.py
 
-# Kiem thu don vi (44 kiem thu)
+# Kiem thu don vi (47 kiem thu)
 python -m pytest -q tests
 
 # Tinh Cohen's kappa cho hai mau kiem tra phan loai loi
 python scripts/tinh_kappa.py
 
-# Do le SVM theo C va kiem tra dieu kien doc lap cua bo phieu
+# Le SVM theo C, loi chung khi bo phieu, trong so lop va kiem dinh t (3 phut)
 python scripts/doi_chieu_ly_thuyet.py
 \end{lstlisting}
 
@@ -58,7 +58,7 @@ máy chạy.
   \caption{Các tệp kết quả của thực nghiệm}
   \label{tab:tepketqua}
   \small
-  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{6.3cm}X@{}}
+  \begin{tabularx}{\linewidth}{@{}L{6.3cm}Y@{}}
     \toprule
     \textbf{Tệp} & \textbf{Nội dung} \\
     \midrule
@@ -81,6 +81,8 @@ máy chạy.
     \texttt{stage8\_svm\_margin.csv}, \texttt{stage8\_voting\_errors.csv} &
       Bề rộng lề SVM theo $C$, tỷ lệ lỗi chung của các thành viên bỏ
       phiếu \\
+    \texttt{stage8\_class\_weight\_*.csv}, \texttt{stage8\_paired\_tests.csv} &
+      Bốn tổ hợp trọng số lớp và ngưỡng, kiểm định $t$ bắt cặp \\
     \texttt{run\_manifest.json} & Revision dữ liệu, số dòng, tham số đã
       chọn \\
     \texttt{figures/*.png} & Các hình trong báo cáo \\
@@ -138,7 +140,7 @@ qua là kiểm thử tích hợp cần dữ liệu thật; chúng chỉ chạy k
 \begin{lstlisting}[language=bash, numbers=none,
   caption={Kết quả chạy bộ kiểm thử}, label={lst:kiemthu}]
 $ python -m pytest -q tests
-42 passed, 2 skipped, 1 warning, 4 subtests passed
+45 passed, 2 skipped, 1 warning, 4 subtests passed
 \end{lstlisting}
 
 % ---------------------------------------------------------------------
@@ -168,8 +170,9 @@ máy cá nhân hoặc đọc tài liệu, chưa đưa lên kho mã trong tuần 
   \textbf{Người thực hiện} \\
   \midrule
   \endhead
-  \bottomrule
   \endfoot
+  \bottomrule
+  \endlastfoot
   1 & 05--11/10 & Chọn đề tài phát hiện ngôn từ thù ghét; tìm hiểu bộ ViHSD
     và bài báo gốc~\cite{luu2021}; thống nhất phân công &
     \svAten, \svBten \\
@@ -225,14 +228,16 @@ máy cá nhân hoặc đọc tài liệu, chưa đưa lên kho mã trong tuần 
 \section{Thực hành cá nhân}
 
 Mỗi thành viên ghi lại các lần tự thực hành trên notebook
-\path{notebooks/thuc_hanh_mo_hinh.ipynb} (Bảng~\ref{tab:thuchanh}).
+\path{notebooks/thuc_hanh_mo_hinh.ipynb} (Bảng~\ref{tab:thuchanh}). Các lần chạy
+này dùng mã nguồn sáng 27/11, trước khi từ điển chuẩn hóa được mở rộng
+(mục~\ref{sec:tudien}), nên số liệu lệch ít nhiều so với Chương~3.
 
 \begin{table}[H]
   \centering
   \caption{Nhật ký thực hành cá nhân (27/11/2026)}
   \label{tab:thuchanh}
   \footnotesize
-  \begin{tabularx}{\linewidth}{@{}p{2.2cm}p{4.2cm}X@{}}
+  \begin{tabularx}{\linewidth}{@{}L{2.2cm}L{4.2cm}Y@{}}
     \toprule
     \textbf{Thành viên} & \textbf{Thao tác} & \textbf{Kết quả và nhận xét} \\
     \midrule

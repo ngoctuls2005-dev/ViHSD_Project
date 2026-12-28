@@ -48,6 +48,9 @@
 \usepackage[vietnamese]{babel}
 \usepackage{setspace}
 \setstretch{1.3}
+% Không để một dòng lẻ của đoạn văn ở cuối hoặc đầu trang
+\clubpenalty=10000
+\widowpenalty=10000
 \setlength{\emergencystretch}{3em}
 \setlength{\parindent}{1cm}
 \setlength{\parskip}{6pt}
@@ -63,6 +66,8 @@
 \graphicspath{{images/}{../../reports/figures/}{../../reports/results/figures/}}
 \usepackage{float}
 \usepackage{array,booktabs,tabularx,multirow,longtable}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \renewcommand{\arraystretch}{1.25}
 \usepackage[table]{xcolor}
 \usepackage{tikz}
@@ -366,19 +371,22 @@ Bảng dưới đây tóm tắt phần việc của từng thành viên; ngày t
   \hline
   \rowcolor{black!8}\textbf{STT} & \textbf{Viết tắt} & \textbf{Ý nghĩa} \\ \hline
   1  & BERT   & Bidirectional Encoder Representations from Transformers \\ \hline
-  2  & CNN    & Convolutional Neural Network -- Mạng nơ-ron tích chập \\ \hline
-  3  & CV     & Cross-Validation -- Kiểm định chéo \\ \hline
-  4  & EDA    & Exploratory Data Analysis -- Phân tích khám phá dữ liệu \\ \hline
-  5  & F1     & Trung bình điều hòa của Precision và Recall \\ \hline
-  6  & GRU    & Gated Recurrent Unit \\ \hline
-  7  & LR     & Logistic Regression -- Hồi quy Logistic \\ \hline
-  8  & ML     & Machine Learning -- Học máy \\ \hline
-  9  & NB     & Naive Bayes \\ \hline
-  10 & NFC    & Normalization Form C -- Dạng chuẩn hóa Unicode tổ hợp \\ \hline
-  11 & OOF    & Out-of-fold -- Dự đoán ngoài fold \\ \hline
-  12 & SVC/SVM & Support Vector Classifier/Machine -- Máy vectơ hỗ trợ \\ \hline
-  13 & TF-IDF & Term Frequency -- Inverse Document Frequency \\ \hline
-  14 & ViHSD  & Vietnamese Hate Speech Detection -- Bộ dữ liệu phát hiện ngôn từ thù ghét tiếng Việt \\ \hline
+  2  & CNB    & Complement Naive Bayes \\ \hline
+  3  & CNN    & Convolutional Neural Network -- Mạng nơ-ron tích chập \\ \hline
+  4  & CV     & Cross-Validation -- Kiểm định chéo \\ \hline
+  5  & EDA    & Exploratory Data Analysis -- Phân tích khám phá dữ liệu \\ \hline
+  6  & F1     & Trung bình điều hòa của Precision và Recall \\ \hline
+  7  & GRU    & Gated Recurrent Unit \\ \hline
+  8  & LR     & Logistic Regression -- Hồi quy Logistic \\ \hline
+  9  & MNB    & Multinomial Naive Bayes \\ \hline
+  10 & NB     & Naive Bayes \\ \hline
+  11 & NFC    & Normalization Form C -- Dạng chuẩn hóa Unicode tổ hợp \\ \hline
+  12 & OFF    & Nhãn \nhan{OFFENSIVE}, viết tắt trong bảng và hình \\ \hline
+  13 & OOF    & Out-of-fold -- Dự đoán ngoài fold \\ \hline
+  14 & SVC/SVM & Support Vector Classifier/Machine -- Máy vectơ hỗ trợ \\ \hline
+  15 & TF-IDF & Term Frequency -- Inverse Document Frequency \\ \hline
+  16 & ViHSD  & Vietnamese Hate Speech Detection -- Bộ dữ liệu phát hiện ngôn từ thù ghét tiếng Việt \\ \hline
+  17 & VLSP   & Vietnamese Language and Speech Processing -- Hội thảo về xử lý ngôn ngữ và tiếng nói tiếng Việt \\ \hline
 \end{tabularx}
 \end{center}
 
@@ -455,6 +463,10 @@ classification and Naive Bayes.
 A.~McCallum, K.~Nigam (1998), ``A comparison of event models for Naive
 Bayes text classification'', in \textit{AAAI-98 Workshop on Learning for
 Text Categorization}.
+
+\bibitem{nadeau2003}
+C.~Nadeau, Y.~Bengio (2003), ``Inference for the generalization error'',
+\textit{Machine Learning}, vol.~52, pp.~239--281.
 
 \bibitem{nguyen2020}
 D.~Q.~Nguyen, A.~T.~Nguyen (2020), ``PhoBERT: Pre-trained language models

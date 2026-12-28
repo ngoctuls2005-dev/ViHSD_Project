@@ -33,8 +33,8 @@ Mục~\ref{sec:phatbieu} đặt ra ba yêu cầu (Y1)--(Y3) cho lời giải.
 Bảng~\ref{tab:dapung} đối chiếu từng yêu cầu với bằng chứng thu được ở
 Chương~3.
 
-\begin{table}[H]
-  \centering
+\begin{table}[t]
+  \centering\setstretch{1.3}
   \caption{Mức đáp ứng các yêu cầu của bài toán}
   \label{tab:dapung}
   \small
@@ -81,8 +81,9 @@ $0{,}659$, nên ngoại lệ này không làm điểm tăng lên. Yêu cầu
 (Y3) được đáp ứng bằng việc đọc và phân loại toàn bộ lỗi.
 
 Giải pháp chưa đạt ở mức chất lượng của lớp \nhan{OFFENSIVE}: F1 chỉ
-$0{,}457$, precision $0{,}436$ và recall $0{,}480$, tức gần một nửa số bình
-luận \nhan{OFFENSIVE} bị bỏ sót. Lớp \nhan{HATE} có recall $0{,}669$ nhưng
+$0{,}457$, precision $0{,}436$ và recall $0{,}480$. Hơn một nửa số bình luận
+\nhan{OFFENSIVE} (52\%) bị phân loại sai: $27{,}9\%$ bị coi là \nhan{CLEAN} và
+$24{,}1\%$ bị gán \nhan{HATE}. Lớp \nhan{HATE} có recall $0{,}669$ nhưng
 precision chỉ $0{,}527$. Kết quả phân tích lỗi giải thích phần lớn hạn chế
 này. Có 600 trong 923 lỗi (khoảng 65\%) thuộc các loại T, B, M, C và A, tức
 các trường hợp mà nhãn đúng phụ thuộc vào nghĩa của câu, đối tượng bị nhắm
@@ -139,9 +140,15 @@ Bảng~\ref{tab:huongphattrien} tóm tắt các hạn chế còn lại và hư�
 
 \section*{4. Ý nghĩa thực tiễn}
 
-Với recall \nhan{HATE} $0{,}67$ và recall \nhan{OFFENSIVE} $0{,}48$, mô hình
-phù hợp với vai trò bộ lọc ưu tiên: đưa bình luận đáng ngờ lên đầu hàng đợi
-để người kiểm duyệt xem trước. Mô hình chưa nên được dùng để tự động xóa bình
-luận, vì $5{,}5\%$ bình luận \nhan{CLEAN} vẫn bị gắn nhãn \nhan{HATE}. Mô hình
-tuyến tính nhỏ, huấn luyện trong vài giây và diễn giải được qua trọng số
-n-gram, nên có thể làm mốc so sánh cho các mô hình học sâu.
+Với recall \nhan{HATE} $0{,}67$ và \nhan{OFFENSIVE} $0{,}48$, mô hình phù hợp
+làm bộ lọc ưu tiên: đưa bình luận đáng ngờ lên đầu hàng đợi để người kiểm duyệt
+xem trước. Nếu xem trước cả \nhan{OFFENSIVE} lẫn \nhan{HATE} thì trên tập kiểm
+tra (Bảng~\ref{tab:cmtest}), mô hình chọn 1.362 trong 6.680 bình luận ($20{,}4\%$). Phần này chứa 873 trong 1.132
+bình luận độc hại ($77{,}1\%$), và $64{,}1\%$ số bình luận được chọn là độc hại
+thật. Đọc một phần năm số bình luận là gặp khoảng ba phần tư số bình luận độc
+hại; 259 bình luận độc hại còn lại vẫn nằm ở cuối hàng đợi.
+
+Mô hình chưa nên dùng để tự động xóa bình luận, vì $8{,}8\%$ bình luận
+\nhan{CLEAN} bị gắn một trong hai nhãn độc hại, riêng nhãn \nhan{HATE} là
+$5{,}5\%$. Mô hình nhỏ, huấn luyện trong vài giây, diễn giải được qua trọng số
+n-gram nên có thể làm mốc so sánh cho mô hình học sâu.

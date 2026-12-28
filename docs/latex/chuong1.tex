@@ -6,6 +6,34 @@
 
 \section{Giới thiệu bài toán}
 
+\subsection{Học máy và học có giám sát}
+
+Học máy là lĩnh vực xây dựng các chương trình rút ra quy luật từ dữ liệu thay
+vì được lập trình sẵn từng quy tắc xử lý~\cite{baigiang}. Bài giảng của học
+phần dùng cách phát biểu của Mitchell: một chương trình học từ kinh nghiệm
+$E$ đối với nhiệm vụ $T$ và phép đánh giá $P$ nếu kết quả thực hiện $T$, đo
+bằng $P$, tốt lên nhờ $E$. Trong đề tài này, $T$ là gán nhãn cho một bình
+luận, $E$ là 24.048 bình luận đã có nhãn của tập huấn luyện ViHSD và $P$ là
+Macro F1.
+
+Mỗi bình luận dùng để huấn luyện đều có nhãn đi kèm, nên đây là bài toán học
+có giám sát. Mô hình là một hàm $f_\theta$ nhận vectơ đặc trưng và trả về
+nhãn; huấn luyện là tìm tham số $\theta$ để mất mát trung bình trên $n$ mẫu
+nhỏ nhất:
+\begin{equation}
+  \theta^{*} = \arg\min_{\theta}\ \frac{1}{n}\sum_{i=1}^{n}
+  L\bigl(y_i,\ f_\theta(\mathbf{x}_i)\bigr),
+  \label{eq:erm}
+\end{equation}
+trong đó $L$ đo mức sai lệch giữa nhãn đúng $y_i$ và dự đoán của mô hình. Các
+thuật toán ở mục~\ref{sec:lythuyet} khác nhau chủ yếu ở dạng của $f_\theta$ và
+$L$, và thường cộng thêm số hạng điều chuẩn vào~\eqref{eq:erm}. Mô hình cần
+đoán đúng trên bình luận chưa gặp chứ không chỉ trên tập huấn luyện, nên dữ
+liệu được chia thành tập huấn luyện, tập kiểm định để chọn mô hình và tập kiểm
+tra để đánh giá ở cuối.
+
+\subsection{Bài toán phát hiện ngôn từ thù ghét}
+
 Phát hiện ngôn từ thù ghét (hate speech detection) là bài toán xác định một
 đoạn văn bản có chứa lời lẽ xúc phạm hoặc công kích hay không. Với bộ dữ
 liệu ViHSD~\cite{luu2021}, mỗi bình luận được gán một trong ba nhãn:
@@ -359,11 +387,10 @@ suất để quá nửa số thành viên đúng là
   P_{\text{đa số}}=\sum_{k>T/2}^{T}\binom{T}{k}\,p^{k}(1-p)^{T-k}.
   \label{eq:vote-p}
 \end{equation}
-Với $T=3$ và $p=0{,}85$, công thức cho $P_{\text{đa số}}\approx 0{,}94$. Mức
-tăng này cần hai điều kiện: mỗi thành viên tốt hơn đoán ngẫu nhiên và các
-thành viên mắc lỗi khác nhau~\cite{dietterich2000}. Các mô hình học trên cùng
-đặc trưng thường sai ở cùng những câu, nên lợi ích thực tế nhỏ hơn nhiều; mục
-\ref{sec:khac} kiểm tra điều kiện này bằng số liệu.
+Với $T=3$ và $p=0{,}85$, $P_{\text{đa số}}\approx 0{,}94$. Mức tăng này chỉ có
+khi mỗi thành viên tốt hơn đoán ngẫu nhiên và các thành viên mắc lỗi khác
+nhau~\cite{dietterich2000}. Các mô hình học trên cùng đặc trưng thường sai ở
+cùng những câu nên lợi ích thực tế nhỏ hơn (mục~\ref{sec:khac}).
 
 \subsection{Quá khớp, điều chuẩn và kiểm định chéo}
 \label{sec:quakhop}
@@ -385,26 +412,25 @@ khoảng 200 nghìn đặc trưng cho 24 nghìn mẫu nên nguy cơ quá khớp 
 tham số $C$ và $\alpha$ kiểm soát nguy cơ này và được thử trên thang gần
 logarit.
 
-Để ước lượng điểm trên dữ liệu mới mà không dùng tập kiểm tra, kiểm định chéo
-$k$ fold chia tập huấn luyện thành $k$ phần, lần lượt giữ lại phần $I_j$ để
-chấm mô hình $f^{(-j)}$ được huấn luyện trên các phần còn lại:
+Để ước lượng điểm mà không dùng tập kiểm tra, kiểm định chéo $k$ fold chia tập
+huấn luyện thành $k$ phần, lần lượt chấm trên phần $I_j$ mô hình $f^{(-j)}$ học
+từ phần còn lại:
 \begin{equation}
   \mathrm{CV}_k=\frac{1}{k}\sum_{j=1}^{k}
   \mathrm{MF1}\bigl(f^{(-j)};\,I_j\bigr),
   \label{eq:cv}
 \end{equation}
 với $\mathrm{MF1}$ là Macro F1 theo công thức~\eqref{eq:macrof1}. Ước lượng này
-chỉ đáng tin khi không rò rỉ dữ liệu. Hai nguồn rò rỉ dễ gặp với dữ liệu bình
-luận là học từ vựng và IDF trên toàn bộ dữ liệu trước khi chia fold, và để hai
-bình luận trùng nội dung nằm ở hai phía của phép chia. Nhóm tránh nguồn thứ
-nhất bằng cách học lại TF-IDF trong từng fold, tránh nguồn thứ hai bằng cách
+chỉ đáng tin khi không rò rỉ dữ liệu. Hai nguồn rò rỉ dễ gặp là học từ vựng và
+IDF trên toàn bộ dữ liệu trước khi chia fold, và để hai bình luận trùng nội dung
+nằm ở hai phía của phép chia. Để tránh, nhóm học lại TF-IDF trong từng fold và
 chia fold theo nhóm văn bản trùng (mục~\ref{sec:danhgia}).
 
 \section{Các chỉ số đánh giá mô hình}
 
 Mọi chỉ số phân loại trong báo cáo đều tính từ ma trận nhầm lẫn
 $M\in\mathbb{N}^{K\times K}$, trong đó $M_{ij}$ là số mẫu có nhãn thật $i$ được
-dự đoán là $j$. Xét từng lớp $c$ theo cách một lớp chống phần còn lại:
+dự đoán là $j$. Với từng lớp $c$:
 \begin{equation}
   TP_c=M_{cc},\qquad
   FP_c=\sum_{i\neq c}M_{ic},\qquad
@@ -440,19 +466,17 @@ Vì mỗi lớp có trọng số ngang nhau, Macro F1 không bị lớp đa số
 chi phối như Accuracy: mô hình luôn đoán \nhan{CLEAN} ở trên chỉ đạt Macro F1
 $0{,}300$.
 
-Để đo độ tin cậy của việc gán loại nguyên nhân lỗi giữa hai lần hoặc hai
-người gán, nhóm dùng hệ số Cohen's kappa:
+Mức khớp giữa hai lượt gán loại lỗi được đo bằng hệ số Cohen's kappa:
 \begin{equation}
   \kappa = \frac{p_o - p_e}{1 - p_e},
   \label{eq:kappa}
 \end{equation}
-trong đó $p_o$ là tỷ lệ khớp quan sát được và $p_e$ là tỷ lệ khớp kỳ vọng do
-ngẫu nhiên. Mức đồng thuận được diễn giải theo thang của Landis và
-Koch~\cite{landis1977}: $0{,}61$--$0{,}80$ là ``đáng kể'', trên $0{,}80$ là
-``gần như hoàn toàn''.
+trong đó $p_o$ là tỷ lệ khớp quan sát được, $p_e$ là tỷ lệ khớp kỳ vọng do ngẫu
+nhiên. Theo thang của Landis và Koch~\cite{landis1977}, $0{,}61$--$0{,}80$ là
+``đáng kể'', trên $0{,}80$ là ``gần như hoàn toàn''.
 
 \section{Kết luận chương 1}
 
-Chương 1 đã giới thiệu bài toán, các công trình liên quan và cơ sở lý thuyết của
-các phương pháp, chỉ số được dùng. Chương 2 sẽ phát biểu cụ thể bài toán và mô
+Chương 1 đã nêu khung học có giám sát, giới thiệu bài toán, các công trình liên
+quan và cơ sở lý thuyết của các phương pháp, chỉ số được dùng. Chương 2 sẽ phát biểu cụ thể bài toán và mô
 tả quy trình huấn luyện, đánh giá mà nhóm sử dụng.

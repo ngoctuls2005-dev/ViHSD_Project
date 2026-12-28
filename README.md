@@ -38,7 +38,7 @@ scripts/
   demo.py                       phân loại bình luận nhập từ bàn phím bằng mô hình cuối
   audit_quality.py              thống kê lỗi chất lượng và trùng lặp cho các split dạng CSV
   tinh_kappa.py                 tính Cohen's kappa cho hai mẫu kiểm tra phân loại lỗi
-  doi_chieu_ly_thuyet.py        đo lề SVM theo C và kiểm tra điều kiện độc lập của bỏ phiếu
+  doi_chieu_ly_thuyet.py        đo lề SVM theo C, lỗi chung khi bỏ phiếu, đóng góp của trọng số lớp; kiểm định t
 notebooks/
   exam1_practice.ipynb          thực hành khảo sát dữ liệu
   thuc_hanh_mo_hinh.ipynb       thực hành mô hình (chỉ Train/Validation)
@@ -70,7 +70,7 @@ Lần chạy đầu, `scripts/run_real_dataset_analysis.py` tải dữ liệu v�
 python scripts/run_real_dataset_analysis.py   # EDA, bảng chất lượng, hình phân bố
 python scripts/run_experiments.py             # mô hình: khoảng 15–30 phút tùy máy
 python scripts/demo.py                        # demo: gõ bình luận, xem nhãn dự đoán
-python scripts/doi_chieu_ly_thuyet.py         # lề SVM theo C, lỗi chung khi bỏ phiếu (khoảng 30 giây)
+python scripts/doi_chieu_ly_thuyet.py         # lề SVM, bỏ phiếu, trọng số lớp, kiểm định t (khoảng 3 phút)
 python -m pytest -q tests                     # kiểm thử đơn vị
 $env:VIHSD_RUN_INTEGRATION = "1"; python -m pytest -q tests   # thêm kiểm thử trên dữ liệu thật
 ```

@@ -12,6 +12,8 @@ from vihsd.data import invalid_label_values, read_csv, validate_schema
 from vihsd.eda import (
     comment_lengths,
     count_labels,
+    feature_label_correlation,
+    length_distribution,
     length_summary,
     plot_comment_lengths,
     plot_label_distribution,
@@ -61,6 +63,23 @@ class DataAndEdaTests(unittest.TestCase):
         self.assertEqual(int(counts["count"].sum()), 3)
         self.assertEqual(int(lengths.loc[0, "character_count"]), 8)
         self.assertEqual(int(summary["sample_count"].sum()), 3)
+
+    def test_length_distribution_and_feature_label_correlation(self):
+        lengths = comment_lengths(self.frame, "comment", "class_name")
+        distribution = length_distribution(lengths)
+        clean = distribution.loc[
+            distribution["label"].eq("CLEAN") & distribution["measure"].eq("character_count")
+        ]
+        self.assertEqual(float(clean["50%"].iloc[0]), 8.0)
+
+        features = pd.DataFrame({"tang": [1, 2, 3, 4], "co_dau": [False, False, True, True]})
+        labels = pd.Series([0, 0, 2, 2])
+        correlation = feature_label_correlation(features, labels, {0: "CLEAN", 2: "HATE"})
+        row = correlation.set_index("feature").loc["co_dau"]
+        self.assertAlmostEqual(row["HATE"], 1.0)
+        self.assertAlmostEqual(row["CLEAN"], -1.0)
+        with self.assertRaises(ValueError):
+            feature_label_correlation(features, labels.head(2), {0: "CLEAN"})
 
     def test_ngrams_and_writing_signals_do_not_return_comment_examples(self):
         ngrams = top_surface_ngrams(self.frame, "comment", "class_name", n=1, top_k=5)

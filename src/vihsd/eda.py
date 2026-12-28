@@ -69,6 +69,36 @@ def length_summary(lengths: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+def length_distribution(lengths: pd.DataFrame) -> pd.DataFrame:
+    """Do lech chuan, tu phan vi va cuc tri cua do dai theo nhan."""
+    required = {"label", "character_count", "whitespace_token_count"}
+    if not required.issubset(lengths.columns):
+        raise ValueError(f"Thieu cot trong bang do dai: {sorted(required - set(lengths.columns))}")
+    parts = []
+    for column in ("character_count", "whitespace_token_count"):
+        part = lengths.groupby("label", dropna=False)[column].describe(
+            percentiles=[0.25, 0.5, 0.75, 0.95]
+        )
+        parts.append(part.reset_index().assign(measure=column))
+    return pd.concat(parts, ignore_index=True)
+
+
+def feature_label_correlation(
+    features: pd.DataFrame,
+    labels: pd.Series,
+    label_names: dict[int, str],
+) -> pd.DataFrame:
+    """Tuong quan Spearman giua cac dac trung be mat va tung nhan (mot-voi-phan-con-lai)."""
+    if len(features) != len(labels):
+        raise ValueError("So dong dac trung va so nhan khong khop")
+    table = features.reset_index(drop=True).astype(float)
+    codes = labels.reset_index(drop=True)
+    for code, name in label_names.items():
+        table[name] = codes.eq(code).astype(float)
+    correlation = table.corr(method="spearman")
+    return correlation.rename_axis("feature").reset_index()
+
+
 def top_surface_ngrams(
     frame: pd.DataFrame,
     text_column: str,

@@ -742,9 +742,9 @@ Minh chứng: lịch sử commit trên GitHub và nhật ký theo ngày ở [`do
 
 ## 12. Khai báo sử dụng AI
 
-Theo quy định của học phần, nhóm khai báo có dùng công cụ AI tạo sinh để hỗ trợ viết mã. Các thành viên đã kiểm tra lại, hiểu và giải thích được toàn bộ mã nguồn và nội dung đã nộp.
+Theo quy định của học phần, chúng em khai báo có dùng công cụ AI tạo sinh để hỗ trợ viết mã. Các thành viên đã kiểm tra lại, hiểu và giải thích được toàn bộ mã nguồn và nội dung đã nộp.
 
-Các số liệu, kết quả thực nghiệm trong báo cáo được tạo ra từ mã nguồn của nhóm chạy trên dữ liệu ViHSD thật và có thể chạy lại được.
+Các số liệu và kết quả thực nghiệm trong báo cáo là trung thực, do chúng em thu được khi chạy mã nguồn của nhóm trên bộ dữ liệu ViHSD. Kết quả của mô hình cuối có thể chạy lại được từ mã nguồn này.
 
 ---
 

@@ -397,7 +397,7 @@ Thực nghiệm chạy trên máy cá nhân của nhóm (Windows 11) với Pytho
 Scikit-learn 1.9.0~\cite{pedregosa2011}, NumPy 2.5.2, Pandas 3.0.5,
 Matplotlib và PyVi. Mọi bước ngẫu nhiên cố định \texttt{random\_state} bằng 42.
 Toàn bộ thực nghiệm (\texttt{scripts/run\_experiments.py}) chạy trong khoảng
-15--30 phút. Hướng dẫn cài đặt và chạy lại ở Phụ lục~\ref{pl:huongdan}.
+15--30 phút.
 
 \section{Kết quả huấn luyện và đánh giá}
 \label{sec:ketqua}
@@ -452,7 +452,9 @@ tính, nên được chọn theo quy tắc ở mục~\ref{sec:danhgia}.
 
 Bảng~\ref{tab:mohinh} so sánh 12 cấu hình trên đặc trưng \texttt{combined}
 với tham số đã tinh chỉnh ở mục~\ref{sec:luoi}. Thời gian fit tính trên toàn
-Train, đã gồm phần chuẩn hóa và TF-IDF (khoảng $2{,}7$\,s).
+Train, đã gồm phần chuẩn hóa và TF-IDF (khoảng $2{,}7$\,s). Cột Train là
+Macro F1 của mô hình huấn luyện trên toàn bộ Train và chấm lại trên chính tập
+đó.
 
 \begin{table}[H]
   \centering
@@ -506,8 +508,8 @@ Trong ba biến thể NB, Multinomial cho kết quả tốt nhất. Bernoulli c�
 \nhan{OFFENSIVE} cao nhất ($0{,}50$) nhưng precision thấp ($0{,}35$), vì nó
 coi mọi từ tục xuất hiện là bằng chứng ngang nhau; Complement không cải thiện
 trên dữ liệu này. Bản Multinomial NB tự cài đặt cho kết quả trùng khớp
-\texttt{sklearn} ở mọi chỉ số. Ở mọi mô hình, grouped CV thấp hơn stratified
-CV khoảng $0{,}001$--$0{,}012$; phần chênh lệch này đến từ văn bản trùng giữa
+\texttt{sklearn} ở mọi chỉ số. Trừ mô hình cơ sở, mọi mô hình đều có grouped
+CV thấp hơn stratified CV khoảng $0{,}001$--$0{,}012$; phần chênh lệch này đến từ văn bản trùng giữa
 các fold, nên nếu chỉ dùng stratified CV thì kết quả sẽ bị đánh giá cao hơn
 thực tế.
 
@@ -564,7 +566,8 @@ có trọng số SVC lớn nhất cho mỗi lớp; từ thuộc \nhan{OFFENSIVE}
   \item \nhan{OFFENSIVE}: từ tục viết tắt và các dạng đã gộp ở bước chuẩn
         hóa (\texttt{đm}, \texttt{cc}, \texttt{cl}, \texttt{đ*o}), cùng các
         cụm cảm thán. Chuẩn hóa giúp các biến thể dồn vào cùng một đặc trưng
-        mạnh, phù hợp với ablation bước 2.
+        mạnh, phù hợp với bước 2 của thí nghiệm ablation
+        (Bảng~\ref{tab:ablation}).
   \item \nhan{HATE}: từ chỉ người hoặc nhóm người kèm sắc thái hạ thấp
         (\texttt{lũ}, \texttt{c*n n*y}, \texttt{bò}) và từ miệt thị trí tuệ
         (\texttt{n*u}), khớp với định nghĩa \nhan{HATE} là \emph{nhắm vào đối
@@ -603,7 +606,8 @@ Bảng~\ref{tab:hanche} liệt kê các hạn chế, giải pháp và kết qu�
     2 & Từ viết sai, thiếu dấu, chưa có trong từ điển & n-gram ký tự (2--5) &
         Biểu diễn dưới mức từ, bền với lỗi chính tả~\cite{wang2012} &
         Grouped CV $+0{,}013$, Validation $+0{,}020$ \\
-    3 & Recall \nhan{OFFENSIVE} chỉ $0{,}35$; lỗi dồn vào
+    3 & Recall \nhan{OFFENSIVE} thấp: $0{,}255$ ở mô hình ban đầu, $0{,}354$
+        trước khi chỉnh ngưỡng; lỗi dồn vào
         \nhan{OFFENSIVE}$\to$\nhan{CLEAN} & Hạ ngưỡng cho lớp thiểu số, học từ
         out-of-fold & Ngưỡng tối ưu F1 khác ngưỡng 0 mặc
         định~\cite{lipton2014} & Recall OFF $0{,}354 \to 0{,}481$; F1 OFF
@@ -707,9 +711,9 @@ Hai lần chạy dùng cùng mã, chỉ khác từ điển (Bảng~\ref{tab:tudi
 
 Đối chiếu 923 lỗi cũ với dự đoán mới cho thấy chỉ \textbf{4 trong 90 lỗi
 loại V} được sửa; tính chung, 15 lỗi cũ hết sai nhưng phát sinh 40 lỗi mới.
-Cải tiến này \textbf{không có hiệu quả rõ rệt}: thay đổi trên Validation và
-Test đều không lớn hơn độ lệch giữa các fold (khoảng $0{,}006$--$0{,}009$) và
-ngược chiều nhau. Có ba nguyên nhân: (1) phần lớn lỗi V là cả câu viết không
+Cải tiến này \textbf{không có hiệu quả rõ rệt}: Macro F1 chỉ thay đổi
+$+0{,}006$ trên Validation và $-0{,}002$ trên Test, tức ngược chiều nhau và
+không vượt mức dao động giữa các fold (khoảng $0{,}006$--$0{,}009$). Có ba nguyên nhân: (1) phần lớn lỗi V là cả câu viết không
 dấu hoặc từ dính liền nhau, từ điển theo từng token không xử lý được;
 (2) mỗi biến thể chỉ xuất hiện vài lần, gộp lại không tạo được đặc trưng đủ
 mạnh; (3) n-gram ký tự vốn đã bắt được một phần các biến thể này.
@@ -815,7 +819,9 @@ không ở biên).
 
 Với Linear SVC, nhóm đo thêm bề rộng lề $2/\lVert\mathbf{w}_c\rVert_2$ và tỷ lệ
 mẫu vi phạm lề ($\xi_i>0$ trong công thức~\eqref{eq:lemem}) khi huấn luyện trên
-toàn bộ Train, để đối chiếu với lý thuyết lề mềm (Bảng~\ref{tab:le}).
+toàn bộ Train, để đối chiếu với lý thuyết lề mềm (Bảng~\ref{tab:le}). Riêng
+cột Macro F1 Train của bảng này lấy trung bình trên phần huấn luyện của 3 fold
+grouped CV, nên lệch nhẹ so với cột Train của Bảng~\ref{tab:mohinh}.
 
 \begin{table}[H]
   \centering
@@ -974,7 +980,7 @@ mô hình (Bảng~\ref{tab:ondinh}, Hình~\ref{fig:ondinh}).
   \label{fig:ondinh}
 \end{figure}
 
-\nhanxet Ba mô hình tuyến tính mạnh nhất \textbf{ngang nhau} về Macro F1
+\nhanxet Ba mô hình tuyến tính được so sánh \textbf{ngang nhau} về Macro F1
 trung bình: chênh tối đa $0{,}004$, nhỏ hơn độ lệch chuẩn khoảng $0{,}009$.
 Theo kiểm định $t$ bắt cặp có hiệu chỉnh ở công thức~\eqref{eq:ttest}, Linear
 SVC + ngưỡng hơn Linear SVC $0{,}0039$ (thắng 10/15 lần, $p=0{,}36$) và hơn

@@ -1,149 +1,6 @@
 % =====================================================================
 %  PHỤ LỤC
 % =====================================================================
-\chapter{Hướng dẫn cài đặt và chạy chương trình}
-\label{pl:huongdan}
-
-\section{Yêu cầu môi trường}
-
-\begin{itemize}\raggedright
-  \item Python $\geq$ 3.10 (nhóm chạy trên Python 3.13.0).
-  \item Thư viện: \texttt{numpy>=2.0}, \texttt{pandas>=2.2},
-        \texttt{matplotlib>=3.9}, \texttt{scikit-learn>=1.5},
-        \texttt{pyvi>=0.1.1}.
-  \item Tài khoản Hugging Face đã chấp thuận điều kiện truy cập bộ dữ liệu
-        \texttt{uitnlp/vihsd}.
-  \item Mã nguồn: \url{\khoma}.
-\end{itemize}
-
-\section{Các bước thực hiện}
-
-Đoạn mã~\ref{lst:lenh} liệt kê các lệnh, chạy từ thư mục gốc của dự án.
-
-\Needspace{8\baselineskip}
-\begin{lstlisting}[language=bash, numbers=none,
-  caption={Cài đặt và chạy lại toàn bộ thực nghiệm}, label={lst:lenh}]
-# Cai dat goi va cong cu kiem thu
-python -m pip install -e .
-python -m pip install -r requirements-data.txt -r requirements-dev.txt
-
-# Khao sat du lieu (tu tai ViHSD tu Hugging Face)
-python scripts/run_real_dataset_analysis.py
-
-# Toan bo thuc nghiem: so sanh, tinh chinh, ablation, Test (15-30 phut)
-python scripts/run_experiments.py
-
-# Demo du doan tren cau nhap tay
-python scripts/demo.py
-
-# Kiem thu don vi (47 kiem thu)
-python -m pytest -q tests
-
-# Tinh Cohen's kappa cho hai mau kiem tra phan loai loi
-python scripts/tinh_kappa.py
-
-# Le SVM theo C, loi chung khi bo phieu, trong so lop va kiem dinh t (3 phut)
-python scripts/doi_chieu_ly_thuyet.py
-\end{lstlisting}
-
-\section{Các tệp kết quả}
-
-Kết quả của mô hình được ghi vào \texttt{reports/results/}
-(Bảng~\ref{tab:tepketqua}). Bảng khảo sát dữ liệu (thống kê độ dài, tương quan,
-chất lượng dữ liệu) được ghi vào \texttt{artifacts/real\_vihsd/}, chỉ lưu trên
-máy chạy.
-
-\begin{table}[H]
-  \centering
-  \caption{Các tệp kết quả của thực nghiệm}
-  \label{tab:tepketqua}
-  \small
-  \begin{tabularx}{\linewidth}{@{}L{6.3cm}Y@{}}
-    \toprule
-    \textbf{Tệp} & \textbf{Nội dung} \\
-    \midrule
-    \texttt{stage1\_feature\_*.csv} & So sánh biểu diễn đặc trưng \\
-    \texttt{stage2\_tuning.csv} & Tìm kiếm lưới siêu tham số \\
-    \texttt{stage3\_model\_*.csv} & So sánh mô hình, ma trận nhầm lẫn
-      Validation \\
-    \texttt{selection.json} & Cấu hình được khóa trước khi chấm Test \\
-    \texttt{stage4\_ablation.csv}, \texttt{stage4\_learning\_curve.csv},
-      \texttt{stage4\_stability\_*.csv} & Ablation, đường cong học tập, độ
-      ổn định \\
-    \texttt{stage5\_test\_*.csv} & Kết quả trên tập kiểm tra \\
-    \texttt{stage6\_*.csv} & Phân tích lỗi, đặc trưng quan trọng (đã che từ
-      nhạy cảm) \\
-    \texttt{stage7\_error\_categories.csv} & Tổng hợp phân loại lỗi thủ
-      công \\
-    \texttt{stage7\_error\_sample\_check.csv},
-      \texttt{stage7\_error\_sample\_check\_v2.csv} & Hai mẫu kiểm tra độ
-      tin cậy (kappa) \\
-    \texttt{stage8\_svm\_margin.csv}, \texttt{stage8\_voting\_errors.csv} &
-      Bề rộng lề SVM theo $C$, tỷ lệ lỗi chung của các thành viên bỏ
-      phiếu \\
-    \texttt{stage8\_class\_weight\_*.csv}, \texttt{stage8\_paired\_tests.csv} &
-      Bốn tổ hợp trọng số lớp và ngưỡng, kiểm định $t$ bắt cặp \\
-    \texttt{run\_manifest.json} & Revision dữ liệu, số dòng, tham số đã
-      chọn \\
-    \texttt{figures/*.png} & Các hình trong báo cáo \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-\section{Kết quả chạy thử}
-
-Nhóm chạy \texttt{scripts/demo.py} với mô hình cuối trên bốn câu tự đặt, không
-lấy từ bộ dữ liệu. Chương trình in nhãn dự đoán, điểm quyết định của từng lớp
-(đã cộng độ lệch ngưỡng) và văn bản sau chuẩn hóa. Bảng~\ref{tab:demo} ghi lại
-kết quả; nhãn dự đoán là lớp có điểm cao nhất.
-
-\begin{table}[H]
-  \centering
-  \caption{Kết quả chạy chương trình demo trên câu tự đặt}
-  \label{tab:demo}
-  \small
-  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xlrrr@{}}
-    \toprule
-    \textbf{Câu nhập vào} & \textbf{Nhãn dự đoán} & \textbf{Điểm CLEAN} &
-    \textbf{Điểm OFF} & \textbf{Điểm HATE} \\
-    \midrule
-    Video hay quá, cảm ơn bạn đã chia sẻ & \nhan{CLEAN} &
-      $\mathbf{1{,}03}$ & $-0{,}44$ & $-1{,}06$ \\
-    \addlinespace
-    đ* lại mất mạng, chán vãi & \nhan{OFFENSIVE} &
-      $-1{,}76$ & $\mathbf{2{,}11}$ & $-0{,}21$ \\
-    \addlinespace
-    bọn nó ngu như bò, cút hết đi & \nhan{HATE} &
-      $-2{,}07$ & $0{,}21$ & $\mathbf{1{,}88}$ \\
-    \addlinespace
-    hay v*, xem đi xem lại mấy lần ko chán & \nhan{CLEAN} &
-      $\mathbf{0{,}63}$ & $-0{,}13$ & $-1{,}02$ \\
-    \bottomrule
-  \end{tabularx}
-
-  \vspace{2pt}
-  {\footnotesize Dấu * che từ thô tục trong báo cáo; chương trình nhận câu đầy
-  đủ.}
-\end{table}
-
-Ba câu đầu được phân loại đúng với định nghĩa nhãn ở mục~\ref{sec:phatbieu}. Câu
-thứ tư có từ lóng thô tục nhưng mang ý khen; mô hình cho \nhan{CLEAN}, với điểm
-\nhan{OFFENSIVE} thấp hơn $0{,}76$. Theo định nghĩa, câu này có thể được người
-gán nhãn xếp vào \nhan{OFFENSIVE}, nên đây là ví dụ về ranh giới khó giữa hai
-lớp.
-
-Bộ kiểm thử đơn vị cho kết quả như Đoạn mã~\ref{lst:kiemthu}. Hai kiểm thử bị bỏ
-qua là kiểm thử tích hợp cần dữ liệu thật; chúng chỉ chạy khi đặt biến môi trường
-\texttt{VIHSD\_RUN\_INTEGRATION=1}.
-
-\Needspace{5\baselineskip}
-\begin{lstlisting}[language=bash, numbers=none,
-  caption={Kết quả chạy bộ kiểm thử}, label={lst:kiemthu}]
-$ python -m pytest -q tests
-45 passed, 2 skipped, 1 warning, 4 subtests passed
-\end{lstlisting}
-
-% ---------------------------------------------------------------------
 \chapter{Nhật ký đóng góp của các thành viên}
 \label{pl:nhatky}
 
@@ -230,7 +87,9 @@ máy cá nhân hoặc đọc tài liệu, chưa đưa lên kho mã trong tuần 
 Mỗi thành viên ghi lại các lần tự thực hành trên notebook
 \path{notebooks/thuc_hanh_mo_hinh.ipynb} (Bảng~\ref{tab:thuchanh}). Các lần chạy
 này dùng mã nguồn sáng 27/11, trước khi từ điển chuẩn hóa được mở rộng
-(mục~\ref{sec:tudien}), nên số liệu lệch ít nhiều so với Chương~3.
+(mục~\ref{sec:tudien}), nên số liệu lệch ít nhiều so với Chương~3. Số liệu ở
+$C=3$ và $C=10$ được đính chính ngày 29/12/2026 sau khi chạy lại trên đúng mã
+nguồn này.
 
 \begin{table}[H]
   \centering
@@ -256,9 +115,11 @@ này dùng mã nguồn sáng 27/11, trước khi từ điển chuẩn hóa đư�
       $C=0{,}1$: Train $0{,}932$, CV \cv{0{,}645}{0{,}011} (hơi chưa khớp).
       $C=0{,}3$: Train $0{,}975$, CV cao nhất \cv{0{,}649}{0{,}011}.
       $C=1{,}0$: Train $0{,}984$, CV \cv{0{,}641}{0{,}009}. $C=3$ và $10$:
-      Train $0{,}992$--$0{,}996$ nhưng CV chỉ $0{,}634$ và $0{,}627$. $C$
-      càng lớn càng khớp cả nhiễu; khoảng cách Train--CV tăng từ $0{,}32$
-      lên hơn $0{,}36$, nên giữ $C=0{,}3$. \\
+      Train dừng ở khoảng $0{,}985$, CV chỉ còn $0{,}634$ và $0{,}630$ (với
+      $C=10$, thuật toán chưa hội tụ trong số vòng lặp tối đa). Từ $C=0{,}3$
+      lên $C=10$, Train chỉ tăng $0{,}009$ còn CV giảm $0{,}018$; khoảng cách
+      Train--CV tăng từ $0{,}33$ lên $0{,}35$, tức phần khớp thêm là quá khớp,
+      nên giữ $C=0{,}3$. \\
     \bottomrule
   \end{tabularx}
 \end{table}

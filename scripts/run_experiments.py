@@ -64,11 +64,11 @@ def make_figures(output: Path, test_evaluated: bool) -> None:
     val_confusion = pd.read_csv(output / "stage3_validation_confusion.csv")
     val_confusion = val_confusion[val_confusion["model"] == selection["model"]]
     plots.plot_confusion(val_confusion, "validation", figures / "confusion_validation.png",
-                         f"Validation – {selection['model']}")
+                         f"Tập kiểm định – {plots.display_name(selection['model'])}")
     if test_evaluated:
         test_confusion = pd.read_csv(output / "stage5_test_confusion.csv")
         plots.plot_confusion(test_confusion, "official_test", figures / "confusion_test.png",
-                             f"Test – {selection['model']}")
+                             f"Tập kiểm tra – {plots.display_name(selection['model'])}")
 
 
 def main(argv=None) -> None:

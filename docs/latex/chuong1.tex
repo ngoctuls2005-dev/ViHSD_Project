@@ -32,11 +32,11 @@ $L$, và thường cộng thêm số hạng điều chuẩn vào~\eqref{eq:erm}.
 liệu được chia thành tập huấn luyện, tập kiểm định để chọn mô hình và tập kiểm
 tra để đánh giá ở cuối.
 
-\subsection{Bài toán phát hiện ngôn từ thù ghét}
+\subsection{Bài toán phát hiện ngôn từ xúc phạm và thù ghét}
 
-Phát hiện ngôn từ thù ghét (hate speech detection) là bài toán xác định một
-đoạn văn bản có chứa lời lẽ xúc phạm hoặc công kích hay không. Với bộ dữ
-liệu ViHSD~\cite{luu2021}, mỗi bình luận được gán một trong ba nhãn:
+Phát hiện ngôn từ xúc phạm và thù ghét (offensive and hate speech detection)
+là bài toán xác định một đoạn văn bản có chứa lời lẽ xúc phạm hoặc công kích
+hay không. Với bộ dữ liệu ViHSD~\cite{luu2021}, mỗi bình luận được gán một trong ba nhãn:
 \nhan{CLEAN} (bình thường), \nhan{OFFENSIVE} (có từ ngữ thô tục, xúc phạm
 nhưng không nhắm vào đối tượng cụ thể) và \nhan{HATE} (công kích, miệt thị
 một cá nhân hoặc nhóm người).
@@ -73,7 +73,7 @@ chỉ được chấm ở cuối lượt, sau khi đã khóa cấu hình.
     \draw[mui] (b6) -- (b4);
     \draw[mui] (b6) -- (b7);
   \end{tikzpicture}
-  \caption{Quy trình thực hiện dự án phát hiện ngôn từ thù ghét}
+  \caption{Quy trình thực hiện dự án phát hiện ngôn từ xúc phạm và thù ghét}
   \label{fig:quytrinh}
 \end{figure}
 

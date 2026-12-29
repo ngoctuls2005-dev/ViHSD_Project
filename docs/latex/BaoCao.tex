@@ -29,7 +29,7 @@
 \newcommand{\hocky}{Học kỳ 1, năm học 2026--2027}
 \newcommand{\tendetai}{PHÁT HIỆN NGÔN TỪ XÚC PHẠM VÀ THÙ GHÉT TRONG BÌNH LUẬN MẠNG XÃ HỘI TIẾNG VIỆT}
 \newcommand{\tenbaitoan}{phát hiện ngôn từ thù ghét tiếng Việt}
-\newcommand{\giangvien}{Nguyễn Tuấn Anh}
+\newcommand{\giangvien}{TS.~Nguyễn Tuấn Anh}
 \newcommand{\nhom}{Nhóm 15}
 \newcommand{\svAten}{Hoàng Ngọc Tú}
 \newcommand{\svAma}{DTC235200787}
@@ -37,7 +37,6 @@
 \newcommand{\svBma}{DTC235200661}
 \newcommand{\diadiem}{Thái Nguyên}
 \newcommand{\thoigian}{tháng 12 năm 2026}
-\newcommand{\khoma}{https://github.com/ngoctuls2005-dev/ViHSD_Project}
 
 % ---------------- Trang giấy & phông chữ ----------------
 \usepackage[a4paper,left=3cm,right=2cm,top=2.5cm,bottom=2.5cm,
@@ -290,10 +289,9 @@
 Chúng em xin cam đoan báo cáo tiểu luận ``\textit{\tendetai}'' là kết quả
 làm việc của nhóm dưới sự hướng dẫn của giảng viên \giangvien. Các số liệu,
 kết quả thực nghiệm trình bày trong báo cáo là trung thực, được tạo ra từ
-mã nguồn của nhóm chạy trên dữ liệu ViHSD thật và có thể chạy lại được theo
-hướng dẫn ở Phụ lục~\ref{pl:huongdan}. Mọi tài liệu, mã
-nguồn, dữ liệu tham khảo đều được trích dẫn đầy đủ trong danh mục tài liệu
-tham khảo.
+mã nguồn của nhóm chạy trên dữ liệu ViHSD thật và có thể chạy lại được. Mọi
+tài liệu, mã nguồn, dữ liệu tham khảo đều được trích dẫn đầy đủ trong danh mục
+tài liệu tham khảo.
 
 Theo quy định của học phần, nhóm khai báo có dùng công cụ AI tạo sinh để hỗ
 trợ viết mã. Các thành viên đã kiểm tra lại, hiểu và giải thích được toàn bộ
@@ -371,22 +369,23 @@ Bảng dưới đây tóm tắt phần việc của từng thành viên; ngày t
   \hline
   \rowcolor{black!8}\textbf{STT} & \textbf{Viết tắt} & \textbf{Ý nghĩa} \\ \hline
   1  & BERT   & Bidirectional Encoder Representations from Transformers \\ \hline
-  2  & CNB    & Complement Naive Bayes \\ \hline
-  3  & CNN    & Convolutional Neural Network -- Mạng nơ-ron tích chập \\ \hline
-  4  & CV     & Cross-Validation -- Kiểm định chéo \\ \hline
-  5  & EDA    & Exploratory Data Analysis -- Phân tích khám phá dữ liệu \\ \hline
-  6  & F1     & Trung bình điều hòa của Precision và Recall \\ \hline
-  7  & GRU    & Gated Recurrent Unit \\ \hline
-  8  & LR     & Logistic Regression -- Hồi quy Logistic \\ \hline
-  9  & MNB    & Multinomial Naive Bayes \\ \hline
-  10 & NB     & Naive Bayes \\ \hline
-  11 & NFC    & Normalization Form C -- Dạng chuẩn hóa Unicode tổ hợp \\ \hline
-  12 & OFF    & Nhãn \nhan{OFFENSIVE}, viết tắt trong bảng và hình \\ \hline
-  13 & OOF    & Out-of-fold -- Dự đoán ngoài fold \\ \hline
-  14 & SVC/SVM & Support Vector Classifier/Machine -- Máy vectơ hỗ trợ \\ \hline
-  15 & TF-IDF & Term Frequency -- Inverse Document Frequency \\ \hline
-  16 & ViHSD  & Vietnamese Hate Speech Detection -- Bộ dữ liệu phát hiện ngôn từ thù ghét tiếng Việt \\ \hline
-  17 & VLSP   & Vietnamese Language and Speech Processing -- Hội thảo về xử lý ngôn ngữ và tiếng nói tiếng Việt \\ \hline
+  2  & BKT    & Bài kiểm tra của học phần (BKT1, BKT2, BKT3) \\ \hline
+  3  & CNB    & Complement Naive Bayes \\ \hline
+  4  & CNN    & Convolutional Neural Network -- Mạng nơ-ron tích chập \\ \hline
+  5  & CV     & Cross-Validation -- Kiểm định chéo \\ \hline
+  6  & EDA    & Exploratory Data Analysis -- Phân tích khám phá dữ liệu \\ \hline
+  7  & F1     & Trung bình điều hòa của Precision và Recall \\ \hline
+  8  & GRU    & Gated Recurrent Unit \\ \hline
+  9  & LR     & Logistic Regression -- Hồi quy Logistic \\ \hline
+  10 & MNB    & Multinomial Naive Bayes \\ \hline
+  11 & NB     & Naive Bayes \\ \hline
+  12 & NFC    & Normalization Form C -- Dạng chuẩn hóa Unicode tổ hợp \\ \hline
+  13 & OFF    & Nhãn \nhan{OFFENSIVE}, viết tắt trong bảng và hình \\ \hline
+  14 & OOF    & Out-of-fold -- Dự đoán ngoài fold \\ \hline
+  15 & SVC/SVM & Support Vector Classifier/Machine -- Máy vectơ hỗ trợ \\ \hline
+  16 & TF-IDF & Term Frequency -- Inverse Document Frequency \\ \hline
+  17 & ViHSD  & Vietnamese Hate Speech Detection -- Bộ dữ liệu phát hiện ngôn từ thù ghét tiếng Việt \\ \hline
+  18 & VLSP   & Vietnamese Language and Speech Processing -- Hội thảo về xử lý ngôn ngữ và tiếng nói tiếng Việt \\ \hline
 \end{tabularx}
 \end{center}
 

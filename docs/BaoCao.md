@@ -304,6 +304,8 @@ Tham số mặc định ở bước này: NB α = 0,1; LR C = 4; SVC C = 0,5.
 
 ### 6.3 So sánh mô hình (đặc trưng `combined`, tham số đã tinh chỉnh ở 7.3)
 
+Cột Train là Macro F1 của mô hình huấn luyện trên toàn bộ Train và chấm lại trên chính tập đó.
+
 | Mô hình | CV stratified | CV grouped | Train | Validation | F1 OFF (Val) | F1 HATE (Val) | Thời gian fit (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Dummy | 0,302 ± 0,000 | 0,302 ± 0,000 | 0,302 | 0,300 | 0,000 | 0,000 | 2,8 |
@@ -333,7 +335,7 @@ Thời gian fit tính trên toàn Train, đã gồm phần chuẩn hóa và TF-I
   - Complement không cải thiện trên dữ liệu này.
 - **Bản NB tự cài đặt cho kết quả trùng khớp sklearn** ở mọi chỉ số.
 - **Quá khớp:** Train Macro F1 0,81–0,97 so với CV/Validation khoảng 0,57–0,67 (chênh khoảng 0,3). Số chiều đặc trưng (hàng trăm nghìn) lớn hơn rất nhiều so với số mẫu lớp thiểu số (1.606 OFFENSIVE), nên mô hình đủ sức ghi nhớ từng câu. Đường cong học tập ở 7.5 cho thấy đây là quá khớp do phương sai cao, và thêm dữ liệu vẫn có ích.
-- **Grouped CV thấp hơn stratified CV khoảng 0,001–0,012** ở mọi mô hình. Đó là phần điểm "nhờ" văn bản trùng; nếu chỉ dùng stratified CV sẽ đánh giá quá cao.
+- **Grouped CV thấp hơn stratified CV khoảng 0,001–0,012** ở mọi mô hình, trừ mô hình cơ sở. Đó là phần điểm "nhờ" văn bản trùng; nếu chỉ dùng stratified CV sẽ đánh giá quá cao.
 
 ### 6.4 Ma trận nhầm lẫn trên Validation
 
@@ -363,7 +365,7 @@ Mô hình ban đầu là Linear SVC trên `word_basic` với C = 0,5: Validation
 |---|---|---|---|---|
 | 1 | Biến thể chính tả và teencode làm phân mảnh từ vựng: 9,1% dòng có teencode, 15,5% có ký tự lặp | Chuẩn hóa bằng quy tắc (3.2) | Gộp biến thể về một đặc trưng, tăng tần suất và giảm độ thưa | Grouped CV +0,024 |
 | 2 | Từ viết sai, thiếu dấu, chưa có trong từ điển | n-gram ký tự (2–5) | Biểu diễn dưới mức từ, bền với lỗi chính tả [8] | Grouped CV +0,013, Validation +0,020 |
-| 3 | Recall OFFENSIVE chỉ 0,35; lỗi dồn vào OFFENSIVE → CLEAN | Hạ ngưỡng cho lớp thiểu số, học từ out-of-fold | Ngưỡng tối ưu F1 khác ngưỡng 0 mặc định [7] | Recall OFF 0,354 → 0,481; F1 OFF +0,056 |
+| 3 | Recall OFFENSIVE thấp: 0,255 ở mô hình ban đầu, 0,354 trước khi chỉnh ngưỡng; lỗi dồn vào OFFENSIVE → CLEAN | Hạ ngưỡng cho lớp thiểu số, học từ out-of-fold | Ngưỡng tối ưu F1 khác ngưỡng 0 mặc định [7] | Recall OFF 0,354 → 0,481; F1 OFF +0,056 |
 | 4 | Quá khớp (Train 0,98, CV 0,62) | Tinh chỉnh độ mạnh điều chuẩn C | C nhỏ thì điều chuẩn mạnh hơn | Grouped CV +0,001 (không đáng kể) |
 | 5 | NB với α = 1 sập về mức baseline (0,32) | Tinh chỉnh α | α phải tương xứng với độ lớn giá trị TF-IDF | 0,323 → 0,607 |
 | 6 | Mỗi mô hình riêng lẻ có lỗi khác nhau | Voting LR + SVC + NB | Tổ hợp giảm phương sai nếu các thành viên ít tương quan | Validation nhỉnh hơn từng thành viên; grouped CV 0,656, thấp hơn LR 0,658 (7.2) |
@@ -407,7 +409,7 @@ Với MultinomialNB, Macro F1 theo α:
 - **Biên của lưới NB:** α tốt nhất (0,01) nằm ở biên lưới, nhưng đường cong đã bằng phẳng (α = 0,03 cho cùng 0,607). Mở rộng lưới xuống thấp hơn khó tạo khác biệt.
 - **Lưới của LR và SVC:** có cực đại nằm bên trong lưới (C = 4 và C = 0,3 không ở biên).
 
-Ảnh hưởng của C đến lề của Linear SVC (lề và tỷ lệ mẫu vi phạm lề đo khi huấn luyện trên toàn bộ Train; mỗi ô ghi CLEAN / OFFENSIVE / HATE):
+Ảnh hưởng của C đến lề của Linear SVC (lề và tỷ lệ mẫu vi phạm lề đo khi huấn luyện trên toàn bộ Train; mỗi ô ghi CLEAN / OFFENSIVE / HATE). Riêng cột Macro F1 Train lấy trung bình trên phần huấn luyện của 3 fold grouped CV, nên lệch nhẹ so với cột Train của bảng ở mục 6.3:
 
 | C | Bề rộng lề 2/‖w‖ | Mẫu có ξ > 0 (%) | Macro F1 Train | Grouped CV |
 |---:|---|---|---:|---:|
@@ -478,7 +480,7 @@ Mọi dòng dùng cùng Train, cùng 3 fold grouped CV (seed 42), cùng Validati
 
 ![Hình 8. Độ ổn định](../reports/results/figures/stability.png)
 
-*Hình 8.* Ba mô hình tuyến tính mạnh nhất **ngang nhau** về Macro F1 trung bình: chênh tối đa 0,004, nhỏ hơn std khoảng 0,009. Theo kiểm định t bắt cặp có hiệu chỉnh (mục 4), Linear SVC + ngưỡng hơn Linear SVC 0,0039 (thắng 10/15 lần, p = 0,36) và hơn Logistic Regression 0,0008 (thắng 9/15 lần, p = 0,86); cả hai mức chênh đều không có ý nghĩa thống kê.
+*Hình 8.* Ba mô hình tuyến tính được so sánh **ngang nhau** về Macro F1 trung bình: chênh tối đa 0,004, nhỏ hơn std khoảng 0,009. Theo kiểm định t bắt cặp có hiệu chỉnh (mục 4), Linear SVC + ngưỡng hơn Linear SVC 0,0039 (thắng 10/15 lần, p = 0,36) và hơn Logistic Regression 0,0008 (thắng 9/15 lần, p = 0,86); cả hai mức chênh đều không có ý nghĩa thống kê.
 
 **So sánh các tầng đánh giá của mô hình cuối:**
 
@@ -538,7 +540,7 @@ Hai lần chạy được so sánh dùng cùng mã, chỉ khác từ điển:
 - Chỉ **4 trong 90 lỗi loại V** được sửa.
 - Tính chung, 15 lỗi cũ hết sai, nhưng phát sinh 40 lỗi mới.
 
-**Kết luận:** cải tiến này **không có hiệu quả rõ rệt**. Thay đổi trên Validation và Test đều không lớn hơn độ lệch giữa các fold (khoảng 0,006–0,009) và ngược chiều nhau. Có ba nguyên nhân:
+**Kết luận:** cải tiến này **không có hiệu quả rõ rệt**. Macro F1 chỉ thay đổi +0,006 trên Validation và −0,002 trên Test, tức ngược chiều nhau và không vượt mức dao động giữa các fold (khoảng 0,006–0,009). Có ba nguyên nhân:
 1. Phần lớn lỗi V là cả câu viết không dấu, hoặc từ dính liền nhau (ví dụ `ochco`, `chếtluondi`). Từ điển theo từng token không xử lý được các dạng này.
 2. Mỗi biến thể chỉ xuất hiện vài lần, nên gộp lại không tạo được đặc trưng đủ mạnh.
 3. n-gram ký tự vốn đã bắt được một phần các biến thể này.
@@ -600,7 +602,7 @@ So với baseline (Macro F1 0,30), mô hình cuối tăng 0,36. Để tham khả
 
 Bảng `reports/results/stage6_top_features_masked.csv` liệt kê 25 n-gram có trọng số SVC lớn nhất cho mỗi lớp. Từ thuộc OFFENSIVE và HATE được che ký tự giữa; bản chưa che chỉ lưu cục bộ.
 
-- **OFFENSIVE:** từ tục viết tắt và các dạng đã gộp ở bước chuẩn hóa (`đm`, `cc`, `cl`, `đ*o`), cùng các cụm cảm thán. Chuẩn hóa giúp các biến thể dồn vào cùng một đặc trưng mạnh, phù hợp với ablation bước 2.
+- **OFFENSIVE:** từ tục viết tắt và các dạng đã gộp ở bước chuẩn hóa (`đm`, `cc`, `cl`, `đ*o`), cùng các cụm cảm thán. Chuẩn hóa giúp các biến thể dồn vào cùng một đặc trưng mạnh, phù hợp với bước 2 của ablation (mục 7.4).
 - **HATE:** từ chỉ người hoặc nhóm người kèm sắc thái hạ thấp (`lũ`, `c*n n*y`, `bò`) và từ miệt thị trí tuệ (`n*u`). Điều này khớp với định nghĩa HATE là *nhắm vào đối tượng*.
 - **CLEAN:** có cụm `được vl`, tức một từ tục dùng làm trạng từ nhấn mạnh trong câu khen. Nhờ n-gram 2 từ, mô hình học được rằng từ tục không tự động làm câu độc hại.
 - Trong OFFENSIVE có cụm `x*n q*ỳ`, thường dùng theo nghĩa **mỉa mai**. Mô hình bắt được mỉa mai đã thành công thức, nhưng không nhận ra mỉa mai không theo công thức.
@@ -715,7 +717,7 @@ python scripts/doi_chieu_ly_thuyet.py         # lề SVM, lỗi chung khi bỏ p
 |---|---|
 | `stage1_feature_*.csv` | So sánh đặc trưng (CV từng fold, tóm tắt, Validation) |
 | `stage2_tuning.csv` | Tìm kiếm lưới siêu tham số |
-| `stage3_model_*.csv` | So sánh mô hình, ma trận nhầm lẫn Validation |
+| `stage3_*.csv` | So sánh mô hình, ma trận nhầm lẫn Validation |
 | `selection.json` | Cấu hình đã khóa trước khi chấm Test |
 | `stage4_ablation.csv`, `stage4_learning_curve.csv`, `stage4_stability_*.csv` | Ablation, đường cong học tập, độ ổn định qua seed |
 | `stage5_test_*.csv` | Kết quả Test |

@@ -28,7 +28,7 @@
 \newcommand{\lophocphan}{CNTT K22H}
 \newcommand{\hocky}{Học kỳ 1, năm học 2026--2027}
 \newcommand{\tendetai}{PHÁT HIỆN NGÔN TỪ XÚC PHẠM VÀ THÙ GHÉT TRONG BÌNH LUẬN MẠNG XÃ HỘI TIẾNG VIỆT}
-\newcommand{\tenbaitoan}{phát hiện ngôn từ thù ghét tiếng Việt}
+\newcommand{\tenbaitoan}{phát hiện ngôn từ xúc phạm và thù ghét tiếng Việt}
 \newcommand{\giangvien}{TS.~Nguyễn Tuấn Anh}
 \newcommand{\nhom}{Nhóm 15}
 \newcommand{\svAten}{Hoàng Ngọc Tú}
@@ -382,27 +382,34 @@ Bảng dưới đây tóm tắt phần việc của từng thành viên; ngày t
 \unnumberedchapter{DANH MỤC TỪ VIẾT TẮT}
 
 \begin{center}
+\setstretch{1.1}
 \begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1cm}|p{2.6cm}|X|}
   \hline
   \rowcolor{black!8}\textbf{STT} & \textbf{Viết tắt} & \textbf{Ý nghĩa} \\ \hline
-  1  & BERT   & Bidirectional Encoder Representations from Transformers \\ \hline
-  2  & BKT    & Bài kiểm tra của học phần (BKT1, BKT2, BKT3) \\ \hline
-  3  & CNB    & Complement Naive Bayes \\ \hline
-  4  & CNN    & Convolutional Neural Network -- Mạng nơ-ron tích chập \\ \hline
-  5  & CV     & Cross-Validation -- Kiểm định chéo \\ \hline
-  6  & EDA    & Exploratory Data Analysis -- Phân tích khám phá dữ liệu \\ \hline
-  7  & F1     & Trung bình điều hòa của Precision và Recall \\ \hline
-  8  & GRU    & Gated Recurrent Unit \\ \hline
-  9  & LR     & Logistic Regression -- Hồi quy Logistic \\ \hline
-  10 & MNB    & Multinomial Naive Bayes \\ \hline
-  11 & NB     & Naive Bayes \\ \hline
-  12 & NFC    & Normalization Form C -- Dạng chuẩn hóa Unicode tổ hợp \\ \hline
-  13 & OFF    & Nhãn \nhan{OFFENSIVE}, viết tắt trong bảng và hình \\ \hline
-  14 & OOF    & Out-of-fold -- Dự đoán ngoài fold \\ \hline
-  15 & SVC/SVM & Support Vector Classifier/Machine -- Máy vectơ hỗ trợ \\ \hline
-  16 & TF-IDF & Term Frequency -- Inverse Document Frequency \\ \hline
-  17 & ViHSD  & Vietnamese Hate Speech Detection -- Bộ dữ liệu phát hiện ngôn từ thù ghét tiếng Việt \\ \hline
-  18 & VLSP   & Vietnamese Language and Speech Processing -- Hội thảo về xử lý ngôn ngữ và tiếng nói tiếng Việt \\ \hline
+  1  & BERT    & Bidirectional Encoder Representations from Transformers \\ \hline
+  2  & BKT     & Bài kiểm tra của học phần (BKT1, BKT2, BKT3) \\ \hline
+  3  & CNB     & Complement Naive Bayes \\ \hline
+  4  & CNN     & Convolutional Neural Network -- Mạng nơ-ron tích chập \\ \hline
+  5  & CV      & Cross-Validation -- Kiểm định chéo \\ \hline
+  6  & EDA     & Exploratory Data Analysis -- Phân tích khám phá dữ liệu \\ \hline
+  7  & F1      & Trung bình điều hòa của Precision và Recall \\ \hline
+  8  & FN      & False Negative -- Mẫu thuộc lớp đang xét bị bỏ sót \\ \hline
+  9  & FP      & False Positive -- Mẫu lớp khác bị đoán vào lớp đang xét \\ \hline
+  10 & GRU     & Gated Recurrent Unit \\ \hline
+  11 & LR      & Logistic Regression -- Hồi quy Logistic \\ \hline
+  12 & MF1     & Macro F1 -- Trung bình cộng F1 của các lớp \\ \hline
+  13 & MNB     & Multinomial Naive Bayes \\ \hline
+  14 & NB      & Naive Bayes \\ \hline
+  15 & NFC     & Normalization Form C -- Dạng chuẩn hóa Unicode tổ hợp \\ \hline
+  16 & OFF     & Nhãn \nhan{OFFENSIVE}, viết tắt trong bảng và hình \\ \hline
+  17 & OOF     & Out-of-fold -- Dự đoán ngoài fold \\ \hline
+  18 & ROC-AUC & Area Under the Receiver Operating Characteristic Curve -- Diện tích dưới đường cong ROC \\ \hline
+  19 & SVC/SVM & Support Vector Classifier/Machine -- Máy vectơ hỗ trợ \\ \hline
+  20 & TF-IDF  & Term Frequency -- Inverse Document Frequency \\ \hline
+  21 & TP      & True Positive -- Mẫu thuộc lớp đang xét được đoán đúng \\ \hline
+  22 & Val     & Validation -- Tập kiểm định \\ \hline
+  23 & ViHSD   & Vietnamese Hate Speech Detection -- Bộ dữ liệu phát hiện ngôn từ thù ghét tiếng Việt \\ \hline
+  24 & VLSP    & Vietnamese Language and Speech Processing -- Hội thảo về xử lý ngôn ngữ và tiếng nói tiếng Việt \\ \hline
 \end{tabularx}
 \end{center}
 
@@ -417,7 +424,9 @@ Bảng dưới đây tóm tắt phần việc của từng thành viên; ngày t
 \input{chuong1}
 \input{chuong2}
 \input{chuong3}
+\begingroup % giữ cách đánh số bảng KL.n trong phần Kết luận
 \input{ketluan}
+\endgroup
 
 % =====================================================================
 %  TÀI LIỆU THAM KHẢO
@@ -480,6 +489,9 @@ A.~McCallum, K.~Nigam (1998), ``A comparison of event models for Naive
 Bayes text classification'', in \textit{AAAI-98 Workshop on Learning for
 Text Categorization}.
 
+\bibitem{mitchell1997}
+T.~M.~Mitchell (1997), \textit{Machine Learning}, McGraw-Hill.
+
 \bibitem{nadeau2003}
 C.~Nadeau, Y.~Bengio (2003), ``Inference for the generalization error'',
 \textit{Machine Learning}, vol.~52, pp.~239--281.
@@ -506,8 +518,8 @@ media streaming data'', \textit{Neural Computing and Applications}, vol.~35,
 no.~1, pp.~573--594. arXiv:2206.00524.
 
 \bibitem{tran_pyvi}
-T.~V.~Tran, ``PyVi: Python Vietnamese core NLP toolkit'', mã nguồn mở,
-\url{https://github.com/trungtv/pyvi}.
+T.~V.~Tran (2021), ``PyVi: Python Vietnamese core NLP toolkit'', phiên bản
+0.1.1, truy cập 29/12/2026, \url{https://github.com/trungtv/pyvi}.
 
 \bibitem{vu2020}
 X.-S.~Vu, T.~Vu, M.-V.~Tran, T.~Le-Cong, H.~T.~M.~Nguyen (2020), ``HSD shared

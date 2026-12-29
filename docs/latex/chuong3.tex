@@ -397,7 +397,9 @@ Thực nghiệm chạy trên máy cá nhân của nhóm (Windows 11) với Pytho
 Scikit-learn 1.9.0~\cite{pedregosa2011}, NumPy 2.5.2, Pandas 3.0.5,
 Matplotlib và PyVi. Mọi bước ngẫu nhiên cố định \texttt{random\_state} bằng 42.
 Toàn bộ thực nghiệm (\texttt{scripts/run\_experiments.py}) chạy trong khoảng
-15--30 phút.
+15--30 phút. Mã nguồn và các tệp kết quả được nhắc đến trong báo cáo (thư mục
+\texttt{reports/results/}) nằm ở kho GitHub của nhóm:
+\url{https://github.com/ngoctuls2005-dev/ViHSD_Project}.
 
 \section{Kết quả huấn luyện và đánh giá}
 \label{sec:ketqua}
@@ -436,8 +438,11 @@ $\alpha=0{,}1$, LR $C=4$, SVC $C=0{,}5$. Mô hình lớp đa số đạt $0{,}30
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.85\linewidth]{feature_comparison.png}
-  \caption{Macro F1 (grouped CV, trung bình $\pm$ độ lệch chuẩn) theo biểu
-           diễn và mô hình}
+  \caption[Macro F1 (grouped CV, trung bình $\pm$ độ lệch chuẩn) theo biểu
+           diễn và mô hình]{Macro F1 (grouped CV, trung bình $\pm$ độ lệch
+           chuẩn) theo biểu diễn và mô hình. Bốn nhóm cột từ trái sang phải là
+           \texttt{word\_basic}, \texttt{word}, \texttt{char} và
+           \texttt{combined}}
   \label{fig:dactrung}
 \end{figure}
 
@@ -468,7 +473,7 @@ Macro F1 của mô hình huấn luyện trên toàn bộ Train và chấm lại 
     \textbf{Train} & \textbf{Val} & \textbf{F1 OFF} & \textbf{F1 HATE} &
     \textbf{Fit (s)} \\
     \midrule
-    Dummy                 & \cv{0{,}302}{0{,}000} & \cv{0{,}302}{0{,}000} & $0{,}302$ & $0{,}300$ & $0{,}000$ & $0{,}000$ & $2{,}8$ \\
+    Mô hình lớp đa số     & \cv{0{,}302}{0{,}000} & \cv{0{,}302}{0{,}000} & $0{,}302$ & $0{,}300$ & $0{,}000$ & $0{,}000$ & $2{,}8$ \\
     MultinomialNB (NumPy) & \cv{0{,}615}{0{,}005} & \cv{0{,}607}{0{,}009} & $0{,}955$ & $0{,}614$ & $0{,}373$ & $0{,}545$ & $2{,}8$ \\
     MultinomialNB (sklearn) & \cv{0{,}615}{0{,}005} & \cv{0{,}607}{0{,}009} & $0{,}955$ & $0{,}614$ & $0{,}373$ & $0{,}545$ & $2{,}8$ \\
     ComplementNB          & \cv{0{,}594}{0{,}005} & \cv{0{,}583}{0{,}005} & $0{,}899$ & $0{,}577$ & $0{,}323$ & $0{,}498$ & $2{,}8$ \\

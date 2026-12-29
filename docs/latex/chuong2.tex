@@ -172,9 +172,10 @@ luyện một mô hình hoàn chỉnh. Thứ tự các bước tuân theo cài �
 dữ liệu huấn luyện, kiểm định chéo bên trong chỉ huấn luyện lại bộ phân loại
 trên ma trận đặc trưng đã có.
 
-\begin{algorithm}[!tb]
+\begin{algorithm}[H]
   \caption{Huấn luyện bộ phân loại tuyến tính có điều chỉnh ngưỡng}
   \label{alg:tongquat}
+  \setstretch{1}
   \begin{algorithmic}[1]
     \Require Tập huấn luyện $\{(d_i,y_i)\}_{i=1}^{n}$; họ bộ phân loại và
       siêu tham số ($C$ hoặc $\alpha$); số fold bên trong $k=3$; lưới $G$

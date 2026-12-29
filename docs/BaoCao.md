@@ -759,7 +759,7 @@ Các số liệu và kết quả thực nghiệm trong báo cáo là trung thự
 [7] Z. C. Lipton, C. Elkan, B. Narayanaswamy. *Optimal Thresholding of Classifiers to Maximize F1 Measure.* ECML PKDD 2014.
 [8] S. Wang, C. D. Manning. *Baselines and Bigrams: Simple, Good Sentiment and Topic Classification.* ACL 2012.
 [9] D. Q. Nguyen, A. T. Nguyen. *PhoBERT: Pre-trained Language Models for Vietnamese.* Findings of EMNLP 2020.
-[10] T. V. Trần. *PyVi: Python Vietnamese Core NLP Toolkit.* https://github.com/trungtv/pyvi
+[10] T. V. Trần. *PyVi: Python Vietnamese Core NLP Toolkit.* Phiên bản 0.1.1, 2021. https://github.com/trungtv/pyvi (truy cập 29/12/2026)
 [11] J. R. Landis, G. G. Koch. *The Measurement of Observer Agreement for Categorical Data.* Biometrics 33(1), 1977.
 [12] T. G. Dietterich. *Ensemble Methods in Machine Learning.* MCS 2000, LNCS 1857, Springer, 2000.
 [13] K. Q. Tran, A. T. Nguyen, P. G. Hoang, C. D. Luu, T.-H. Do, K. Van Nguyen. *Vietnamese Hate and Offensive Detection using PhoBERT-CNN and Social Media Streaming Data.* Neural Computing and Applications 35(1), 2023. arXiv:2206.00524.

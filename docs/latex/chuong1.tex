@@ -9,10 +9,10 @@
 \subsection{Học máy và học có giám sát}
 
 Học máy là lĩnh vực xây dựng các chương trình rút ra quy luật từ dữ liệu thay
-vì được lập trình sẵn từng quy tắc xử lý~\cite{baigiang}. Bài giảng của học
-phần dùng cách phát biểu của Mitchell: một chương trình học từ kinh nghiệm
-$E$ đối với nhiệm vụ $T$ và phép đánh giá $P$ nếu kết quả thực hiện $T$, đo
-bằng $P$, tốt lên nhờ $E$. Trong đề tài này, $T$ là gán nhãn cho một bình
+vì được lập trình sẵn từng quy tắc xử lý~\cite{baigiang}. Theo cách phát biểu
+của Mitchell~\cite{mitchell1997} (dẫn theo~\cite{baigiang}), một chương trình
+học từ kinh nghiệm $E$ đối với nhiệm vụ $T$ và phép đánh giá $P$ nếu kết quả
+thực hiện $T$, đo bằng $P$, tốt lên nhờ $E$. Trong đề tài này, $T$ là gán nhãn cho một bình
 luận, $E$ là 24.048 bình luận đã có nhãn của tập huấn luyện ViHSD và $P$ là
 Macro F1.
 
@@ -106,33 +106,33 @@ sự~\cite{tran2023} công bố cả kết quả của các mô hình cổ đi�
 PhoBERT-CNN có tăng cường dữ liệu. Bảng~\ref{tab:congtrinh} tóm tắt kết quả
 của các công trình này.
 
-\begin{table}[!tb]
+\begin{table}[H]
   \centering
   \caption{Kết quả của một số công trình cùng bài toán trên tiếng Việt}
   \label{tab:congtrinh}
-  \small
-  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.5cm}Xr@{}}
+  \small\setstretch{1.1}\setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}Xr@{}}
     \toprule
     \textbf{Công trình} & \textbf{Dữ liệu, cách đo} & \textbf{Phương pháp} &
     \textbf{Macro F1 (\%)} \\
     \midrule
-    Vu và cộng sự (2020)~\cite{vu2020} & VLSP 2019, tập kiểm tra kín &
+    Vu và cộng sự & VLSP 2019, tập &
       Hạng 1: tổ hợp hồi quy Logistic trên n-gram & $61{,}97$ \\
-    & & Hạng 2: xếp chồng LR, Extra Trees, Random Forest & $58{,}88$ \\
+    (2020)~\cite{vu2020} & kiểm tra kín & Hạng 2: xếp chồng LR, Extra Trees, Random Forest & $58{,}88$ \\
     & & Hạng 3: tổ hợp mô hình học sâu & $58{,}46$ \\
     \midrule
-    Luu và cộng sự (2020)~\cite{luu2020} & VLSP 2019, 5 fold & Hồi quy Logistic, TF-IDF
+    Luu và cộng sự & VLSP 2019, 5 fold & Hồi quy Logistic, TF-IDF
       n-gram từ và ký tự & $64{,}58$ \\
-    & & SVM tuyến tính, cùng đặc trưng & $65{,}10$ \\
+    (2020)~\cite{luu2020} & & SVM tuyến tính, cùng đặc trưng & $65{,}10$ \\
     & & Text-CNN & $83{,}04$ \\
     \midrule
-    Luu và cộng sự (2021)~\cite{luu2021} & ViHSD, tập kiểm tra & Text-CNN &
+    Luu và cộng sự & ViHSD, tập kiểm tra & Text-CNN &
       $61{,}11$ \\
-    & & BERT đa ngôn ngữ & $62{,}69$ \\
+    (2021)~\cite{luu2021} & & BERT đa ngôn ngữ & $62{,}69$ \\
     \midrule
-    Tran và cộng sự (2023)~\cite{tran2023} & ViHSD, tập kiểm tra &
+    Tran và cộng sự & ViHSD, tập kiểm tra &
       Multinomial NB, TF-IDF & $50{,}33$ \\
-    & & Hồi quy Logistic, TF-IDF & $56{,}77$ \\
+    (2023)~\cite{tran2023} & & Hồi quy Logistic, TF-IDF & $56{,}77$ \\
     & & Random Forest, có tăng cường dữ liệu & $61{,}89$ \\
     & & PhoBERT-CNN & $62{,}66$ \\
     & & PhoBERT-CNN, có tăng cường dữ liệu & $67{,}46$ \\
@@ -395,8 +395,8 @@ cùng những câu nên lợi ích thực tế nhỏ hơn (mục~\ref{sec:khac})
 \subsection{Quá khớp, điều chuẩn và kiểm định chéo}
 \label{sec:quakhop}
 
-Với mất mát bình phương, sai số kỳ vọng trên dữ liệu mới tách được thành ba
-phần:
+Với mất mát bình phương, sai số kỳ vọng trên dữ liệu mới gồm ba
+phần~\cite{baigiang}:
 \begin{equation}
   \mathbb{E}\bigl[(y-\hat{f}(\mathbf{x}))^2\bigr]
   =\mathrm{Bias}^2\bigl[\hat{f}(\mathbf{x})\bigr]
@@ -477,6 +477,9 @@ nhiên. Theo thang của Landis và Koch~\cite{landis1977}, $0{,}61$--$0{,}80$ l
 
 \section{Kết luận chương 1}
 
-Chương 1 đã nêu khung học có giám sát, giới thiệu bài toán, các công trình liên
-quan và cơ sở lý thuyết của các phương pháp, chỉ số được dùng. Chương 2 sẽ phát biểu cụ thể bài toán và mô
-tả quy trình huấn luyện, đánh giá mà nhóm sử dụng.
+Chương 1 đã trình bày khung học có giám sát và bài toán phân loại bình luận
+tiếng Việt thành ba lớp. Các công trình liên quan cho thấy mô hình tuyến tính
+trên n-gram là lựa chọn có cơ sở, còn lớp \nhan{OFFENSIVE} dễ bị đoán nhầm thành
+\nhan{CLEAN}. Chương cũng nêu cơ sở lý thuyết của TF-IDF, các thuật toán phân
+loại và lý do lấy Macro F1 làm chỉ số chính. Chương 2 sẽ phát biểu bài toán và
+mô tả quy trình huấn luyện, đánh giá.
